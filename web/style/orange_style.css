@@ -1,0 +1,27 @@
+body {
+    background: #F37819;
+}
+#header {
+    color: #fff;
+}
+.footer {
+    text-align: center;
+    clear: left;
+    padding-top: 10px;
+    color: #fff;
+    font-weight: bold;
+}
+.footer a {
+    color: #fff;
+    text-decoration: none;
+}
+.footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+.navi a {
+    color: #fff;
+}
+.navi a:hover {
+    color: #000;
+}s

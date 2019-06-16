@@ -1,0 +1,48 @@
+<?php
+session_name("u".hash("crc32b", $_SERVER['REMOTE_ADDR']));
+session_set_cookie_params(1800);
+session_start();
+header("Content-Type: text/javascript");
+require("includes/functions.inc.php");
+$active=getenv("COUNTING");
+$delay=30*60;
+$zeitstunde=time()-$delay;
+$referrer=$_SERVER['HTTP_REFERER'];
+
+//Daten aus Referrer holen
+
+preg_match_all("%https?:\/\/server([0-4])\.webkicks\.de\/([a-zA-Z0-9_\-]{2,20})\/(?:(guest)|chat)?_?st(?:ream)?\/([0-9A-Za-z_]{2,20})/%", $referrer, $chatdata);
+$server = $chatdata[1][0];
+$cid = $chatdata[2][0];
+$gast = intval(!empty($chatdata[3][0]));
+$user = $_SERVER['HTTP_DNT'] === "1" ? "- anonym -" : $chatdata[4][0];
+
+if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem Chat?
+	die("Falsche Anfrage");
+}else{
+	$result=dbquery("SELECT `u_id` FROM `userData` WHERE (`u_server` = '".dbescape($server)."') AND (`u_chat` = '".dbescape($cid)."') AND (`u_aktiv` = 1) AND (`u_banned` = 0)"); //User-ID besorgen
+	if (dbrows($result)==1){  //Gibt es diesen User und ist er aktiv, dann
+		$data=dbarray($result);
+		$U_ID=$data['u_id'];
+		$valid=1;
+		//Zeitsperren- und Usernamenprüfung
+		$result2=dbquery("SELECT `l_id` FROM `logins` WHERE `l_u_id` = $U_ID AND `l_user` = '".dbescape($user)."' AND `l_user` != '- anonym -' AND `l_time` >= $zeitstunde");
+		if (dbrows($result2)>=1){
+			$valid=0;
+		}
+
+		if (dbquery("INSERT INTO `logins` (`l_user`,`l_time`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES ('".dbescape($user)."',".time().",$gast,".dbescape($server).",'".dbescape($cid)."',$U_ID,$valid)")){
+			if ((!array_key_exists("c_".$U_ID, $_SESSION) || time()>=$_SESSION["c_".$U_ID]+$delay) && $active && $valid==1){
+				$_SESSION["c_".$U_ID]=time();
+				$which_u=($gast==0)?"`u_rlogins`":"`u_glogins`";
+				$which_tu=($gast==0)?"`u_trlogins`":"`u_tglogins`";
+				$which_s=($gast==0)?"`s_rlogins`":"`s_glogins`";
+				$which_ts=($gast==0)?"`s_trlogins`":"`s_tglogins`";
+				//EINTRAGEN
+				dbquery("UPDATE `userLogins` SET ".$which_u."=".$which_u."+1, `u_logins`=`u_logins`+1, ".$which_tu."=".$which_tu."+1, `u_tlogins`=`u_tlogins`+1 WHERE `u_id`=$U_ID");
+				dbquery("UPDATE `stats` SET ".$which_s."=".$which_s."+1, `s_logins`=`s_logins`+1, ".$which_ts."=".$which_ts."+1, `s_tlogins`=`s_tlogins`+1 WHERE `s_server`=$server");
+				dbquery("INSERT INTO `statsMonth` (`day`,`logins`) VALUES ('".date("Y")."_".date("m")."_".date("d")."',1) ON DUPLICATE KEY UPDATE `logins`=`logins`+1");
+			}
+		}
+	}
+}

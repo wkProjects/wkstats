@@ -1,0 +1,2 @@
+RewriteEngine on 
+RewriteRule ^([0-9a-zA-Z]{32})(_([a-z]+))?.png$ mystats.php?u=$1&s=$3
