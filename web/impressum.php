@@ -1,4 +1,7 @@
-<?php require("_header.inc.php"); ?>
+<?php
+$metatags = ["robots" => "noindex"];
+require("_header.inc.php");
+?>
 <div id="content">
 	<div class="post">
 		<div class="post_head"></div>

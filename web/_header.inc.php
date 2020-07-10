@@ -89,11 +89,10 @@ $count=3;
     <meta http-equiv="content-style-type" content="text/css" />
     <meta http-equiv="content-script-type" content="text/javascript"/>
     <meta name="description" content="Mit diesem kostenlosen Tool erfaehrst du was in deinem Webkicks-Chat so los ist, auch wenn du nicht da bist!" />
-    <meta name="robots" content="index, follow" />
     <meta name="revisit-after" content="1 day" />
     <link href="/style/style.php?anzahl=<?=$count;?>" type="text/css" rel="stylesheet" />
     <link href="/style/<?=empty($data_reg['u_style']) ? "blue" : STYLESHEETS[$data_reg['u_style']];?>_style.css" type="text/css" rel="stylesheet" />
-    
+
 
 <link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png?v=rMw5OANEqJ">
 <link rel="apple-touch-icon" sizes="60x60" href="/apple-touch-icon-60x60.png?v=rMw5OANEqJ">
@@ -116,6 +115,13 @@ $count=3;
 <meta name="msapplication-TileImage" content="/mstile-144x144.png?v=rMw5OANEqJ">
 <meta name="theme-color" content="#ffffff">
 
+<?php
+  if (isset($metatags) && is_array($metatags)) {
+    foreach ($metatags as $name => $content) {
+      printf('<meta name="%s" content="%s">', $name, $content);
+    }
+  }
+?>
 
 <script type="text/javascript" language="JavaScript" src="/scripts/prototype.js"></script>
 </head>
