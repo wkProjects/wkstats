@@ -1,7 +1,11 @@
 <?php
 
 error_reporting(E_ALL);
-header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' 'unsafe-eval' ; style-src 'self' 'unsafe-inline' ; img-src * ; frame-ancestors 'none' ; form-action 'self' ; base-uri https://wkstats.de; manifest-src 'self' ;");
+require_once __DIR__ . '/../../vendor/autoload.php';
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
+$dotenv->load();
+
+header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' 'unsafe-eval' ; style-src 'self' 'unsafe-inline' ; img-src * ; frame-ancestors 'none' ; form-action 'self' ; base-uri https://". $_ENV['DOMAIN'] ."; manifest-src 'self' ;");
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: no-referrer");
 header("X-XSS-Protection: 1; mode=block");
@@ -15,13 +19,16 @@ define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']."/");
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 require(BASE."scripts/sajax.inc.php");
-require_once __DIR__ . '/../../vendor/autoload.php';
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
-$dotenv->load();
 
 function dbconnect() {
-	$db_connect = mysqli_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
-	mysqli_set_charset($db_connect, 'utf8_general_ci');
+        $db_connect = mysqli_init();
+        if (intval($_ENV["DB_SSL"]) === 1) {
+                $db_connect->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
+                $db_connect->ssl_set(NULL, NULL, $_ENV["DB_SSL_CA_FILE"], NULL, NULL);
+        }
+        $db_connect->real_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
+//	$db_connect = mysqli_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
+	$db_connect->set_charset('utf8_general_ci');
 	if (!$db_connect) {
 		die("<div style='font-family:Verdana;text-align:center;'><strong>Konnte keine Datenbankverbindung aufbauen</strong></div>");
 	}

@@ -303,4 +303,3 @@ function refresh_toplist(){
 	});
 	$("submit").setValue("Zeig mir die Topliste!");
 }
-	

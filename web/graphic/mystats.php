@@ -113,6 +113,7 @@ switch ($_GET['s']){
 		$fcolor=imagecolorallocate($im,144,144,144);
 	break;
 }
+
 if (!$err){
 imagestring($im,2,5,2,"Statistik für:",$fcolor);	imagestring($im,2,95,2,"Insgesamt",$fcolor);	imagestring($im,2,185,2,"Heute",$fcolor);
 imagestring($im,2,3,13,$name,$fcolor);				imagestring($im,2,95,26,$logins[0][0],$fcolor);	imagestring($im,2,175,26,$logins[1][0],$fcolor);

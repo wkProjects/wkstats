@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <?php
 header('Content-type: text/xml');
 require("../../../includes/functions.inc.php");
@@ -22,7 +23,6 @@ $logins[1][2]=$data_heute_guest['anzahl'];
 
 $logins[1][0]=$logins[1][1]+$logins[1][2];
 ?>
-<?xml version="1.0" encoding="UTF-8"?>
 <stats>
 <logins type="total">
 <lg type="total"><?=$logins[0][0]?></lg>

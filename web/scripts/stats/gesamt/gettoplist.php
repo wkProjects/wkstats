@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <?php
 header('Content-type: text/xml');
 require("../../../includes/functions.inc.php");
@@ -25,7 +26,6 @@ GROUP BY `l_user`
 ORDER BY COUNT(l_u_id) DESC
 LIMIT 0, $tlnum");
 $i=$j=1;
-echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>";
 echo "<stats>";
 echo "<toplist type=\"total\">";
 while ($data_top_total=dbarray($result_top_total)){

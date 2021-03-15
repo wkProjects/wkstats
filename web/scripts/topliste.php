@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <?php
 //SELECT count(1) as anzahl, count(1)/90 as avg, userData.u_server, userData.u_chat, userProfiles.* FROM `logins` JOIN userData JOIN userProfiles ON logins.l_u_id = userData.u_id AND logins.l_u_id = userProfiles.u_id WHERE l_valid=1 AND l_timestamp > NOW() - INTERVAL 90 Day GROUP BY l_u_id ORDER BY anzahl DESC
 require("../includes/functions.inc.php"); 
@@ -6,8 +7,6 @@ require("../includes/functions.inc.php");
      session_start();
    }
 ?>
-<?="<?xml version=\"1.0\" encoding=\"UTF-8\"?>"?>
-
 <?php
 	$tlstring="(userLogins.u_logins/CEILING((".time()."-userData.u_time)/(24*60*60)))";
 	$seite = (array_key_exists('seite', $_REQUEST) && is_numeric($_REQUEST['seite']))?$_REQUEST['seite']:1;

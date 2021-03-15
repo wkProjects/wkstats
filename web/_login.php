@@ -1,10 +1,11 @@
 <?php
+require_once("includes/functions.inc.php");
+
 if (session_status() == PHP_SESSION_NONE) {
-  session_set_cookie_params(0, "/", "wkstats.de", true, true);
+  session_set_cookie_params(0, "/", $_ENV['DOMAIN'], true, true);
   session_start();
 }
 
-require_once("includes/functions.inc.php");
 $username=dbescape($_POST['nickname']);
 $passwort=$_POST['password'];
 $hostname = $_SERVER['HTTP_HOST'];

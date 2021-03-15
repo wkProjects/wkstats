@@ -1,6 +1,7 @@
 <?php 
 error_reporting(0);
 require("_header.inc.php");
+$notice="";
 if ($_SESSION['angemeldet']){
 	echo "<div id=\"content\">
 	<div class=\"post\">

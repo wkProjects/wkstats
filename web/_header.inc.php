@@ -139,7 +139,7 @@ $count=3;
 </div>  
 
 <?php
-if (file_get_contents(BASE."___counting.txt")==0){
+if ($_ENV["COUNTING"] !== "1"){
 	require("_nocount.inc.php");
 }
 

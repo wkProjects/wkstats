@@ -26,7 +26,7 @@ while($data=dbarray($result)){
 	$day=$data['day'];
 	$logins=$data['logins'];
 	$splitdate=explode("_",$day);
-	$b[$splitdate[2]]=$logins;
+	$b[+$splitdate[2]]=$logins;
 }
 
 $result=dbquery("SELECT `day`,`logins` FROM `statsMonth` WHERE `day` LIKE '".$year2."_".$month2."_%'");
@@ -34,17 +34,22 @@ while($data=dbarray($result)){
 	$day=$data['day'];
 	$logins=$data['logins'];
 	$splitdate=explode("_",$day);
-	$a[$splitdate[2]]=$logins;
+	$a[+$splitdate[2]]=$logins;
 }
 
-// Dataset definition 
+// Dataset definition
 $DataSet = new pData;
-$DataSet->AddPoint($a,"Serie1");
-$DataSet->AddPoint($b,"Serie2");
 for ($l=1;$l<=31;$l++){
 	$val=($l<10)?"0".$l:$l;
+	$a[+$l] = array_key_exists($l, $a) ? $a[$l] : 0;
+	$b[+$l] = array_key_exists($l, $b) ? $b[$l] : 0;
 	$DataSet->AddPoint($val,"Serie3");
 }
+
+ksort($a);
+ksort($b);
+$DataSet->AddPoint($a,"Serie1");
+$DataSet->AddPoint($b,"Serie2");
 $DataSet->AddSerie("Serie1");
 $DataSet->AddSerie("Serie2");
 $DataSet->SetSerieName($monate[intval($month2)],"Serie1");
@@ -62,7 +67,7 @@ $Verlauf->drawGraphAreaGradient(132,153,172,50,TARGET_BACKGROUND);
 $Verlauf->setFontProperties(__DIR__ . "/../lib/pChart/tahoma.ttf",8);
 $Verlauf->setGraphArea(51,21,565,180);
 $Verlauf->drawGraphArea(213,217,221,FALSE);
-//$Verlauf->setFixedScale(1000,3000,4,0,31,2);
+//$Verlauf->setFixedScale(0,200,4,0,31,2);
 $Verlauf->drawScale($DataSet->GetData(),$DataSet->GetDataDescription(),SCALE_NORMAL,240,240,240,TRUE,0,0,FALSE,2);
 $Verlauf->drawGraphAreaGradient(162,183,202,50);
 $Verlauf->drawGrid(4,TRUE,230,230,230,20);

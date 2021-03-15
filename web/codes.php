@@ -32,7 +32,7 @@ function farben(select){
         <h3>Grundscript</h3>
         <p><strong>Info:</strong> Dieses Script zählt die Logins in eurem Chat. Ohne dieses Script funktioniert wkstats.de nicht! Sollen auch Gastlogins gezählt werden, muss es natürlich auch in die Gastankündigung.</p>
         
-        <textarea cols="80" rows="5" class="scripts" onfocus="this.select()"><script type="text/javascript">(function(){if(parent.LoginCounted!=1){var s=document.createElement('script');s.type='text/javascript';s.async=true;s.src='<?=URL?>__count.php';var x=document.getElementsByTagName('script')[0];x.parentNode.insertBefore(s, x);parent.LoginCounted=1;}})();</script></textarea>
+        <textarea cols="80" rows="5" class="scripts" onfocus="this.select()"><script type="text/javascript">(function(){if(parent.LoginCounted!=1){var s=document.createElement('script');s.type='text/javascript';s.async=true;s.referrerPolicy='no-referrer-when-downgrade';s.src='<?=URL?>__count.php';var x=document.getElementsByTagName('script')[0];x.parentNode.insertBefore(s, x);parent.LoginCounted=1;}})();</script></textarea>
     </div>
     <div class="post_foot"></div>
 </div>

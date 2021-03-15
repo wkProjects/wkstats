@@ -4,7 +4,7 @@ session_set_cookie_params(1800);
 session_start();
 header("Content-Type: text/javascript");
 require("includes/functions.inc.php");
-$active=getenv("COUNTING");
+$active=($_ENV["COUNTING"] === "1");
 $delay=30*60;
 $zeitstunde=time()-$delay;
 $referrer=$_SERVER['HTTP_REFERER'];
@@ -15,10 +15,12 @@ preg_match_all("%https?:\/\/server([0-4])\.webkicks\.de\/([a-zA-Z0-9_\-]{2,20})\
 $server = $chatdata[1][0];
 $cid = $chatdata[2][0];
 $gast = intval(!empty($chatdata[3][0]));
-$user = $_SERVER['HTTP_DNT'] === "1" ? "- anonym -" : $chatdata[4][0];
+$user = array_key_exists('HTTP_DNT', $_SERVER) && $_SERVER['HTTP_DNT'] === "1" ? "- anonym -" : $chatdata[4][0];
 
 if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem Chat?
-	die("Falsche Anfrage");
+	echo '/*' . PHP_EOL;
+	printf("server%d / %s" . PHP_EOL, $server, $cid);
+	echo '*/' . PHP_EOL;
 }else{
 	$result=dbquery("SELECT `u_id` FROM `userData` WHERE (`u_server` = '".dbescape($server)."') AND (`u_chat` = '".dbescape($cid)."') AND (`u_aktiv` = 1) AND (`u_banned` = 0)"); //User-ID besorgen
 	if (dbrows($result)==1){  //Gibt es diesen User und ist er aktiv, dann
@@ -32,7 +34,7 @@ if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem C
 		}
 
 		if (dbquery("INSERT INTO `logins` (`l_user`,`l_time`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES ('".dbescape($user)."',".time().",$gast,".dbescape($server).",'".dbescape($cid)."',$U_ID,$valid)")){
-			if ((!array_key_exists("c_".$U_ID, $_SESSION) || time()>=$_SESSION["c_".$U_ID]+$delay) && $active && $valid==1){
+			if ((!array_key_exists("c_".$U_ID, $_SESSION) || time()>=$_SESSION["c_".$U_ID]+$delay) && $valid==1){
 				$_SESSION["c_".$U_ID]=time();
 				$which_u=($gast==0)?"`u_rlogins`":"`u_glogins`";
 				$which_tu=($gast==0)?"`u_trlogins`":"`u_tglogins`";

@@ -6,10 +6,10 @@ function generateChatUrl($server, $cid, $page="") {
 }
 
 function generateChatTitle($server, $cid, $title="") {
-    return !empty($title) ? $title : "server$server / x$cid";
+    return !empty($title) ? $title : "server$server / $cid";
 }
 
 function generateChatName($server, $cid, $name="") {
-    return !empty($name) ? $name : "server$server / x$cid";
+    return !empty($name) ? $name : "server$server / $cid";
 }
 
