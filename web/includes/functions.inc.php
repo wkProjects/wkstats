@@ -14,8 +14,11 @@ $folder_level = "";
 $i = 0;
 define("BASE", $_SERVER["DOCUMENT_ROOT"]."/");
 //define("INC", BASE."includes");
-define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']."/");
-
+if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
+  define("URL", $_SERVER['HTTP_X_FORWARDED_PROTO'] . "://" . $_SERVER['HTTP_X_FORWARDED_HOST']."/");
+} else {
+  define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']."/");
+}
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 require(BASE."scripts/sajax.inc.php");

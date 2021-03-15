@@ -8,8 +8,6 @@ if (session_status() == PHP_SESSION_NONE) {
 
 $username=dbescape($_POST['nickname']);
 $passwort=$_POST['password'];
-$hostname = $_SERVER['HTTP_HOST'];
-$path = dirname($_SERVER['PHP_SELF']);
 $result_user=dbquery("SELECT * FROM `userData` WHERE `u_nick`='".dbescape($username)."' LIMIT 1");
 $data = dbarray($result_user);
 //Existiert der User?
@@ -21,7 +19,7 @@ if (dbrows($result_user)!=1){
 }elseif($data['u_banned']==1){
 	$error="Du bist gebannt!";
 }
-if (empty($error) /* || $_COOKIE['wk_super_admin'] === "shown cave kitchen between" */){
+if (empty($error)){
 	$_SESSION['angemeldet']=true;
 	$_SESSION['u_id']=$data['u_id'];
 	$_SESSION['u_nick']=$data['u_nick'];
