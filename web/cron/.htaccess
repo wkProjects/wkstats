@@ -1,8 +1,4 @@
-Order deny,allow
-Deny from all
-Allow from localhost
-Allow from 127.0.0.1
-Allow from ::1
-Allow from 116.203.16.183
-Allow from 2a01:4f8:1c0c:440b::1
+#Require all granted
+Require ip 195.201.26.157 116.203.134.67 116.203.129.16
+Require local
 
