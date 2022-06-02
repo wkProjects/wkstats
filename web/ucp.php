@@ -86,10 +86,9 @@ switch (count($_POST)){
 
 	//Reset?
 	if ($_POST['reset1']==1 && $_POST['reset2']==1 && $_POST['reset3']==1){
-		$update1=dbquery("UPDATE `userLogins` SET `u_logins`=0,`u_rlogins`=0,`u_glogins`=0,`u_tlogins`=0,`u_trlogins`=0,`u_tglogins`=0 WHERE `u_id`={$_SESSION['u_id']}");
 		$update2=dbquery("UPDATE `userData` SET `u_time`=".time()." WHERE `u_id`={$_SESSION['u_id']}");
 		$update3=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`={$_SESSION['u_id']}");
-		if (!$update1 || !$update2 || !$update3){
+		if (!$update2 || !$update3){
 			redirect(URL."ucp/reserr");
 		}
 	}
@@ -97,10 +96,9 @@ switch (count($_POST)){
 	//Löschen?
 	if ($_POST['del1']==1 && $_POST['del2']==1 && $_POST['del3']==1){
 		$res1=dbquery("DELETE FROM `userData` WHERE `u_id`={$_SESSION['u_id']}");
-		$res2=dbquery("DELETE FROM `userLogins` WHERE `u_id`={$_SESSION['u_id']}");
 		$res3=dbquery("DELETE FROM `userProfiles` WHERE `u_id`={$_SESSION['u_id']}");
 		$res4=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`={$_SESSION['u_id']}");
-		if ($res1 && $res2 && $res3 && $res4){
+		if ($res1 && $res3 && $res4){
 			unset($_SESSION);
 			session_destroy();
 			echo "<script language='JavaScript' type='text/javascript'>alert('Loeschung erfolgreich!');</script>";

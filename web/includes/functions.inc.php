@@ -29,9 +29,9 @@ function dbconnect() {
                 $db_connect->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
                 $db_connect->ssl_set(NULL, NULL, $_ENV["DB_SSL_CA_FILE"], NULL, NULL);
         }
-        $db_connect->real_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
+        $db_connect->real_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"], $_ENV["DB_PORT"]);
 //	$db_connect = mysqli_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
-	$db_connect->set_charset('utf8_general_ci');
+	$db_connect->set_charset('utf8mb4');
 	if (!$db_connect) {
 		die("<div style='font-family:Verdana;text-align:center;'><strong>Konnte keine Datenbankverbindung aufbauen</strong></div>");
 	}

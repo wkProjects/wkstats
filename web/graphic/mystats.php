@@ -13,29 +13,29 @@ $data_reg=dbarray($result_reg);
 $reg=strftime("%d.%m.%Y",$data_reg['u_time']);
 $name=$data_reg['u_name'];
 
-$result_total=dbquery("SELECT `u_logins` FROM `userLogins` WHERE `u_id` = $U_ID");
+$result_total=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID");
 $data_total=dbarray($result_total);
-$logins[0][0]=$data_total['u_logins'];
+$logins[0][0]=$data_total['anzahl'];
 
-$result_total_reg=dbquery("SELECT `u_rlogins` FROM `userLogins` WHERE `u_id` = $U_ID");
+$result_total_reg=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 0");
 $data_total_reg=dbarray($result_total_reg);
-$logins[0][1]=$data_total_reg['u_rlogins'];
+$logins[0][1]=$data_total_reg['anzahl'];
 
-$result_total_guest=dbquery("SELECT `u_glogins` FROM `userLogins` WHERE `u_id` = $U_ID");
-$data_total_guest=dbarray($result_total_guest);
-$logins[0][2]=$data_total_guest['u_glogins'];
+//$result_total_guest=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 1");
+//$data_total_guest=dbarray($result_total_guest);
+//$logins[0][2]=$data_total_guest['anzahl'];
 
-$result_heute=dbquery("SELECT `u_tlogins` FROM `userLogins` WHERE `u_id` = $U_ID");
+$result_heute=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
 $data_heute=dbarray($result_heute);
-$logins[1][0]=$data_heute['u_tlogins'];
+$logins[1][0]=$data_heute['anzahl'];
 
-$result_heute_reg=dbquery("SELECT `u_trlogins` FROM `userLogins` WHERE `u_id` = $U_ID");
+$result_heute_reg=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 0 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
 $data_heute_reg=dbarray($result_heute_reg);
-$logins[1][1]=$data_heute_reg['u_trlogins'];
+$logins[1][1]=$data_heute_reg['anzahl'];
 
-$result_heute_guest=dbquery("SELECT `u_tglogins` FROM `userLogins` WHERE `u_id` = $U_ID");
-$data_heute_guest=dbarray($result_heute_guest);
-$logins[1][2]=$data_heute_guest['u_tglogins'];
+//$result_heute_guest=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 1 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
+//$data_heute_guest=dbarray($result_heute_guest);
+//$logins[1][2]=$data_heute_guest['anzahl'];
 }
 
 //BILDERZEUGUNG

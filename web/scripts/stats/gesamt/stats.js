@@ -286,8 +286,8 @@ function refresh_toplist(){
 		parameters: {tlnum: $F("tlnum"), id: $F("u_id")},
 		onSuccess: function (response){
 			tlstring=new Array();
-			xml=response.responseXML;
-			var tldata=xml.getElementsByTagName("toplist");
+			tl_xml=response.responseXML;
+			var tldata=tl_xml.getElementsByTagName("toplist");
 			for (i=0;i<tldata.length;i++){
 				tlstring[i]="";
 				tlusers=tldata[i].getElementsByTagName("user");

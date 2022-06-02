@@ -26,6 +26,7 @@ if (empty($error)){
 	$_SESSION['u_admin']=$data['u_admin'];
 	$_SESSION['u_server']=$data['u_server'];
 	$_SESSION['u_chat']=$data['u_chat'];
+	$_SESSION['u_lastnews'] = $data['u_lastnews'];
 
 	if (password_needs_rehash($data['u_pass'], PASSWORD_ARGON2ID, ARGON_PARAMS)) {
 		dbquery("UPDATE `userData` SET `u_pass` = '".dbescape(cryptpw($passwort))."' WHERE `u_id` = '".dbescape($data['u_id'])."'");

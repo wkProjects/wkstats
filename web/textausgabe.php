@@ -11,24 +11,24 @@ $today=($_GET['today']=="today")?true:false;
 $mode=$_GET['mode'];
 if ($mode=="all" || $mode==""){
 	if ($today){
-		$result=dbquery("SELECT `u_tlogins` AS `anzahl` FROM `userLogins` WHERE `u_id`=$id");
+		$result=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $id AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
 	}else{
-		$result=dbquery("SELECT `u_logins` AS `anzahl` FROM `userLogins` WHERE `u_id`=$id");
+		$result=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $id");
 	}
 }elseif($mode=="reg"){
 	if ($today){
-		$result=dbquery("SELECT `u_trlogins` AS `anzahl` FROM `userLogins` WHERE `u_id`=$id");
+		$result=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $id AND l_gast = 0 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
 	}else{
-		$result=dbquery("SELECT `u_rlogins` AS `anzahl` FROM `userLogins` WHERE `u_id`=$id");
+		$result=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $id AND l_gast = 0");
 	}
 }elseif($mode=="guest"){
 	if ($today){
-		$result=dbquery("SELECT `u_tglogins` AS `anzahl` FROM `userLogins` WHERE `u_id`=$id");
+		$result=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $id AND l_gast = 1 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
 	}else{
-		$result=dbquery("SELECT `u_glogins` AS `anzahl` FROM `userLogins` WHERE `u_id`=$id");
+		$result=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $id AND l_gast = 1");
 	}
 }
 $data=dbarray($result);
 $logins=$data['anzahl'];
-echo "document.write('$logins');";    
+echo "document.write('$logins');";
 ?>

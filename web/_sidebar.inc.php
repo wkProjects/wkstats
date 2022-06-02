@@ -19,6 +19,28 @@
             &raquo; <a href='passwort'>Passwort vergessen?</a>  
         </div>";
 		}else{
+			$today = [];
+			$today['guests'] = 0;
+			$today['regs'] = 0;
+			$total = [];
+			$total['guests'] = 0;
+			$total['regs'] = 0;
+			$logins_today = dbquery("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = '".dbescape($_SESSION['u_id'])."' AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY GROUP BY l_gast");
+			$logins_total = dbquery("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = '".dbescape($_SESSION['u_id'])."' GROUP BY l_gast");
+			while($d = dbarray($logins_today)) {
+				if ($d['l_gast']) {
+					$today['guests'] = $d['total'];
+				} else {
+					$today['regs'] = $d['total'];
+				}
+			}
+                        while($d = dbarray($logins_total)) {
+                                if ($d['l_gast']) {
+                                        $total['guests'] = $d['total'];
+                                } else {
+                                        $total['regs'] = $d['total'];
+                                }
+                        }
 			$lpd_result = dbquery("SELECT count(1) as anzahl, count(1)/".TOPLIST_DAYS." as avg FROM logins WHERE l_valid=1 AND l_u_id='".dbescape($_SESSION['u_id'])."' AND l_timestamp > NOW() - INTERVAL ".TOPLIST_DAYS." Day");
 			$lpd = dbarray($lpd_result);
 			echo "
@@ -26,14 +48,14 @@
 				<table>
 					<tr><td>Dein Chat:</td><td>server{$_SESSION['u_server']} / {$_SESSION['u_chat']}</td></tr>
 					<tr><td>Loginz&auml;hlung seit:</td><td>".strftime("%d.%m.%Y", $counttime)."</td></tr>
-					<tr><td>Logins in diesem Chat:</td><td>".$mylogins."</td></tr>";
-					if ($mylogins>0){
-						echo "<tr><td style='padding-left:20px;'>Davon registriert:</td><td>".$myrlogins." <span style='font-size:x-small;'>(".round(($myrlogins/$mylogins)*100,1)."%)</span></td></tr>";
-						echo "<tr><td style='padding-left:20px;'>Davon G&auml;ste:</td><td>".$myglogins." <span style='font-size:x-small;'>(".round(($myglogins/$mylogins)*100,1)."%)</span></td></tr>";
-						echo "<tr><td>Logins heute:</td><td>".$mytlogins."</td></tr>";
-						if ($mytlogins>0){
-							echo "<tr><td style='padding-left:20px;'>Davon registriert:</td><td>".$mytrlogins." <span style='font-size:x-small;'>(".round(($mytrlogins/$mytlogins)*100,1)."%)</span></td></tr>";
-							echo "<tr><td style='padding-left:20px;'>Davon G&auml;ste:</td><td>".$mytglogins." <span style='font-size:x-small;'>(".round(($mytglogins/$mytlogins)*100,1)."%)</span></td></tr>";
+					<tr><td>Logins in diesem Chat:</td><td>".array_sum($total)."</td></tr>";
+					if (array_sum($total)>0){
+						echo "<tr><td style='padding-left:20px;'>Davon registriert:</td><td>".$total['regs']." <span style='font-size:x-small;'>(".round(($total['regs']/array_sum($total))*100,1)."%)</span></td></tr>";
+						echo "<tr><td style='padding-left:20px;'>Davon G&auml;ste:</td><td>".$total['guests']." <span style='font-size:x-small;'>(".round(($total['guests']/array_sum($total))*100,1)."%)</span></td></tr>";
+						echo "<tr><td>Logins heute:</td><td>".array_sum($today)."</td></tr>";
+						if (array_sum($today)>0){
+							echo "<tr><td style='padding-left:20px;'>Davon registriert:</td><td>".$today['regs']." <span style='font-size:x-small;'>(".round(($today['regs']/array_sum($today))*100,1)."%)</span></td></tr>";
+							echo "<tr><td style='padding-left:20px;'>Davon G&auml;ste:</td><td>".$today['guests']." <span style='font-size:x-small;'>(".round(($today['guests']/array_sum($today))*100,1)."%)</span></td></tr>";
 						}
 						echo "<tr><td>Logins pro Tag:</td><td>".round($lpd['avg'],2)."</td></tr>";
 						echo "<tr><td>&nbsp;</td><td>&nbsp;</td></tr>";

@@ -33,7 +33,7 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Die beiden Passw&ouml;rter sind nicht identisch!</p>";
 			break;
 		}
-		if (preg_match("/^[0-9a-zA-Z_\.\+\-]+@[0-9A-Za-z_\.\-]+\.[a-zA-Z]{2,4}$/i",$_POST['email'])!=1){
+		if (!empty($_POST['email']) && preg_match("/^[0-9a-zA-Z_\.\+\-]+@[0-9A-Za-z_\.\-]+\.[a-zA-Z]{2,4}$/i",$_POST['email'])!=1){
 			$notice="<p class='error_text'>Die eMail-Addresse hat kein g&uuml;ltiges Format!</p>";
 			break;
 		}
@@ -60,10 +60,9 @@ switch (count($_POST)){
 			break;
 		}
 		$entry1=dbquery("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`) VALUES (".dbescape($_POST['chatserver']).",'".dbescape($_POST['chatname'])."','".cryptpw($_POST['passwort1'])."','".dbescape($_POST['email'])."',".time().",'".dbescape($_POST['nickname'])."')");
-		$entry2=dbquery("INSERT INTO `userLogins` (`u_logins`,`u_rlogins`,`u_glogins`,`u_tlogins`,`u_trlogins`,`u_tglogins`) VALUES (0,0,0,0,0,0)");
 		$entry3=dbquery("INSERT INTO `userProfiles` (`u_banner`,`u_page`,`u_title`,`u_name`,`u_desc`) VALUES ('','','','','')");
 		$update=dbquery("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=".dbescape($_POST['chatserver'])."");
-		if (!$entry1 || !$entry2 || !$entry3 || !$update){
+		if (!$entry1 || !$entry3 || !$update){
 			$notice="<p class='error_text'>Ein Datenbankfehler ist aufgetreten!</p>";
 			break;
 		}

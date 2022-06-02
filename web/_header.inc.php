@@ -14,17 +14,9 @@ if (isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
 	`u_style`,
 	`u_banned`,
 	`u_invisible`,
-	`u_lastnews`,
-	`u_rlogins`,
-	`u_glogins`,
-	`u_logins`,
-	`u_trlogins`,
-	`u_tglogins`,
-	`u_tlogins` 
+	`u_lastnews`
 	FROM `userData` 
-	JOIN `userLogins` 
-	ON (userData.u_id = userLogins.u_id) 
-	WHERE userData.u_id={$_SESSION['u_id']}");
+	WHERE u_id={$_SESSION['u_id']}");
 	$data_reg=dbarray($result_reg);
 	if ($data_reg['u_banned']==1){
 		require("_logout.php");
@@ -32,12 +24,6 @@ if (isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
 	$counttime=$data_reg['u_time'];
 	$lastnews=$data_reg['u_lastnews'];
 	$invisible=$data_reg['u_invisible'];
-    	$myrlogins=$data_reg['u_rlogins'];
-	$myglogins=$data_reg['u_glogins'];
-	$mylogins=$data_reg['u_logins'];
-	$mytrlogins=$data_reg['u_trlogins'];
-	$mytglogins=$data_reg['u_tglogins'];
-	$mytlogins=$data_reg['u_tlogins'];
 	$navigation="<div id=\"navi\">
 <ul>
 <li class=\"navi\">
@@ -142,8 +128,12 @@ $count=3;
 if ($_ENV["COUNTING"] !== "1"){
 	require("_nocount.inc.php");
 }
-
-if (isset($mylogins) && $mylogins===0 && $_SESSION['angemeldet']){?>
+?>
+<?php if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){ ?>
+<?php
+  $has_logins = dbarray(dbquery("SELECT count(1) as total FROM logins WHERE l_u_id='".dbescape($_SESSION['u_id'])."'"))['total'];
+?>
+<?php if (!$has_logins) { ?>
 <div id="no_login_counted">
     <div class="warning">
         <div class="warning_content">
@@ -153,4 +143,5 @@ if (isset($mylogins) && $mylogins===0 && $_SESSION['angemeldet']){?>
         </div>
     </div>
 </div>
+<?php } ?>
 <?php } ?>

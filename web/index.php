@@ -6,6 +6,7 @@ $news = News::getNews(10);
 ?>
 <div id="content">
 <?php if(isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']): ?>
+<?php if ($news[0]->getId() > $_SESSION['u_lastnews']) { require("_newnews.inc.php"); } ?>
 	<div class="post">
 		<div class="post_head"></div>
 		<div class="post_content">
@@ -20,7 +21,6 @@ $news = News::getNews(10);
 <?php if (count($news) == 0): ?>
         <div class="post"><div class="post_head"></div><div class="post_content"><p class="center">Keine News vorhanden!</p></div><div class="post_foot"></div></div>
 <?php endif; ?>
-<?php // if ($news[0]['n_id'] > $_SESSION['u_lastnews']) { require("_newnews.inc.php"); } ?>
 <?php foreach($news as $n): ?>
 	<div class="post">
 		<div class="post_head"></div>
