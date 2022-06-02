@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <?php
 header('Content-type: text/xml');
 require("../../../includes/functions.inc.php");
@@ -33,6 +32,7 @@ $result_heute_guest=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_val
 $data_heute_guest=dbarray($result_heute_guest);
 $logins[1][2]=$data_heute_guest['anzahl'];
 ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <stats>
 <logins type="total">
 <lg type="total"><?=$logins[0][0]?></lg>

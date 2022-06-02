@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <?php
 header('Content-type: text/xml');
 require("../../../includes/functions.inc.php");
@@ -26,18 +25,17 @@ GROUP BY `l_user`
 ORDER BY COUNT(l_u_id) DESC
 LIMIT 0, $tlnum");
 $i=$j=1;
-echo "<stats>";
-echo "<toplist type=\"total\">";
-while ($data_top_total=dbarray($result_top_total)){
-	echo "<user place=\"$i\" num=\"{$data_top_total['anzahl']}\">{$data_top_total['l_user']}</user>";
-	$i++;
-}
-echo "</toplist>";
-echo "<toplist type=\"today\">";
-while ($data_top_heute=dbarray($result_top_heute)){
-	echo "<user place=\"$j\" num=\"{$data_top_heute['anzahl']}\">{$data_top_heute['l_user']}</user>";
-	$j++;
-}
-echo "</toplist>";
-echo "</stats>";
 ?>
+<?xml version="1.0" encoding="UTF-8"?>
+<stats>
+<toplist type="total">
+<?php while ($data_top_total=dbarray($result_top_total)): ?>
+	<user place="<?= $i ?>" num="<?= $data_top_total['anzahl'] ?>"><?= $data_top_total['l_user'] ?></user>
+<?php $i++; endwhile; ?>
+</toplist>
+<toplist type="today">
+<?php while ($data_top_heute=dbarray($result_top_heute)): ?>
+	<user place="<?= $j ?>" num="<?= $data_top_heute['anzahl'] ?>"><?= $data_top_heute['l_user'] ?></user>
+<?php $j++; endwhile; ?>
+</toplist>
+</stats>
