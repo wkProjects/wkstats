@@ -25,7 +25,7 @@ require(BASE."scripts/sajax.inc.php");
 
 function dbconnect() {
         $db_connect = mysqli_init();
-        if (intval($_ENV["DB_SSL"]) === 1) {
+        if (intval($_ENV["DB_SSL"]) === 1 && !in_array($_ENV['DB_HOST'], ["127.0.0.1", "localhost"])) {
                 $db_connect->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
                 $db_connect->ssl_set(NULL, NULL, $_ENV["DB_SSL_CA_FILE"], NULL, NULL);
         }
