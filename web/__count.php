@@ -6,15 +6,14 @@ session_set_cookie_params([
   "samesite" => "None"
 ]);
 session_start();
-header("Content-Type: text/javascript");
+
 require("includes/functions.inc.php");
 $active=($_ENV["COUNTING"] === "1");
 $delay=30*60;
 $zeitstunde=time()-$delay;
 $referrer=$_SERVER['HTTP_REFERER'];
-
 // Nur, wenn der Referrer-Header nicht vollständig ist nutzen wir den per GET übertragenen
-if (!preg_match("%https?:\/\/server([0-4])\.webkicks\.de\/([a-zA-Z0-9_\-]{2,20})\/$%", $referrer)) {
+if (preg_match('%https?:\/\/server([0-4])\.webkicks\.de\/([a-zA-Z0-9_\-]{2,20})\/$%', $referrer)) {
 	$referrer = base64_decode($_GET['referrer']);
 }
 
@@ -27,7 +26,13 @@ $gast = intval(!empty($chatdata[3][0]));
 $user = array_key_exists('HTTP_DNT', $_SERVER) && $_SERVER['HTTP_DNT'] === "1" ? "- anonym -" : $chatdata[4][0];
 
 if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem Chat?
-	echo file_get_contents(BASE . "countscript.js");
+	if ($_SERVER['HTTP_SEC_FETCH_DEST'] === "iframe") {
+		header("Content-Type: text/html");
+		echo file_get_contents(BASE . "countscript.html");
+	} elseif ($_SERVER['HTTP_SEC_FETCH_DEST'] === "script") {
+		header("Content-Type: text/javascript");
+		echo file_get_contents(BASE . "countscript.js");
+	}
 	exit();
 }else{
 	$result=dbquery("SELECT `u_id` FROM `userData` WHERE (`u_server` = '".dbescape($server)."') AND (`u_chat` = '".dbescape($cid)."') AND (`u_aktiv` = 1) AND (`u_banned` = 0)"); //User-ID besorgen
