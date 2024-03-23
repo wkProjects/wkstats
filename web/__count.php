@@ -13,6 +13,11 @@ $delay=30*60;
 $zeitstunde=time()-$delay;
 $referrer=$_SERVER['HTTP_REFERER'];
 
+// Nur, wenn der Referrer-Header nicht vollständig ist nutzen wir den per GET übertragenen
+if (!preg_match("%https?:\/\/server([0-4])\.webkicks\.de\/([a-zA-Z0-9_\-]{2,20})\/$%", $referrer)) {
+	$referrer = base64_decode($_GET['referrer']);
+}
+
 //Daten aus Referrer holen
 
 preg_match_all("%https?:\/\/server([0-4])\.webkicks\.de\/([a-zA-Z0-9_\-]{2,20})\/(?:(guest)|chat)?_?st(?:ream)?\/([0-9A-Za-z_]{2,20})/%", $referrer, $chatdata);
