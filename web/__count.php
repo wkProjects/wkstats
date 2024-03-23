@@ -22,10 +22,8 @@ $gast = intval(!empty($chatdata[3][0]));
 $user = array_key_exists('HTTP_DNT', $_SERVER) && $_SERVER['HTTP_DNT'] === "1" ? "- anonym -" : $chatdata[4][0];
 
 if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem Chat?
-	echo '/' . '*';
-	echo "Kein Chat gefunden";
-	echo '*' . '/';
-        exit();
+	echo file_get_contents(BASE . "countscript.js");
+	exit();
 }else{
 	$result=dbquery("SELECT `u_id` FROM `userData` WHERE (`u_server` = '".dbescape($server)."') AND (`u_chat` = '".dbescape($cid)."') AND (`u_aktiv` = 1) AND (`u_banned` = 0)"); //User-ID besorgen
 	if (dbrows($result)==1){  //Gibt es diesen User und ist er aktiv, dann
