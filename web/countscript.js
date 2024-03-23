@@ -1,6 +1,6 @@
 (function(){
     if(parent.secondTryCounted != 1){
-        const referrer = btoa(window.location.href)
+        const referrer = btoa(window.location.href);
         var s = document.createElement('script');
         s.type = 'text/javascript';
         s.async = true;
