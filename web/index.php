@@ -1,12 +1,12 @@
 <?php
-require("_header.inc.php");
-require("includes/getcotw.inc.php");
-require("includes/News.php");
+require_once("_header.inc.php");
+require_once("includes/News.php");
 $news = News::getNews(10);
 ?>
 <div id="content">
 <?php if(isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']): ?>
 <?php if ($news[0]->getId() > $_SESSION['u_lastnews']) { require("_newnews.inc.php"); } ?>
+<?php require_once("includes/getcotw.inc.php"); ?>
 	<div class="post">
 		<div class="post_head"></div>
 		<div class="post_content">
