@@ -31,7 +31,9 @@ preg_match_all("%https?:\/\/server([0-4])\.webkicks\.de\/([a-zA-Z0-9_\-]{2,20})\
 $server = $chatdata[1][0];
 $cid = $chatdata[2][0];
 $gast = intval(!empty($chatdata[3][0]));
-$user = array_key_exists('HTTP_DNT', $_SERVER) && $_SERVER['HTTP_DNT'] === "1" ? "- anonym -" : $chatdata[4][0];
+$user = $chatdata[4][0];
+$user = array_key_exists('HTTP_DNT', $_SERVER) && $_SERVER['HTTP_DNT'] === "1" ? "- anonym -" : $user;
+$user = array_key_exists('HTTP_SEC_GPC', $_SERVER) && $_SERVER['HTTP_SEC_GPC'] === "1" ? "- anonym -" : $user;
 
 if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem Chat?
 	if ($_SERVER['HTTP_SEC_FETCH_DEST'] === "iframe") {

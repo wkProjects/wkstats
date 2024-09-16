@@ -8,7 +8,7 @@
 				<ol>
 					<li>Folgende Daten werden von einloggenden Chat-Usern gespeichert:
 						<ol>
-							<li>Benutzername, falls kein <a href="https://de.wikipedia.org/wiki/Do_Not_Track_(Software)">Do-Not-Track-Header</a> gesetzt wurde</li>
+							<li>Benutzername, falls kein <a href="https://de.wikipedia.org/wiki/Do_Not_Track_(Software)">Do-Not-Track-</a> oder <a href="https://globalprivacycontrol.org/">Global Privacy Control</a>-Header gesetzt wurde</li>
 							<li>Datum und Uhrzeit des Logins</li>
 							<li>Server und Chatname</li>
 							<li>Status (registriert oder Gast)</li>
