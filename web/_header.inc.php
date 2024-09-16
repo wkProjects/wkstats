@@ -39,7 +39,7 @@ if (isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
 <a title=\"Codes f&uuml;r deinen Chat\" class=\"navigation\" href=\"/codes\">Codes</a>
 </li>
 <li class=\"navi\">
-<a title=\"Unser Unterforum im Webkicks-Supportforum\" class=\"navigation\" href=\"https://www.webkicks.de/forum/wkstats-f30/\">Support</a>
+<a title=\"Unser Unterforum im Webkicks-Supportforum\" class=\"navigation\" href=\"https://www.webkicks.de/forum/viewforum.php?f=30/\">Support</a>
 </li>
 </ul>
 <div style=\"clear: left;\"></div>
