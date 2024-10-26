@@ -1,6 +1,6 @@
 {
     "require": {
         "vlucas/phpdotenv": "^5.0",
-        "symfony/mailer": "^6.0"
+        "symfony/mailer": "^7.0"
     }
 }
