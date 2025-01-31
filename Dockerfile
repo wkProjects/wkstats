@@ -1,4 +1,10 @@
-FROM php:8.0-apache
+FROM composer:2 AS builder
+
+COPY composer.* .
+
+RUN composer install --ignore-platform-reqs
+
+FROM php:8.4-apache
 
 RUN a2enmod rewrite
 
@@ -12,9 +18,10 @@ RUN curl -sSLf \
     chmod +x /usr/local/bin/install-php-extensions && \
     install-php-extensions \
         gd \
-        mysqli \
-        xdebug
+        mysqli
 
-COPY vendor /var/www/vendor
+COPY --from=builder /app/vendor /var/www/vendor
 COPY lib /var/www/lib
 COPY web /var/www/html
+
+RUN chown -R www-data: /var/www

@@ -1,6 +1,7 @@
 {
-    "require": {
-        "vlucas/phpdotenv": "^5.0",
-        "symfony/mailer": "^7.0"
-    }
+  "require": {
+    "vlucas/phpdotenv": "^5.0",
+    "symfony/mailer": "^7.0",
+    "ext-mysqli": "*"
+  }
 }

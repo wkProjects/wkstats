@@ -3,7 +3,7 @@ ini_set("default_socket_timeout", 2);
 error_reporting(E_ALL & ~E_DEPRECATED);
 require_once __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
-$dotenv->load();
+$dotenv->safeLoad();
 
 header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' 'unsafe-eval' ; style-src 'self' 'unsafe-inline' ; img-src * ; frame-ancestors https://*.webkicks.de ; form-action 'self' ; base-uri https://". $_ENV['DOMAIN'] ."; manifest-src 'self' ;");
 header("X-Content-Type-Options: nosniff");
