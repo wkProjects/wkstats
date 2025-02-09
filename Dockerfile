@@ -6,11 +6,10 @@ RUN composer install --ignore-platform-reqs
 
 FROM php:8.4-apache
 
-RUN a2enmod rewrite
+RUN apt-get update && apt-get -y install locales && locale-gen de_DE de_DE.utf8 \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY ca-cert.pem /usr/local/share/ca-certificates
-
-RUN update-ca-certificates
 COPY php.ini $PHP_INI_DIR/conf.d/custom.ini
 RUN curl -sSLf \
         -o /usr/local/bin/install-php-extensions \
