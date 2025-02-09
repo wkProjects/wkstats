@@ -1,6 +1,4 @@
 <?php
-ini_set("default_socket_timeout", 2);
-error_reporting(E_ALL & ~E_DEPRECATED);
 require_once __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
 $dotenv->safeLoad();
@@ -20,7 +18,7 @@ if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
   define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']."/");
 }
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
-const STYLENAMES = ["Blau","Grau","GrÃ¼n","Orange","Pink","Rot"];
+const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 require(BASE."scripts/sajax.inc.php");
 
 function dbconnect() {
