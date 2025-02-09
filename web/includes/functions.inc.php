@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
 $dotenv->safeLoad();
 
-header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' 'unsafe-eval' ; style-src 'self' 'unsafe-inline' ; img-src * ; frame-ancestors https://*.webkicks.de ; form-action 'self' ; base-uri https://". $_ENV['DOMAIN'] ."; manifest-src 'self' ;");
+header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' 'unsafe-eval' ; style-src 'self' 'unsafe-inline' ; img-src * ; frame-ancestors https://*.webkicks.de ; form-action 'self' ; base-uri https://". $_SERVER['SERVER_NAME'] ."; manifest-src 'self' ;");
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: no-referrer");
 header("X-XSS-Protection: 1; mode=block");
