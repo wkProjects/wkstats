@@ -1,17 +1,14 @@
 <?php require("_header.inc.php"); ?>
 <?php
-$toplist = dbquery("SELECT count(1)/90 as avg, logins.l_u_id, userData.u_server, userData.u_chat, userData.u_invisible, userProfiles.* FROM `logins` JOIN userData JOIN userProfiles ON logins.l_u_id = userData.u_id AND logins.l_u_id = userProfiles.u_id WHERE u_invisible = 0 AND l_valid=1 AND l_timestamp > NOW() - INTERVAL ".TOPLIST_DAYS." Day GROUP BY l_u_id ORDER BY avg DESC LIMIT 20");
+//$toplist = dbquery("SELECT count(1)/90 as avg, logins.l_u_id, userData.u_server, userData.u_chat, userData.u_invisible, userProfiles.* FROM `logins` JOIN userData JOIN userProfiles ON logins.l_u_id = userData.u_id AND logins.l_u_id = userProfiles.u_id WHERE u_invisible = 0 AND l_valid=1 AND l_timestamp > NOW() - INTERVAL ".TOPLIST_DAYS." Day GROUP BY l_u_id ORDER BY avg DESC LIMIT 20");
 //$toplist = dbquery("SELECT count(1)/90 as avg, view_toplist.l_u_id, userData.u_server, userData.u_chat, userData.u_invisible, userProfiles.* FROM `view_toplist` JOIN userData JOIN userProfiles ON view_toplist.l_u_id = userData.u_id AND view_toplist.l_u_id = userProfiles.u_id WHERE u_invisible = 0 GROUP BY l_u_id ORDER BY avg DESC LIMIT 20");
+$toplist = dbquery("SELECT l.l_u_id, userData.u_server, userData.u_chat, userProfiles.*, COUNT(*) as logins, COUNT(*) / 90.0 as avg_daily_logins, ( SELECT COUNT(*) FROM logins l2 WHERE l2.l_u_id = userData.u_id AND l2.l_valid = 1 ) as total_logins FROM logins l INNER JOIN userData ON l.l_u_id = userData.u_id INNER JOIN userProfiles ON l.l_u_id = userProfiles.u_id WHERE l.l_timestamp >= NOW() - INTERVAL 90 DAY AND l.l_valid = 1 AND userData.u_invisible = 0 GROUP BY userData.u_id, userData.u_server, userData.u_chat ORDER BY logins DESC LIMIT 10;");
 $ids = [];
 $entries = [];
 while ($entry = dbarray($toplist)) {
   $entries[$entry['l_u_id']] = $entry;
 }
-mysqli_data_seek($toplist, 0);
-$total = dbquery("SELECT count(1) as total, l_u_id FROM logins WHERE l_valid=1 AND l_u_id IN (".implode(",", array_keys($entries)).") GROUP BY l_u_id");
-while ($d = dbarray($total)) {
-  $entries[$d['l_u_id']] = array_merge($entries[$d['l_u_id']], $d);
-}
+
 ?>
 <div id="content">
 	<div id="eintraege">
@@ -37,8 +34,7 @@ if(false && banner!=""){
 						$url = generateChatUrl($entry['u_server'], $entry['u_chat'], $entry['u_page']);
 						$title = generateChatTitle($entry['u_server'], $entry['u_chat'], $entry['u_title']);
 						$name = generateChatName($entry['u_server'], $entry['u_chat'], $entry['u_name']);
-//						$total=dbarray(dbquery("SELECT COUNT(1) AS total FROM `logins` WHERE l_valid = 1 AND l_u_id=".$entry['u_id']." GROUP BY l_u_id"))['total'];
-					?>
+//					?>
 					<tr class="hover_blue">
 						<td><?=$i++?>.</td>
 						<td>
@@ -47,7 +43,7 @@ if(false && banner!=""){
 							</div>
 							<a href="<?=$url?>" target="_blank"><?=$title?></a>
 						</td>
-						<td style="text-align: center;"><?=round($entry['avg'],2)?> (<?=$entry['total']?>)</td>
+						<td style="text-align: center;"><?=round($entry['avg_daily_logins'],2)?> (<?=$entry['total_logins']?>)</td>
 					</tr>
 					<tr class="platzhalter"><td></td><td></td><td></td></tr>
 					<?php endforeach; ?>
