@@ -17,7 +17,8 @@ RUN curl -sSLf \
     chmod +x /usr/local/bin/install-php-extensions && \
     install-php-extensions \
         gd \
-        mysqli
+        mysqli \
+        opcache
 
 COPY --from=builder /app/vendor /var/www/vendor
 COPY lib /var/www/lib
