@@ -120,14 +120,11 @@ if (!$err) {
 
     imagettftext($im, FONTSIZE, 0, 94, 15, $fcolor, FONT, "Insgesamt");
     imagettftext($im, FONTSIZE, 0, 94, 37, $fcolor, FONT, $logins[0][0]);
-    //imagestring($im, 2, 95, 26, $logins[0][0], $fcolor);
 
     imagettftext($im, FONTSIZE, 0, 186, 15, $fcolor, FONT, "Heute");
     imagettftext($im, FONTSIZE, 0, 175, 37, $fcolor, FONT, $logins[1][0]);
 
-
-
-    imagestring($im, 2, 118, 45, "Davon registriert", $fcolor);
+    imagettftext($im, FONTSIZE, 0, 118, 55, $fcolor, FONT, "Davon registriert");
     imagettftext($im, FONTSIZE, 0, 94, 74, $fcolor, FONT, $logins[0][1]);
     imagettftext($im, FONTSIZE, 0, 175, 74, $fcolor, FONT, $logins[1][1]);
 
