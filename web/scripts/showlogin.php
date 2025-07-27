@@ -1,6 +1,6 @@
 <?php
 header("Content-Type: text/javascript");
-require_once("../includes/functions.inc.php"); 
+require_once("../includes/functions.inc.php");
 sajax_init();
 sajax_export("showLogin");
 sajax_handle_client_request();
@@ -28,7 +28,7 @@ function showLogin($lid){
 		return "Dieser Login existiert nicht! Der User scheint sich gelöscht zu haben!";
 	}
 	$mode=($data['l_gast']==1)?"Gast":"Registrierter";
-	return "Der $x. Login erfolgte im Chat {$data['l_cid']} auf Server{$data['l_server']}, und zwar am ".strftime("%d. %B %Y um %H:%M Uhr",$data['l_time']).". Der User hieß \"{$data['l_user']}\" und war ein $mode!";
+	return "Der $x. Login erfolgte im Chat {$data['l_cid']} auf Server{$data['l_server']}, und zwar am ".date("d. F Y", $data['l_time'])." um ".date("H:i", $data['l_time'])." Uhr. Der User hieß {$data['l_user']} und war ein $mode!";
 }
 
 sajax_show_javascript();

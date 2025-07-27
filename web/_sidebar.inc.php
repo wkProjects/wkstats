@@ -4,19 +4,19 @@
 	<div class="sidebar_head"></div>
 	<div class="sidebar_content">
 		<?php
-		if (!isset($_SESSION['angemeldet']) || !$_SESSION['angemeldet']){ 
+		if (!isset($_SESSION['angemeldet']) || !$_SESSION['angemeldet']){
 			echo "
-		<h3>Login:</h3> 
-        <div class=\"login\"> 
-            <form method=\"post\" action=\"login\"> 
-                <label for=\"nickname\">Nickname:</label><br /> 
-                <input type=\"text\" value=\"\" name=\"nickname\" id=\"nickname\" class=\"input_login\" /><br /><br /> 
- 
-                <label for=\"password\">Passwort:</label><br /> 
-                <input type=\"password\" value=\"\" name=\"password\" id=\"password\" class=\"input_login\" /><br /> 
+		<h3>Login:</h3>
+        <div class=\"login\">
+            <form method=\"post\" action=\"login\">
+                <label for=\"nickname\">Nickname:</label><br />
+                <input type=\"text\" value=\"\" name=\"nickname\" id=\"nickname\" class=\"input_login\" /><br /><br />
+
+                <label for=\"password\">Passwort:</label><br />
+                <input type=\"password\" value=\"\" name=\"password\" id=\"password\" class=\"input_login\" /><br />
 				<p style=\"text-align: right;\"><input type=\"submit\" value=\"Login\" /></p>
 			</form>
-            &raquo; <a href='passwort'>Passwort vergessen?</a>  
+            &raquo; <a href='passwort'>Passwort vergessen?</a>
         </div>";
 		}else{
 			$today = [];
@@ -44,10 +44,10 @@
 			$lpd_result = dbquery("SELECT count(1) as anzahl, count(1)/".TOPLIST_DAYS." as avg FROM logins WHERE l_valid=1 AND l_u_id='".dbescape($_SESSION['u_id'])."' AND l_timestamp > NOW() - INTERVAL ".TOPLIST_DAYS." Day");
 			$lpd = dbarray($lpd_result);
 			echo "
-				<h3>Willkommen {$_SESSION['u_nick']}:</h3> 
+				<h3>Willkommen {$_SESSION['u_nick']}:</h3>
 				<table>
 					<tr><td>Dein Chat:</td><td>server{$_SESSION['u_server']} / {$_SESSION['u_chat']}</td></tr>
-					<tr><td>Loginzählung seit:</td><td>".strftime("%d.%m.%Y", $counttime)."</td></tr>
+     <tr><td>Loginzählung seit:</td><td>".date("d.m.Y", $counttime)."</td></tr>
 					<tr><td>Logins in diesem Chat:</td><td>".array_sum($total)."</td></tr>";
 					if (array_sum($total)>0){
 						echo "<tr><td style='padding-left:20px;'>Davon registriert:</td><td>".$total['regs']." <span style='font-size:x-small;'>(".round(($total['regs']/array_sum($total))*100,1)."%)</span></td></tr>";
@@ -63,9 +63,9 @@
 					echo "<tr><td>&raquo; <a href='ucp'>Daten ändern</a></td><td>&nbsp;</td></tr>";
 					echo "<tr><td>&raquo; <a href='logout'>Ausloggen</a></td><td>&nbsp;</td></tr>";
 				echo "</table>";
-		} 
+		}
 		?>
-		
+
     </div>
 	<div class="sidebar_footer"></div>
 	<!-- Loginbox Ende -->

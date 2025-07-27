@@ -32,7 +32,7 @@ for ($k=1;$k<=$tage_letzten_monat;$k++){
 	$d=dbarray($r);
 	$a[$k]=$d['anzahl'];
 }
-// Dataset definition 
+// Dataset definition
 $DataSet = new pData;
 $DataSet->AddPoint($a,"Serie1");
 $DataSet->AddPoint($b,"Serie2");
@@ -42,8 +42,8 @@ for ($l=1;$l<=31;$l++){
 }
 $DataSet->AddSerie("Serie1");
 $DataSet->AddSerie("Serie2");
-$DataSet->SetSerieName(strftime("%B",$erster_des_letzten_monats),"Serie1");
-$DataSet->SetSerieName(strftime("%B",$erster_des_monats),"Serie2");
+$DataSet->SetSerieName(date("F",$erster_des_letzten_monats),"Serie1");
+$DataSet->SetSerieName(date("F",$erster_des_monats),"Serie2");
 $DataSet->SetAbsciseLabelSerie("Serie3");
 $DataSet->SetYAxisName("Logins");
 $DataSet->SetXAxisName("Tag");
@@ -63,7 +63,7 @@ $Test->drawGrid(4,TRUE,230,230,230,20);
 // Draw the legend
 $Test->drawLegend(605,20,$DataSet->GetDataDescription(),236,238,240,52,58,82);
 // Draw the title
-$Title = "Loginverlauf ".strftime("%B",$erster_des_letzten_monats)."/".strftime("%B",$erster_des_monats)."  ";
+$Title = "Loginverlauf ".date("F",$erster_des_letzten_monats)."/".date("F",$erster_des_monats)."  ";
 $Test->drawTextBox(0,215,700,240,$Title,0,255,255,255,ALIGN_RIGHT,TRUE,0,0,0,30);
 $Test->setShadowProperties();
 $Test->drawCubiccurve($DataSet->GetData(),$DataSet->GetDataDescription());

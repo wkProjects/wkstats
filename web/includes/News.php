@@ -47,7 +47,7 @@ class News {
 	}
 
 	public function getDate(){
-		return strftime("%d. %B %Y um %H:%M Uhr",$this->date);
+		return date("d. F Y \u\m H:i \U\h\r",$this->date);
 	}
 
 	public function setDate($date){
