@@ -1,5 +1,7 @@
 {
     "require": {
+        "ext-gd": "*",
+        "ext-mysqli": "*",
         "vlucas/phpdotenv": "^5.0",
         "symfony/mailer": "^7.0"
     }
