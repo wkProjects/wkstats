@@ -105,7 +105,7 @@ function redirect($location, $script = true) {
 }
 
 function checkchat($s,$c) {
-	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_server`=".dbescape($s)." AND `u_chat`='".dbescape($c)."' LIMIT 1");  
+	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_server`=".dbescape($s)." AND `u_chat`='".dbescape($c)."' LIMIT 1");
 	return dbrows($result)==1;
 }
 
@@ -145,7 +145,7 @@ function checkbanner($banner){
 
 function showgraph($x,$y) {
 	if ($x==0 && $y==0){
-		$graph = "<table style='width:320px;' cellspacing='0'><tr><td style='width:100%;border:1px solid #000;text-align:center;'><small style='font-weight: bold;'>Keine Logins gez&auml;hlt :(</small></td></tr></table>";
+		$graph = "<table style='width:320px;' cellspacing='0'><tr><td style='width:100%;border:1px solid #000;text-align:center;'><small style='font-weight: bold;'>Keine Logins gezÃ¤hlt :(</small></td></tr></table>";
 	}elseif ($x==0){
 		$graph = "<table style='width:320px;' cellspacing='0'><tr><td class='guest_graph' style='width:100%;'><small style='font-weight: bold;'>100%</small></td></tr></table>";
 	}elseif ($y==0){
@@ -159,23 +159,6 @@ function showgraph($x,$y) {
 		$graph = "<table style='width:320px;' cellspacing='0'><tr><td class='reg_graph' style='width:".$a."%;'><small style='font-weight: bold;'>".$a."%</small></td><td class='guest_graph' style='width:".$b."%;'><small style='font-weight: bold;'>".$b."%</small></td></tr></table>";
 	}
 	return $graph;
-}
-
-function xml_character_encode($string, $trans='') {
-	$trans = (is_array($trans)) ? $trans : get_html_translation_table(HTML_ENTITIES, ENT_QUOTES);
-	foreach ($trans as $k=>$v){
-		$trans[$k]= "&#".ord($k).";";
-	}
-	return strtr($string, $trans);
-} 
-
-function parseSpecial($str){
-	$umlaute=array("&","ä","ö","ü","ß","Ä","Ö","Ü");
-	$entities=array("&amp;","&auml;","&ouml;","&uuml;","&szlig;","&Auml;","&Ouml;","&Uuml;");
-	return str_replace($umlaute,$entities,$str);
-}
-function xmlspecialchars($text) {
-   return str_replace('&#039;', '&apos;', htmlspecialchars($text, ENT_QUOTES));
 }
 
 function parse_smilies($inhalt) {
@@ -199,4 +182,3 @@ function formatExistTime(DateInterval $interval) {
 require_once __DIR__ . '/mail.php';
 require_once __DIR__ . '/passwords.inc.php';
 require_once __DIR__ . '/toplist.inc.php';
-

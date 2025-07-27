@@ -20,7 +20,7 @@ class News {
 	}
 
 	public function getTitle(){
-		return parseSpecial($this->title);
+		return $this->title;
 	}
 
 	public function setTitle($title) {
@@ -29,7 +29,7 @@ class News {
 	}
 
 	public function getContent() {
-		return $this->autoLink(parse_smilies(nl2br(parseSpecial($this->content))));
+		return $this->autoLink(parse_smilies(nl2br($this->content)));
 	}
 
 	public function setContent($content){
