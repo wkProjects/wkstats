@@ -1,37 +1,37 @@
 <?php
 require("../includes/functions.inc.php");
 //USER BESTIMMEN
-$id=dbescape($_GET['u']); #NICK%SERVER%USER
-$result=dbquery("SELECT `u_id` FROM `userData` WHERE MD5(CONCAT_WS('%',u_nick,u_server,u_chat)) = '".mysqli_real_escape_string($dblink, $id)."'");
-$err=(dbrows($result)==1)?false:true;
-if (!$err){
-$data=dbarray($result);
-$U_ID=$data['u_id'];
+$id = dbescape($_GET['u']); #NICK%SERVER%USER
+$result = dbquery("SELECT `u_id` FROM `userData` WHERE MD5(CONCAT_WS('%',u_nick,u_server,u_chat)) = '" . mysqli_real_escape_string($dblink, $id) . "'");
+$err = (dbrows($result) == 1) ? false : true;
+if (!$err) {
+    $data = dbarray($result);
+    $U_ID = $data['u_id'];
 
-$result_reg=dbquery("SELECT `u_time`,`u_name` FROM `userData` JOIN `userProfiles` ON (userData.u_id = userProfiles.u_id) WHERE userData.u_id = $U_ID");
-$data_reg=dbarray($result_reg);
-$reg=date("d.m.Y",$data_reg['u_time']);
-$name=$data_reg['u_name'];
+    $result_reg = dbquery("SELECT `u_time`,`u_name` FROM `userData` JOIN `userProfiles` ON (userData.u_id = userProfiles.u_id) WHERE userData.u_id = $U_ID");
+    $data_reg = dbarray($result_reg);
+    $reg = date("d.m.Y", $data_reg['u_time']);
+    $name = $data_reg['u_name'];
 
-$result_total=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID");
-$data_total=dbarray($result_total);
-$logins[0][0]=$data_total['anzahl'];
+    $result_total = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID");
+    $data_total = dbarray($result_total);
+    $logins[0][0] = $data_total['anzahl'];
 
-$result_total_reg=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 0");
-$data_total_reg=dbarray($result_total_reg);
-$logins[0][1]=$data_total_reg['anzahl'];
+    $result_total_reg = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 0");
+    $data_total_reg = dbarray($result_total_reg);
+    $logins[0][1] = $data_total_reg['anzahl'];
 
 //$result_total_guest=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 1");
 //$data_total_guest=dbarray($result_total_guest);
 //$logins[0][2]=$data_total_guest['anzahl'];
 
-$result_heute=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
-$data_heute=dbarray($result_heute);
-$logins[1][0]=$data_heute['anzahl'];
+    $result_heute = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
+    $data_heute = dbarray($result_heute);
+    $logins[1][0] = $data_heute['anzahl'];
 
-$result_heute_reg=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 0 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
-$data_heute_reg=dbarray($result_heute_reg);
-$logins[1][1]=$data_heute_reg['anzahl'];
+    $result_heute_reg = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 0 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
+    $data_heute_reg = dbarray($result_heute_reg);
+    $logins[1][1] = $data_heute_reg['anzahl'];
 
 //$result_heute_guest=dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 1 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
 //$data_heute_guest=dbarray($result_heute_guest);
@@ -39,91 +39,103 @@ $logins[1][1]=$data_heute_reg['anzahl'];
 }
 
 //BILDERZEUGUNG
-switch ($_GET['s']){
-	case "aqua":
-		$im=imagecreatefromgif("aqua.gif");
-		$fcolor=imagecolorallocate($im,255,255,255);
-	break;
-	case "braun":
-		$im=imagecreatefromgif("braun.gif");
-		$fcolor=imagecolorallocate($im,255,255,255);
-	break;
-	case "hellblau":
-		$im=imagecreatefromgif("blau-hell.gif");
-		$fcolor=imagecolorallocate($im,255,51,0);
-	break;
-	case "blau":
-		$im=imagecreatefromgif("blau.gif");
-		$fcolor=imagecolorallocate($im,255,153,0);
-	break;
-	case "gelb":
-		$im=imagecreatefromgif("gelb.gif");
-		$fcolor=imagecolorallocate($im,0,0,0);
-	break;
-	case "dunkelgrau":
-		$im=imagecreatefromgif("grau-dunkel.gif");
-		$fcolor=imagecolorallocate($im,255,100,0);
-	break;
-	case "hellgrau":
-		$im=imagecreatefromgif("grau-hell.gif");
-		$fcolor=imagecolorallocate($im,136,0,0);
-	break;
-	case "gruen":
-		$im=imagecreatefromgif("gruen.gif");
-		$fcolor=imagecolorallocate($im,20,20,20);
-	break;
-	case "dunkelgruen":
-		$im=imagecreatefromgif("gruen-dunkel.gif");
-		$fcolor=imagecolorallocate($im,170,170,170);
-	break;
-	case "lila":
-		$im=imagecreatefromgif("lila.gif");
-		$fcolor=imagecolorallocate($im,210,210,210);
-	break;
-	case "oliv":
-		$im=imagecreatefromgif("oliv.gif");
-		$fcolor=imagecolorallocate($im,210,210,210);
-	break;
-	case "orange":
-		$im=imagecreatefromgif("orange.gif");
-		$fcolor=imagecolorallocate($im,44,44,44);
-	break;
-	case "pink":
-		$im=imagecreatefromgif("pink.gif");
-		$fcolor=imagecolorallocate($im,22,22,22);
-	break;
-	case "rose":
-		$im=imagecreatefromgif("rose.gif");
-		$fcolor=imagecolorallocate($im,0,0,0);
-	break;
-	case "rot":
-		$im=imagecreatefromgif("rot.gif");
-		$fcolor=imagecolorallocate($im,180,180,180);
-	break;
-	case "weiss":
-		$im=imagecreatefromgif("weiss.gif");
-		$fcolor=imagecolorallocate($im,0,0,0);
-	break;
-	case "schwarz":
-		$im=imagecreatefromgif("schwarz.gif");
-		$fcolor=imagecolorallocate($im,240,0,0);
-	break;
-	default:
-		$im=imagecreatefrompng("mystats.png");
-		$fcolor=imagecolorallocate($im,144,144,144);
-	break;
+switch ($_GET['s']) {
+    default:
+    case "aqua":
+        $im = imagecreatefromgif("aqua.gif");
+        $fcolor = imagecolorallocate($im, 255, 255, 255);
+        break;
+    case "braun":
+        $im = imagecreatefromgif("braun.gif");
+        $fcolor = imagecolorallocate($im, 255, 255, 255);
+        break;
+    case "hellblau":
+        $im = imagecreatefromgif("blau-hell.gif");
+        $fcolor = imagecolorallocate($im, 255, 51, 0);
+        break;
+    case "blau":
+        $im = imagecreatefromgif("blau.gif");
+        $fcolor = imagecolorallocate($im, 255, 153, 0);
+        break;
+    case "gelb":
+        $im = imagecreatefromgif("gelb.gif");
+        $fcolor = imagecolorallocate($im, 0, 0, 0);
+        break;
+    case "dunkelgrau":
+        $im = imagecreatefromgif("grau-dunkel.gif");
+        $fcolor = imagecolorallocate($im, 255, 100, 0);
+        break;
+    case "hellgrau":
+        $im = imagecreatefromgif("grau-hell.gif");
+        $fcolor = imagecolorallocate($im, 136, 0, 0);
+        break;
+    case "gruen":
+        $im = imagecreatefromgif("gruen.gif");
+        $fcolor = imagecolorallocate($im, 20, 20, 20);
+        break;
+    case "dunkelgruen":
+        $im = imagecreatefromgif("gruen-dunkel.gif");
+        $fcolor = imagecolorallocate($im, 170, 170, 170);
+        break;
+    case "lila":
+        $im = imagecreatefromgif("lila.gif");
+        $fcolor = imagecolorallocate($im, 210, 210, 210);
+        break;
+    case "oliv":
+        $im = imagecreatefromgif("oliv.gif");
+        $fcolor = imagecolorallocate($im, 210, 210, 210);
+        break;
+    case "orange":
+        $im = imagecreatefromgif("orange.gif");
+        $fcolor = imagecolorallocate($im, 44, 44, 44);
+        break;
+    case "pink":
+        $im = imagecreatefromgif("pink.gif");
+        $fcolor = imagecolorallocate($im, 22, 22, 22);
+        break;
+    case "rose":
+        $im = imagecreatefromgif("rose.gif");
+        $fcolor = imagecolorallocate($im, 0, 0, 0);
+        break;
+    case "rot":
+        $im = imagecreatefromgif("rot.gif");
+        $fcolor = imagecolorallocate($im, 180, 180, 180);
+        break;
+    case "weiss":
+        $im = imagecreatefromgif("weiss.gif");
+        $fcolor = imagecolorallocate($im, 0, 0, 0);
+        break;
+    case "schwarz":
+        $im = imagecreatefromgif("schwarz.gif");
+        $fcolor = imagecolorallocate($im, 240, 0, 0);
+        break;
 }
 
-if (!$err){
-imagestring($im,2,5,2,"Statistik für:",$fcolor);	imagestring($im,2,95,2,"Insgesamt",$fcolor);	imagestring($im,2,185,2,"Heute",$fcolor);
-imagestring($im,2,3,13,$name,$fcolor);				imagestring($im,2,95,26,$logins[0][0],$fcolor);	imagestring($im,2,175,26,$logins[1][0],$fcolor);
-imagestring($im,2,3,24,$reg,$fcolor);										imagestring($im,2,118,45,"Davon registriert",$fcolor);
-													imagestring($im,2,95,62,$logins[0][1],$fcolor);	imagestring($im,2,175,62,$logins[1][1],$fcolor);
+const FONT="../../lib/pChart/tahoma.ttf";
+const FONTSIZE=9;
+if (!$err) {
+    imagettftext($im, FONTSIZE, 0, 8, 15, $fcolor, FONT, "Statistik für:");
+    imagettftext($im, FONTSIZE, 0, 8, 27, $fcolor, FONT, $name);
+    imagettftext($im, FONTSIZE, 0, 8, 39, $fcolor, FONT, $reg);
 
-}else{
-imagestring($im,2,2,2,"Ungültiger Benutzer!",$fcolor);
+    imagettftext($im, FONTSIZE, 0, 94, 15, $fcolor, FONT, "Insgesamt");
+    imagettftext($im, FONTSIZE, 0, 94, 37, $fcolor, FONT, $logins[0][0]);
+    //imagestring($im, 2, 95, 26, $logins[0][0], $fcolor);
+
+    imagettftext($im, FONTSIZE, 0, 186, 15, $fcolor, FONT, "Heute");
+    imagettftext($im, FONTSIZE, 0, 175, 37, $fcolor, FONT, $logins[1][0]);
+
+
+
+    imagestring($im, 2, 118, 45, "Davon registriert", $fcolor);
+    imagettftext($im, FONTSIZE, 0, 94, 74, $fcolor, FONT, $logins[0][1]);
+    imagettftext($im, FONTSIZE, 0, 175, 74, $fcolor, FONT, $logins[1][1]);
+
+} else {
+    imagettftext($im, FONTSIZE, 0, 8, 15, $fcolor, FONT, "Ungültiger Benutzer!");
 }
-imagestring($im,2,160,85,"(c) wkstats.de",$fcolor);
+imagettftext($im, FONTSIZE, 0, 164, 92, $fcolor, FONT, "© wkstats.de");
+
 header("Content-Type: image/png");
 imagepng($im);
 ?>
