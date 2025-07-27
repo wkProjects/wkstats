@@ -4,14 +4,6 @@ error_reporting(E_ALL & ~E_DEPRECATED);
 require_once __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
 $dotenv->load();
-
-header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' 'unsafe-eval' ; style-src 'self' 'unsafe-inline' ; img-src * ; frame-ancestors https://*.webkicks.de ; form-action 'self' ; base-uri https://". $_SERVER['SERVER_NAME'] ."; manifest-src 'self' ;");
-header("X-Content-Type-Options: nosniff");
-header("Referrer-Policy: no-referrer");
-header("X-XSS-Protection: 1; mode=block");
-$locale  = setlocale(LC_TIME, 'de_DE.utf8');
-$folder_level = "";
-$i = 0;
 define("BASE", $_SERVER["DOCUMENT_ROOT"]."/");
 //define("INC", BASE."includes");
 if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
@@ -19,6 +11,14 @@ if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
 } else {
   define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']."/");
 }
+
+header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' 'unsafe-eval' ; style-src 'self' 'unsafe-inline' ; img-src * ; frame-ancestors https://*.webkicks.de ; form-action 'self' ; base-uri " . URL . "; manifest-src 'self' ;");
+header("X-Content-Type-Options: nosniff");
+header("Referrer-Policy: no-referrer");
+header("X-XSS-Protection: 1; mode=block");
+$locale  = setlocale(LC_TIME, 'de_DE.utf8');
+$folder_level = "";
+$i = 0;
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 require(BASE."scripts/sajax.inc.php");
