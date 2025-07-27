@@ -97,8 +97,8 @@ function farben(select){
             <option value="gelb">Gelb</option>
             <option value="hellgrau">Hellgrau</option>
             <option value="dunkelgrau">Dunkelgrau</option>
-            <option value="dunkelgruen">Dunkelgr&uuml;n</option>
-            <option value="gruen">Gr&uuml;n</option>
+            <option value="dunkelgruen">Dunkelgrün</option>
+            <option value="gruen">Grün</option>
             <option value="lila">Lila</option>
             <option value="oliv">Oliv</option>
             <option value="orange">Orange</option>

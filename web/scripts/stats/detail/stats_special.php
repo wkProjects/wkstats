@@ -66,7 +66,7 @@ function refresh_special($d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
 								<td>".$logins[1]."</td>
 							</tr>
 							<tr class='hover_blue'>
-								<td><img src='style/images/gruen2.png' alt='' /> Davon G&auml;ste:</td>
+								<td><img src='style/images/gruen2.png' alt='' /> Davon Gäste:</td>
 								<td>".$logins[2]."</td>
 							</tr>
 						</table>

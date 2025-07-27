@@ -12,12 +12,12 @@ function showLogin($lid){
 		$num=$num+$data_special['s_logins'];
 	}
 	if ($lid>$num){
-		return "Soviele Logins haben wir doch noch gar nicht gez&auml;hlt ;)";
+		return "Soviele Logins haben wir doch noch gar nicht gezählt ;)";
 	}
 	$x=intval($lid);
 	$result=dbquery("SELECT `l_user`,`l_u_id`,`l_cid`,`l_server`,`l_time`,`l_gast` FROM `logins` WHERE `l_id`=$x AND `l_valid`=1");
 	if (dbrows($result)!=1){
-		return "Dieser Login existiert nicht! Der User scheint sich gel&ouml;scht zu haben!";
+		return "Dieser Login existiert nicht! Der User scheint sich gelöscht zu haben!";
 	}
 	$data=dbarray($result);
 	$users=dbquery("SELECT `u_nick`,`u_banned` FROM `userData` WHERE `u_id`=".$data['l_u_id']."");
@@ -25,10 +25,10 @@ function showLogin($lid){
 	$nick=$d['u_nick'];
 	$banned=$d['u_banned'];
 	if ($banned==1){
-		return "Dieser Login existiert nicht! Der User scheint sich gel&ouml;scht zu haben!";
+		return "Dieser Login existiert nicht! Der User scheint sich gelöscht zu haben!";
 	}
 	$mode=($data['l_gast']==1)?"Gast":"Registrierter";
-	return "Der $x. Login erfolgte im Chat {$data['l_cid']} auf Server{$data['l_server']}, und zwar am ".strftime("%d. %B %Y um %H:%M Uhr",$data['l_time']).". Der User hie&szlig; \"{$data['l_user']}\" und war ein $mode!";
+	return "Der $x. Login erfolgte im Chat {$data['l_cid']} auf Server{$data['l_server']}, und zwar am ".strftime("%d. %B %Y um %H:%M Uhr",$data['l_time']).". Der User hieß \"{$data['l_user']}\" und war ein $mode!";
 }
 
 sajax_show_javascript();

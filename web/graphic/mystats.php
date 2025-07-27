@@ -115,13 +115,13 @@ switch ($_GET['s']){
 }
 
 if (!$err){
-imagestring($im,2,5,2,"Statistik für:",$fcolor);	imagestring($im,2,95,2,"Insgesamt",$fcolor);	imagestring($im,2,185,2,"Heute",$fcolor);
+imagestring($im,2,5,2,"Statistik fÃ¼r:",$fcolor);	imagestring($im,2,95,2,"Insgesamt",$fcolor);	imagestring($im,2,185,2,"Heute",$fcolor);
 imagestring($im,2,3,13,$name,$fcolor);				imagestring($im,2,95,26,$logins[0][0],$fcolor);	imagestring($im,2,175,26,$logins[1][0],$fcolor);
 imagestring($im,2,3,24,$reg,$fcolor);										imagestring($im,2,118,45,"Davon registriert",$fcolor);
 													imagestring($im,2,95,62,$logins[0][1],$fcolor);	imagestring($im,2,175,62,$logins[1][1],$fcolor);
 
 }else{
-imagestring($im,2,2,2,"Ungültiger Benutzer!",$fcolor);
+imagestring($im,2,2,2,"UngÃ¼ltiger Benutzer!",$fcolor);
 }
 imagestring($im,2,160,85,"(c) wkstats.de",$fcolor);
 header("Content-Type: image/png");

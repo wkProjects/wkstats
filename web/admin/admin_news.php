@@ -31,7 +31,7 @@ switch (count($_POST)){
 	<div class="post">
 		<div class="post_head"></div>
 		<div class="post_content">
-			<h3>News hinzuf&uuml;gen</h3>
+			<h3>News hinzufügen</h3>
 			<?=$notice;?>
 			<form name="newsform" method="post" action="news/admin">
                 <label for="topic">Titel:</label><br />

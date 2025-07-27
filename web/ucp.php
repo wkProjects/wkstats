@@ -11,15 +11,15 @@ $stylelist = "";
 $resultData=dbquery("SELECT userData.u_id,u_pass,u_mail,u_style,u_invisible,u_banner,u_page,u_title,u_name,u_desc FROM `userData` JOIN `userProfiles` ON (userData.u_id=userProfiles.u_id) WHERE userData.u_id={$_SESSION['u_id']}");
 $data=dbarray($resultData);
 $notice=[
-"diffpass" => "<p class='error_text'>Die Passw&ouml;rter sind nicht identisch!</p>",
+"diffpass" => "<p class='error_text'>Die Passwörter sind nicht identisch!</p>",
 "invmail" => "<p class='error_text'>Deine E-Mail-Addresse hat kein gültiges Format!</p>",
 "invlogin" => "<p class='error_text'>Die Loginseiten-URL konnte nicht gefunden werden.</p>",
 "invpass" => "<p class='error_text'>Das angegebene Passwort ist falsch.</p>",
-"invbext" => "<p class='error_text'>Ung&uuml;ltige Dateiendung!</p>",
+"invbext" => "<p class='error_text'>Ungültige Dateiendung!</p>",
 "invburl" => "<p class='error_text'>Banner-URL nicht erreichbar!</p>",
-"invbsize" => "<p class='error_text'>Der Banner ist zu gro&szlig;!</p>",
-"reserr" => "<p class='error_text'>Fehler beim L&ouml;schen der Statistiken!</p>",
-"delerr" => "<p class='error_text'>Beim L&ouml;schen ist ein Fehler aufgetreten!</p>",
+"invbsize" => "<p class='error_text'>Der Banner ist zu groß!</p>",
+"reserr" => "<p class='error_text'>Fehler beim Löschen der Statistiken!</p>",
+"delerr" => "<p class='error_text'>Beim Löschen ist ein Fehler aufgetreten!</p>",
 "dblmail" => "<p class='error_text'>Diese eMail-Addresse wird bereits verwendet!</p>",
 "dberr" => "<p class='error_text'>Beim Eintragen in die Datenbank ist ein Fehler aufgetreten!</p>",
 "success" => "<p class='ok_text' style=\"margin-bottom: 10px;\">Neue Daten gespeichert!</p>",
@@ -133,7 +133,7 @@ switch (count($_POST)){
 		<div class="post_head"></div>
 		<div class="post_content">
             <h3>Meine Daten bearbeiten</h3>
-            <p>Passe WKstats.de deinen pers&ouml;nlichen Bed&uuml;rfnissen an, &auml;ndere die Details deines Chats oder setze deine Statistik zur&uuml;ck. Klick dazu einfach die entsprechenden Links an!</p>
+            <p>Passe WKstats.de deinen persönlichen Bedürfnissen an, ändere die Details deines Chats oder setze deine Statistik zurück. Klick dazu einfach die entsprechenden Links an!</p>
             <br />
             <form method="post">
                 <?=array_key_exists('note', $_GET) ? $notice[$_GET['note']] : ""?>
@@ -143,17 +143,17 @@ switch (count($_POST)){
 					<tr class="hover tab2">
                         <td class="names" valign="top"><label for="mail">Email:</label></td>
                         <td class="inputs" valign="top"><input type="text" name="email" value="<?=$data["u_mail"];?>" id="mail" /></td>
-                        <td class="description">Wenn du deine eMail-Addresse &auml;ndern m&ouml;chtest, musst du dich anschlie&szlig;end neu freischalten.</td>
+                        <td class="description">Wenn du deine eMail-Addresse ändern möchtest, musst du dich anschließend neu freischalten.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="newpass1">Neues Passwort:</label></td>
                         <td class="inputs" valign="top"><input type="password" name="newpass1" value="" id="newpass1" /></td>
-                        <td class="description">Wenn du dein Passwort &auml;ndern m&ouml;chtest, gebe hier bitte dein neues ein.</td>
+                        <td class="description">Wenn du dein Passwort ändern möchtest, gebe hier bitte dein neues ein.</td>
                     </tr>
                     <tr class="hover tab2">
-                        <td class="names"><label for="newpass2">Passwort best&auml;tigen:</label></td>
+                        <td class="names"><label for="newpass2">Passwort bestätigen:</label></td>
                         <td class="inputs"><input type="password" name="newpass2" value="" id="newpass2" /></td>
-                        <td class="description">Um sicher zu sein das du dich nicht vertippt hast, best&auml;tige dein Passwort bitte erneut.</td>
+                        <td class="description">Um sicher zu sein das du dich nicht vertippt hast, bestätige dein Passwort bitte erneut.</td>
                     </tr>
 				</table>
 				</div>
@@ -163,7 +163,7 @@ switch (count($_POST)){
 					<tr class="hover tab2" id="profile">
                         <td class="names" valign="top"><label for="custom">Eigene Loginseite:</label></td>
                         <td class="inputs" valign="top"><input type="text" name="custom" value="<?=$data["u_page"];?>" id="custom" /></td>
-                        <td class="description">Auf diese Seite leitet dein Link in der Topliste, falls du deinen Chat dort anzeigen l&auml;sst. Ansonsten wird die WK-Loginseite genommen.</td>
+                        <td class="description">Auf diese Seite leitet dein Link in der Topliste, falls du deinen Chat dort anzeigen lässt. Ansonsten wird die WK-Loginseite genommen.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="title">Chat-Titel:</label></td>
@@ -173,29 +173,29 @@ switch (count($_POST)){
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="cname">Chat-Name:</label></td>
                         <td class="inputs" valign="top"><input type="text" name="cname" value="<?=$data["u_name"];?>" id="cname" maxlength="12"/></td>
-                        <td class="description">Dein Chatname wird auf den Statistik- und Verlaufsgraphiken f&uuml;r deine Homepage angezeigt.</td>
+                        <td class="description">Dein Chatname wird auf den Statistik- und Verlaufsgraphiken für deine Homepage angezeigt.</td>
                     </tr>
 <!--
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="bild">Banner:</label></td>
                         <td class="inputs" valign="top"><input type="text" name="bild" value="<?=$data["u_banner"];?>" id="bild" /></td>
-                        <td class="description">Du kannst in der Topliste einen Banner von dir anzeigen. Erlaubte Endungen: jpg,gif,png; Maximale Gr&ouml;&szlig;e: 468*60px</td>
+                        <td class="description">Du kannst in der Topliste einen Banner von dir anzeigen. Erlaubte Endungen: jpg,gif,png; Maximale Größe: 468*60px</td>
                     </tr>
 -->
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="desc">Beschreibung:</label></td>
                         <td class="inputs" valign="top"><textarea name="desc" id="desc" onkeyup="return imposeMaxLength(this, 500);"><?=$data['u_desc'];?></textarea></td>
-                        <td class="description">Du hast hier die M&ouml;glichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br /><br />Noch &uuml;brig: <span style="font-weigth:bold;" id='counter'><?=500-strlen($data['u_desc']);?></span> Zeichen!</td>
+                        <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br /><br />Noch übrig: <span style="font-weigth:bold;" id='counter'><?=500-strlen($data['u_desc']);?></span> Zeichen!</td>
                     </tr>
 				</table>
 				</div>
-				<a href="#" onclick="segment('personal');return false;" id="personallink">Pers&ouml;nliche Einstellungen</a><br />
+				<a href="#" onclick="segment('personal');return false;" id="personallink">Persönliche Einstellungen</a><br />
 				<div id="personal" style="display:none;">
 				<table class="ucp">
 					<tr class="hover tab2">
                         <td class="names" valign="top"><label for="invisible">Unsichtbar:</label></td>
                         <td class="inputs" valign="top"><input type="checkbox" name="invisible" value="1" id="invisible" <?=($data["u_invisible"]==1)?"checked='checked'":"";?> /></td>
-                        <td class="description">Wenn du nicht m&ouml;chtest, dass dein Chat in der Topliste erscheint oder über die Suche gefunden werden kann, aktiviere diesen Haken.</td>
+                        <td class="description">Wenn du nicht möchtest, dass dein Chat in der Topliste erscheint oder über die Suche gefunden werden kann, aktiviere diesen Haken.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="design">Design:</label></td>
@@ -212,7 +212,7 @@ switch (count($_POST)){
 				            ?>
 			                </select>
                         </td>
-                        <td class="description">Wir bieten dir die M&ouml;glichkeit, die Seite deinem individuellen Style anzupassen.</td>
+                        <td class="description">Wir bieten dir die Möglichkeit, die Seite deinem individuellen Style anzupassen.</td>
                     </tr>
 				</table>
 				</div>
@@ -220,14 +220,14 @@ switch (count($_POST)){
 				<div id="membership" style="display:none;">
 				<table class="ucp">
 					<tr class="hover tab2">
-                        <td class="names" valign="top"><label>Statistiken zur&uuml;cksetzen:</label></td>
+                        <td class="names" valign="top"><label>Statistiken zurücksetzen:</label></td>
                         <td style="text-align:center;width:200px;"><input type="checkbox" class="cb" name="reset1" value="1" /><input type="checkbox" class="cb" name="reset2" value="1" /><input type="checkbox" class="cb" name="reset3" value="1" /></span></td>
-                        <td class="description">Wenn du deine Statistik zur&uuml;cksetzen m&ouml;chtest, aktiviere die drei Boxen. Wir k&ouml;nnen dies nicht mehr r&uuml;ckg&auml;ngig machen!</td>
+                        <td class="description">Wenn du deine Statistik zurücksetzen möchtest, aktiviere die drei Boxen. Wir können dies nicht mehr rückgängig machen!</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names"><label for="delete">Mitgliedschaft beenden:</label></td>
                         <td style="text-align:center;width:200px;"><input type="checkbox" class="cb" name="del1" value="1" /><input type="checkbox" class="cb" name="del2" value="1" /><input type="checkbox" class="cb" name="del3" value="1" /></td>
-                        <td class="description">Um dein Konto zu l&ouml;schen, aktiviere die drei Boxen. Auch dies k&ouml;nnen wir nicht r&uuml;ckg&auml;ngig machen!</td>
+                        <td class="description">Um dein Konto zu löschen, aktiviere die drei Boxen. Auch dies können wir nicht rückgängig machen!</td>
                     </tr>
 				</table>
 				</div>
@@ -235,10 +235,10 @@ switch (count($_POST)){
                     <tr class="hover tab1 pflicht">
                         <td class="names" valign="top"><label for="password">Altes Passwort:</label></td>
                         <td class="inputs" valign="top"><input type="password" name="verify" value="" id="password" /></td>
-                        <td class="description">Damit deine Einstellungen wirksam werden, musst du sie mit deinem Passwort best&auml;tigen.</td>
+                        <td class="description">Damit deine Einstellungen wirksam werden, musst du sie mit deinem Passwort bestätigen.</td>
                     </tr>
                 </table>
-                <p class="center" style="margin-top: 10px;">&nbsp; &nbsp; &nbsp;<button type="submit"><img src="style/images/check.png" alt=""/>&nbsp;Ja, ich m&ouml;chte meine Daten &auml;ndern.</button></p>
+                <p class="center" style="margin-top: 10px;">&nbsp; &nbsp; &nbsp;<button type="submit"><img src="style/images/check.png" alt=""/>&nbsp;Ja, ich möchte meine Daten ändern.</button></p>
             </form>&nbsp;
 		</div>
 		<div class="post_foot"></div>

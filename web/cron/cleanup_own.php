@@ -14,5 +14,5 @@ while ($data=dbarray($users)){
 		$i++;
 	}
 }
-echo "$i Eintr&auml;ge bearbeitet.";
+echo "$i Einträge bearbeitet.";
 ?>

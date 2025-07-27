@@ -3,7 +3,7 @@ require("includes/functions.inc.php");
 $id=dbescape($_GET['u']); #NICK%SERVER%CHAT
 $result=dbquery("SELECT `u_id` FROM `userData` WHERE MD5(CONCAT_WS('%',u_nick,u_server,u_chat)) = '$id'");
 if (dbrows($result)!=1){
-    die("document.write('Ung&uuml;ltiger Chat!');");
+    die("document.write('Ungültiger Chat!');");
 }
 $data=dbarray($result);
 $id=$data['u_id'];

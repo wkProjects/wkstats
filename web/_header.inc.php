@@ -27,7 +27,7 @@ if (isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
 	$navigation="<div id=\"navi\">
 <ul>
 <li class=\"navi\">
-<a title=\"Zur&uuml;ck zur Startseite\" class=\"navigation\" href=\"/news\">Start</a>
+<a title=\"Zurück zur Startseite\" class=\"navigation\" href=\"/news\">Start</a>
 </li>
 <li class=\"navi\">
 <a title=\"Deine Statistik\" class=\"navigation\" href=\"/statistik\">Statistik</a>
@@ -36,7 +36,7 @@ if (isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
 <a title=\"Die Topliste aller Chats\" class=\"navigation\" href=\"/topliste\">Topliste</a>
 </li>
 <li class=\"navi\">
-<a title=\"Codes f&uuml;r deinen Chat\" class=\"navigation\" href=\"/codes\">Codes</a>
+<a title=\"Codes für deinen Chat\" class=\"navigation\" href=\"/codes\">Codes</a>
 </li>
 <li class=\"navi\">
 <a title=\"Unser Unterforum im Webkicks-Supportforum\" class=\"navigation\" href=\"https://www.webkicks.de/forum/viewforum.php?f=30/\">Support</a>
@@ -50,7 +50,7 @@ $count=5;
 	$navigation="<div id=\"navi\">
 <ul>
 <li class=\"navi\">
-<a title=\"Zur&uuml;ck zur Startseite\" class=\"navigation\" href=\"/news\">Start</a>
+<a title=\"Zurück zur Startseite\" class=\"navigation\" href=\"/news\">Start</a>
 </li>
 <li class=\"navi\">
 <a title=\"Melde dich bei uns an\" class=\"navigation\" href=\"/anmelden\">Anmelden</a>
@@ -138,7 +138,7 @@ if ($_ENV["COUNTING"] !== "1"){
     <div class="warning">
         <div class="warning_content">
             <h3>Herzlich willkommen, <?=$_SESSION['u_nick']?>!</h3>
-            <p>Leider funktioniert wkstats.de erst wenn du unser Grundscript in deine Ank&uuml;ndigung (User + Gast) stellst. Unser Grundscript findest du <a href="/codes">hier</a>. Sobald der erste Login in deinem Chat gez&auml;hlt wurde, verschwindet diese Meldung ;-)</p>
+            <p>Leider funktioniert wkstats.de erst wenn du unser Grundscript in deine Ankündigung (User + Gast) stellst. Unser Grundscript findest du <a href="/codes">hier</a>. Sobald der erste Login in deinem Chat gezählt wurde, verschwindet diese Meldung ;-)</p>
             <p class="center" style="margin-top: 10px;"><img src="style/images/pfeil.png" alt="" /> <a href="/codes">Zu unseren Scripts</a> | <img src="style/images/pfeil.png" alt="" /> <a href="/ucp">Meine Daten anpassen</a></p>
         </div>
     </div>

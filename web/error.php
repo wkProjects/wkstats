@@ -5,7 +5,7 @@
 		<div class="post_content">
             <div class="error notloggedin">
                 <h3>Fehler!</h3>
-                <p>Aufgrund von Wartungsarbeiten ist diese Seite derzeit nicht verf&uuml;gbar!</p>
+                <p>Aufgrund von Wartungsarbeiten ist diese Seite derzeit nicht verfügbar!</p>
             </div>
         </div>
         <div class="post_foot"></div>

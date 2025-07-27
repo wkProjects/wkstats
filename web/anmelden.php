@@ -21,7 +21,7 @@ switch (count($_POST)){
 	break;
 	default:
 		if(empty($_POST['chatname']) || empty($_POST['passwort1']) || empty($_POST['passwort2']) || empty($_POST['nickname'])){
-			$notice="<p class='error_text'>Es wurden nicht alle notwendigen Felder ausgef&uuml;llt!</p>";
+			$notice="<p class='error_text'>Es wurden nicht alle notwendigen Felder ausgefüllt!</p>";
 			break;
 		}
 		$lp=file("http://server".$_POST['chatserver'].".webkicks.de/".$_POST['chatname']);
@@ -30,16 +30,16 @@ switch (count($_POST)){
 			break;
 		}
 		if ($_POST['passwort1']!=$_POST['passwort2']){
-			$notice="<p class='error_text'>Die beiden Passw&ouml;rter sind nicht identisch!</p>";
+			$notice="<p class='error_text'>Die beiden Passwörter sind nicht identisch!</p>";
 			break;
 		}
 		if (!empty($_POST['email']) && preg_match("/^[0-9a-zA-Z_\.\+\-]+@[0-9A-Za-z_\.\-]+\.[a-zA-Z]{2,4}$/i",$_POST['email'])!=1){
-			$notice="<p class='error_text'>Die eMail-Addresse hat kein g&uuml;ltiges Format!</p>";
+			$notice="<p class='error_text'>Die eMail-Addresse hat kein gültiges Format!</p>";
 			break;
 		}
 /*
 		if (preg_match("/(hotmail\.de|hotmail\.com|live\.com|outlook\.com|msn\.com)$/", $_POST['email'])==1){
-                        $notice.='<div class="note error">Derzeit werden hotmail.de, hotmail.com, live.com, msn.com und outlook.com nicht unterst&uuml;tzt</div>';
+                        $notice.='<div class="note error">Derzeit werden hotmail.de, hotmail.com, live.com, msn.com und outlook.com nicht unterstützt</div>';
 			break;
                 }
 */
@@ -52,7 +52,7 @@ switch (count($_POST)){
 			break;
 		}
 		if (checkchat($_POST['chatserver'],$_POST['chatname'])){
-			$notice="<p class='error_text'>F&uuml;r diesen Chat existiert bereits ein Eintrag!</p>";
+			$notice="<p class='error_text'>Für diesen Chat existiert bereits ein Eintrag!</p>";
 			break;
 		}
 		if ($_POST['agb']!="ack"){
@@ -84,25 +84,25 @@ switch (count($_POST)){
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="nick">Nickname<span style="color:#F00;">*</span>:</label></td>
                         <td class="inputs" valign="top"><input type="text" name="nickname" value="" id="nick" maxlength="20" /></td>
-                        <td class="description">Du brauchst einen Nicknamen, um dich bei uns einloggen zu k&ouml;nnen.</td>
+                        <td class="description">Du brauchst einen Nicknamen, um dich bei uns einloggen zu können.</td>
                     </tr> 
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="chatserver">Chatserver<span style="color:#F00;">*</span>:</label></td>
                         <td class="inputs" valign="top"><select size="1" id="chatserver" name="chatserver"><option value="1" selected="selected" >Server 1</option><option value="2">Server 2</option><option value="3">Server 3</option><option value="4">Server 4</option></select></td>
-                        <td class="description">W&auml;hle den Server auf dem dein Chat registriert ist.</td>
+                        <td class="description">Wähle den Server auf dem dein Chat registriert ist.</td>
                     </tr> 
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="chatname2">Chatname<span style="color:#F00;">*</span>:</label></td>
                         <td class="inputs" valign="top"><input type="text" name="chatname" value="" id="chatname2" maxlength="20" /></td>
-                        <td class="description">Wie hei&szlig;t dein Chat? (http://serverX.webkicks.de/<b style="color:#F00;">CID</b>)</td>
+                        <td class="description">Wie heißt dein Chat? (http://serverX.webkicks.de/<b style="color:#F00;">CID</b>)</td>
                     </tr>
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="passwort1">Passwort:</label></td>
                         <td class="inputs" valign="top"><input type="password" name="passwort1" value="" id="passwort1" /></td>
-                        <td class="description">Wähle ein m&ouml;glichst sicheres Passwort, denn du bist für alles verantwortlich, was mit deinem Account passiert.</td>
+                        <td class="description">Wähle ein möglichst sicheres Passwort, denn du bist für alles verantwortlich, was mit deinem Account passiert.</td>
                     </tr>
                     <tr class="hover tab1">
-                        <td class="names" valign="top"><label for="passwort2">Passwort best&auml;tigen:</label></td>
+                        <td class="names" valign="top"><label for="passwort2">Passwort bestätigen:</label></td>
                         <td class="inputs" valign="top"><input type="password" name="passwort2" value="" id="passwort2" /></td>
                         <td class="description">Um sicher zu gehen, dass du dich nicht vertippt hast, gebe dein Passwort erneut ein.</td>
                     </tr>
@@ -113,12 +113,12 @@ switch (count($_POST)){
                     </tr>
                 </table>
                 <br />
-            <p><strong>WICHTIG:</strong> Die mit einem &quot;<span style="color:#F00;font-weight:bold;">*</span>&quot; gekennzeichneten Felder kannst du sp&auml;ter nicht mehr &auml;ndern! Kontrolliere deine Eingaben also sorgf&auml;ltig.</p>
+            <p><strong>WICHTIG:</strong> Die mit einem &quot;<span style="color:#F00;font-weight:bold;">*</span>&quot; gekennzeichneten Felder kannst du später nicht mehr ändern! Kontrolliere deine Eingaben also sorgfältig.</p>
             <p>Solltest du keine E-Mail-Adresse angeben und dein Passwort vergessen ist kein Zugriff auf die Statistiken mehr möglich!</p>
             <br />
             <p><input value="ack" name="agb" id="agb" type="checkbox" /> <label for="agb" style="font-weight: normal;">Ich versichere, dass ich die <a href="/nutzungsbedingungen" target="_blank">Nutzungsbedingungen</a> und die <a href="/datenschutz" target="_blank">Angaben zum Datenschutz</a> gelesen, verstanden und akzeptiert habe.</label></p>
             <br />
-            <p class="center"><button type="submit" name="ok"><img src="style/images/check.png" alt=""/>&nbsp;Ja, ich m&ouml;chte mich anmelden.</button>&nbsp;&nbsp;&nbsp;</p>
+            <p class="center"><button type="submit" name="ok"><img src="style/images/check.png" alt=""/>&nbsp;Ja, ich möchte mich anmelden.</button>&nbsp;&nbsp;&nbsp;</p>
             </form>&nbsp;
 		</div>
 		<div class="post_foot"></div>

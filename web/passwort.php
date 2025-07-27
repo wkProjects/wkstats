@@ -38,15 +38,15 @@ switch (count($_POST)){
 			<h3>Passwort vergessen</h3>
 			<?=$notice;?>
 			<form method="post" action="/passwort">
-<p>Wenn du dein Passwort vergessen haben solltest, kannst du dir hier ein neues zuschicken lassen. F&uuml;lle dazu einfach <em>eins der beiden</em> Felder aus.</p>
+<p>Wenn du dein Passwort vergessen haben solltest, kannst du dir hier ein neues zuschicken lassen. Fülle dazu einfach <em>eins der beiden</em> Felder aus.</p>
 <br />
-<p><strong>Um diese Funktion nutzen zu k&ouml;nnen m&uuml;sst ihr eine E-Mail-Adresse f&uuml;r euren Account hinterlegt haben.</strong></p>
+<p><strong>Um diese Funktion nutzen zu können müsst ihr eine E-Mail-Adresse für euren Account hinterlegt haben.</strong></p>
 <br />
 <table cellpadding="1" cellspacing="3" id="ucp">
 	<tr class="hover_tab">
         <td width="170px;" valign="top"><label style="cursor: pointer; font-weight: bold;" for="name">Dein Benutzername:</label></td>
         <td width="150px;" valign="top"><input type="text" name="u_nick" value="" id="name" /></td>
-<!--        <td valign="top"><small>Wir ben&ouml;tigen deinen Usernamen, um dir ein neues Passwort zusenden zu k&ouml;nnen.</small></td>-->
+<!--        <td valign="top"><small>Wir benötigen deinen Usernamen, um dir ein neues Passwort zusenden zu können.</small></td>-->
     </tr>
 	<tr class="hover_tab">
         <td width="170px;" valign="top"><label style="cursor: pointer; font-weight: bold;" for="mail">Deine E-Mail:</label></td>

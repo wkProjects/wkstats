@@ -47,20 +47,20 @@
 				<h3>Willkommen {$_SESSION['u_nick']}:</h3> 
 				<table>
 					<tr><td>Dein Chat:</td><td>server{$_SESSION['u_server']} / {$_SESSION['u_chat']}</td></tr>
-					<tr><td>Loginz&auml;hlung seit:</td><td>".strftime("%d.%m.%Y", $counttime)."</td></tr>
+					<tr><td>Loginzählung seit:</td><td>".strftime("%d.%m.%Y", $counttime)."</td></tr>
 					<tr><td>Logins in diesem Chat:</td><td>".array_sum($total)."</td></tr>";
 					if (array_sum($total)>0){
 						echo "<tr><td style='padding-left:20px;'>Davon registriert:</td><td>".$total['regs']." <span style='font-size:x-small;'>(".round(($total['regs']/array_sum($total))*100,1)."%)</span></td></tr>";
-						echo "<tr><td style='padding-left:20px;'>Davon G&auml;ste:</td><td>".$total['guests']." <span style='font-size:x-small;'>(".round(($total['guests']/array_sum($total))*100,1)."%)</span></td></tr>";
+						echo "<tr><td style='padding-left:20px;'>Davon Gäste:</td><td>".$total['guests']." <span style='font-size:x-small;'>(".round(($total['guests']/array_sum($total))*100,1)."%)</span></td></tr>";
 						echo "<tr><td>Logins heute:</td><td>".array_sum($today)."</td></tr>";
 						if (array_sum($today)>0){
 							echo "<tr><td style='padding-left:20px;'>Davon registriert:</td><td>".$today['regs']." <span style='font-size:x-small;'>(".round(($today['regs']/array_sum($today))*100,1)."%)</span></td></tr>";
-							echo "<tr><td style='padding-left:20px;'>Davon G&auml;ste:</td><td>".$today['guests']." <span style='font-size:x-small;'>(".round(($today['guests']/array_sum($today))*100,1)."%)</span></td></tr>";
+							echo "<tr><td style='padding-left:20px;'>Davon Gäste:</td><td>".$today['guests']." <span style='font-size:x-small;'>(".round(($today['guests']/array_sum($today))*100,1)."%)</span></td></tr>";
 						}
 						echo "<tr><td>Logins pro Tag:</td><td>".round($lpd['avg'],2)."</td></tr>";
 						echo "<tr><td>&nbsp;</td><td>&nbsp;</td></tr>";
 					}
-					echo "<tr><td>&raquo; <a href='ucp'>Daten &auml;ndern</a></td><td>&nbsp;</td></tr>";
+					echo "<tr><td>&raquo; <a href='ucp'>Daten ändern</a></td><td>&nbsp;</td></tr>";
 					echo "<tr><td>&raquo; <a href='logout'>Ausloggen</a></td><td>&nbsp;</td></tr>";
 				echo "</table>";
 		} 

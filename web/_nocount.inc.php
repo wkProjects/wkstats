@@ -2,7 +2,7 @@
     <div class="warning">
         <div class="warning_content">
             <h3>Wartungsarbeiten</h3>
-            <p>Aufgrund von Wartungsarbeiten k&ouml;nnen derzeit keine Logins gez&auml;hlt werden! Bitte entschuldigt diesen Umstand, er wird schnellstm&ouml;glich behoben!</p>
+            <p>Aufgrund von Wartungsarbeiten können derzeit keine Logins gezählt werden! Bitte entschuldigt diesen Umstand, er wird schnellstmöglich behoben!</p>
 		</div>
     </div>
 </div>

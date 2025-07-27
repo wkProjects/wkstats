@@ -236,7 +236,7 @@ function showgraph(reg,guest) {
 	reg=parseInt(reg);
 	guest=parseInt(guest);
 	if (reg===0 && guest===0){
-		graph = "<table style='width:320px;' cellspacing='0'><tr><td style='width:100%;border:1px solid #000;text-align:center;'><small style='font-weight: bold;'>Keine Logins gez&auml;hlt :(</small></td></tr></table>";
+		graph = "<table style='width:320px;' cellspacing='0'><tr><td style='width:100%;border:1px solid #000;text-align:center;'><small style='font-weight: bold;'>Keine Logins gezählt :(</small></td></tr></table>";
 	}else{
 		if (reg===0){
 			graph = "<table style='width:320px;' cellspacing='0'><tr><td class='guest_graph' style='width:100%;'><small style='font-weight: bold;'>100%</small></td></tr></table>";

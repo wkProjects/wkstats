@@ -12,7 +12,7 @@ $month2=($month==1)?12:$month-1;
 $month2=($month2<10)?"0".$month2:$month2;
 $year2=($month2==12)?$year-1:$year;
 
-$monate=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+$monate=["","Januar","Februar","MÃ¤rz","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 $a=[];
 $b=[];
 //$data = apcu_fetch('verlauf_img');

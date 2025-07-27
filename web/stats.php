@@ -63,21 +63,21 @@ if (!$_SESSION['angemeldet']){
 							<table style="border: 0px; width: 325px;" cellpadding="1" cellspacing="1">
 								<tr class="hover_blue">
 									<td><b>Logins:</b></td>
-									<td id="gesamt_total"><img src='style/images/ajax-loader_stats.gif' alt='L&auml;dt...' /></td>
+									<td id="gesamt_total"><img src='style/images/ajax-loader_stats.gif' alt='Lädt...' /></td>
 								</tr>
 								<tr class="hover_blue">
 									<td><img src="style/images/rot2.png" alt="" /> Davon registriert:</td>
-									<td id="reglogins_total"><img src='style/images/ajax-loader_stats.gif' alt='L&auml;dt...' /></td>
+									<td id="reglogins_total"><img src='style/images/ajax-loader_stats.gif' alt='Lädt...' /></td>
 								</tr>
 								<tr class="hover_blue">
-									<td><img src="style/images/gruen2.png" alt="" /> Davon G&auml;ste:</td>
-									<td id="guestlogins_total"><img src='style/images/ajax-loader_stats.gif' alt='L&auml;dt...' /></td>
+									<td><img src="style/images/gruen2.png" alt="" /> Davon Gäste:</td>
+									<td id="guestlogins_total"><img src='style/images/ajax-loader_stats.gif' alt='Lädt...' /></td>
 								</tr>
 							</table>
 							<br />
 							<table style="border: 0px; width: 320px;" cellpadding="0" cellspacing="0">
 								<tr>
-									<td id="graph_total" style="text-align:center;"><img src='style/images/ajax-loader_stats.gif' alt='L&auml;dt...' /></td>
+									<td id="graph_total" style="text-align:center;"><img src='style/images/ajax-loader_stats.gif' alt='Lädt...' /></td>
 								</tr>
 							</table>
 						</td>
@@ -85,21 +85,21 @@ if (!$_SESSION['angemeldet']){
 							<table style="border: 0px; width: 325px;" cellpadding="1" cellspacing="1">
 								<tr class="hover_blue">
 									<td><b>Logins:</b></td>
-									<td id="gesamt_today"><img src='style/images/ajax-loader_stats.gif' alt='L&auml;dt...' /></td>
+									<td id="gesamt_today"><img src='style/images/ajax-loader_stats.gif' alt='Lädt...' /></td>
 								</tr>
 								<tr class="hover_blue">
 									<td><img src="style/images/rot2.png" alt="" /> Davon registriert:</td>
-									<td id="reglogins_today"><img src='style/images/ajax-loader_stats.gif' alt='L&auml;dt...' /></td>
+									<td id="reglogins_today"><img src='style/images/ajax-loader_stats.gif' alt='Lädt...' /></td>
 								</tr>
 								<tr class="hover_blue">
-									<td><img src="style/images/gruen2.png" alt="" /> Davon G&auml;ste:</td>
-									<td id="guestlogins_today"><img src='style/images/ajax-loader_stats.gif' alt='L&auml;dt...' /></td>
+									<td><img src="style/images/gruen2.png" alt="" /> Davon Gäste:</td>
+									<td id="guestlogins_today"><img src='style/images/ajax-loader_stats.gif' alt='Lädt...' /></td>
 								</tr>
 							</table>
 							<br />
 							<table style="border: 0px; width: 320px;" cellpadding="0" cellspacing="0">
 								<tr>
-									<td id="graph_today" style="text-align:center;"><img src='style/images/ajax-loader_stats.gif' alt='L&auml;dt...' /></td>
+									<td id="graph_today" style="text-align:center;"><img src='style/images/ajax-loader_stats.gif' alt='Lädt...' /></td>
 								</tr>
 							</table>
 						</td>

@@ -43,14 +43,14 @@ for ($i=0;$i<=4;$i++){
 		<div class="post_head"></div>
 		<div class="post_content">
 	       <h3>Nutzungsstatistiken</h3>
-	       <p>Wir existieren nun schon seit <?=formatExistTime($diff);?> und m&ouml;chten euch hier nun mal zeigen, was wir seitdem schon alles gez&auml;hlt haben.</p>	       
+	       <p>Wir existieren nun schon seit <?=formatExistTime($diff);?> und möchten euch hier nun mal zeigen, was wir seitdem schon alles gezählt haben.</p>	       
 		</div>
 		<div class="post_foot"></div>
 	</div>
 	<div class="post">
 		<div class="post_head"></div>
 		<div class="post_content">
-			<h3>T&auml;gliche Logins in allen Chats</h3>
+			<h3>Tägliche Logins in allen Chats</h3>
 			<br />
 			<!-- <p align="center"><img src="/style/images/verlauf_all.png" alt="Loginverlauf" /></p> -->
 			<p align="center"><img src="verlauf.php" alt="Loginverlauf" /></p>
@@ -62,7 +62,7 @@ for ($i=0;$i<=4;$i++){
 		<div class="post_head"></div>
 		<div class="post_content">
 	       <h3>Chats registriert:</h3>
-	       <p>Insgesamt haben wir Logins in <strong><?=$chats[0]?></strong> Chats gez&auml;hlt. Auf welchen Servern diese Chats sind seht ihr in der Tabelle unten.</p>
+	       <p>Insgesamt haben wir Logins in <strong><?=$chats[0]?></strong> Chats gezählt. Auf welchen Servern diese Chats sind seht ihr in der Tabelle unten.</p>
 	       <br />
 	       <table style="border: 0px; width: 100%" class="facts_table" cellpadding="3" cellspacing="0">
                 <tr class="tab1">
@@ -113,7 +113,7 @@ for ($i=0;$i<=4;$i++){
                     <td><?=$rlogins[4]?><br /><?=round(($rlogins[4]/$logins[4])*100,1);?>%</td>
                 </tr>
                 <tr class="tab2">
-                    <td class="facts left" style="padding-left: 5px;">G&auml;ste:</td>
+                    <td class="facts left" style="padding-left: 5px;">Gäste:</td>
                     <td><?=$glogins[0]?><br /><?=round(($glogins[0]/$logins[0])*100,1);?>%</td>
                     <td><?=$glogins[1]?><br /><?=round(($glogins[1]/$logins[1])*100,1);?>%</td>
                     <td><?=$glogins[2]?><br /><?=round(($glogins[2]/$logins[2])*100,1);?>%</td>
@@ -155,7 +155,7 @@ for ($i=0;$i<=4;$i++){
                     <td><?=$trlogins[4]?><br /><?=round(($trlogins[4]/$tlogins[4])*100,1);?>%</td>
                 </tr>
                 <tr class="tab2">
-                    <td class="facts left" style="padding-left: 5px;">G&auml;ste:</td>
+                    <td class="facts left" style="padding-left: 5px;">Gäste:</td>
                     <td><?=$tglogins[0]?><br /><?=round(($tglogins[0]/$tlogins[0])*100,1);?>%</td>
                     <td><?=$tglogins[1]?><br /><?=round(($tglogins[1]/$tlogins[1])*100,1);?>%</td>
                     <td><?=$tglogins[2]?><br /><?=round(($tglogins[2]/$tlogins[2])*100,1);?>%</td>
@@ -197,7 +197,7 @@ for ($i=0;$i<=4;$i++){
                     <td><?=$rquota[4]?></td>
                 </tr>
                 <tr class="tab2">
-                    <td class="facts left" style="padding-left: 10px;">G&auml;ste:</td>
+                    <td class="facts left" style="padding-left: 10px;">Gäste:</td>
                     <td><?=$gquota[0]?></td>
                     <td><?=$gquota[1]?></td>
                     <td><?=$gquota[2]?></td>
@@ -238,7 +238,7 @@ for ($i=0;$i<=4;$i++){
                     <td><?=$rday[4]?></td>
                 </tr>
                 <tr class="tab2">
-                    <td style="padding-left: 10px;" class="facts left">G&auml;ste:</td>
+                    <td style="padding-left: 10px;" class="facts left">Gäste:</td>
                     <td><?=$gday[0]?></td>
                     <td><?=$gday[1]?></td>
                     <td><?=$gday[2]?></td>
