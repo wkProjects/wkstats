@@ -18,7 +18,7 @@ if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
   define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']."/");
 }
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
-const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
+const STYLENAMES = ["Blau","Grau","GrÃ¼n","Orange","Pink","Rot"];
 require(BASE."scripts/sajax.inc.php");
 
 function dbconnect() {
@@ -168,7 +168,7 @@ function xml_character_encode($string, $trans='') {
 } 
 
 function parseSpecial($str){
-	$umlaute=array("&","ä","ö","ü","ß","Ä","Ö","Ü");
+	$umlaute=array("&","ï¿½","ï¿½","ï¿½","ï¿½","ï¿½","ï¿½","ï¿½");
 	$entities=array("&amp;","&auml;","&ouml;","&uuml;","&szlig;","&Auml;","&Ouml;","&Uuml;");
 	return str_replace($umlaute,$entities,$str);
 }
