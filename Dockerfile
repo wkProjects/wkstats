@@ -8,7 +8,7 @@ FROM php:8.4-apache
 
 RUN apt-get update && apt-get -y install locales && \
     echo "de_DE ISO-8859-1" >>/etc/locale.gen && \
-    echo "de_DE.UTF-8 UTF.8" >>/etc/locale.gen && \
+    echo "de_DE.UTF-8 UTF-8" >>/etc/locale.gen && \
     locale-gen de_DE de_DE.utf8 \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
