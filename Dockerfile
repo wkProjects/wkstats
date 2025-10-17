@@ -1,10 +1,18 @@
-FROM php:8.0-apache
+FROM composer:2 AS builder
 
-RUN a2enmod rewrite
+COPY composer.* .
 
-COPY ca-cert.pem /usr/local/share/ca-certificates
+RUN composer install --ignore-platform-reqs
 
-RUN update-ca-certificates
+FROM php:8.4-apache
+
+RUN apt-get update && apt-get -y install locales && \
+    echo "de_DE ISO-8859-1" >>/etc/locale.gen && \
+    echo "de_DE.UTF-8 UTF-8" >>/etc/locale.gen && \
+    locale-gen de_DE de_DE.utf8 \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY php.ini $PHP_INI_DIR/conf.d/custom.ini
 RUN curl -sSLf \
         -o /usr/local/bin/install-php-extensions \
@@ -13,8 +21,10 @@ RUN curl -sSLf \
     install-php-extensions \
         gd \
         mysqli \
-        xdebug
+        opcache
 
-COPY vendor /var/www/vendor
+COPY --from=builder /app/vendor /var/www/vendor
 COPY lib /var/www/lib
 COPY web /var/www/html
+
+RUN chown -R www-data: /var/www
