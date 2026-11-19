@@ -18,7 +18,7 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Bitte gib eine Nachricht ein!</p>";
 			break;
 		}
-		$entry=dbquery("INSERT INTO `news` (`n_author`,`n_title`,`n_content`,`n_time`) VALUES ({$_SESSION['u_id']},'".dbescape($_POST['topic'])."','".dbescape($_POST['content'])."',".time().")");
+		$entry=dbquery("INSERT INTO `news` (`n_author`,`n_title`,`n_content`,`n_time`) VALUES (?,?,?,?)", [$_SESSION['u_id'], $_POST['topic'], $_POST['content'], time()]);
 		if (!$entry){
 			$notice="<p class='error_text'>Beim Datenbankeintrag ist ein Fehler aufgetreten!</p>";
 			break;

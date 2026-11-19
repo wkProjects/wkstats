@@ -6,9 +6,9 @@ if (session_status() == PHP_SESSION_NONE) {
   session_start();
 }
 
-$username=dbescape($_POST['nickname']);
+$username=(string)($_POST['nickname'] ?? '');
 $passwort=$_POST['password'];
-$result_user=dbquery("SELECT * FROM `userData` WHERE `u_nick`='".dbescape($username)."' LIMIT 1");
+$result_user=dbquery("SELECT * FROM `userData` WHERE `u_nick`=? LIMIT 1", [$username]);
 $data = dbarray($result_user);
 //Existiert der User?
 if (dbrows($result_user)!=1){
@@ -29,7 +29,7 @@ if (empty($error)){
 	$_SESSION['u_lastnews'] = $data['u_lastnews'];
 
 	if (password_needs_rehash($data['u_pass'], PASSWORD_ARGON2ID, ARGON_PARAMS)) {
-		dbquery("UPDATE `userData` SET `u_pass` = '".dbescape(cryptpw($passwort))."' WHERE `u_id` = '".dbescape($data['u_id'])."'");
+		dbquery("UPDATE `userData` SET `u_pass` = ? WHERE `u_id` = ?", [cryptpw($passwort), $data['u_id']]);
 	}
 
 	redirect(URL);

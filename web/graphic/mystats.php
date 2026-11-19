@@ -1,23 +1,23 @@
 <?php
 require("../includes/functions.inc.php");
 //USER BESTIMMEN
-$id = dbescape($_GET['u']); #NICK%SERVER%USER
-$result = dbquery("SELECT `u_id` FROM `userData` WHERE MD5(CONCAT_WS('%',u_nick,u_server,u_chat)) = '" . mysqli_real_escape_string($dblink, $id) . "'");
+$id = (string)($_GET['u'] ?? ''); #NICK%SERVER%USER
+$result = dbquery("SELECT `u_id` FROM `userData` WHERE MD5(CONCAT_WS('%',u_nick,u_server,u_chat)) = ?", [$id]);
 $err = (dbrows($result) == 1) ? false : true;
 if (!$err) {
     $data = dbarray($result);
     $U_ID = $data['u_id'];
 
-    $result_reg = dbquery("SELECT `u_time`,`u_name` FROM `userData` JOIN `userProfiles` ON (userData.u_id = userProfiles.u_id) WHERE userData.u_id = $U_ID");
+    $result_reg = dbquery("SELECT `u_time`,`u_name` FROM `userData` JOIN `userProfiles` ON (userData.u_id = userProfiles.u_id) WHERE userData.u_id = ?", [$U_ID]);
     $data_reg = dbarray($result_reg);
     $reg = date("d.m.Y", $data_reg['u_time']);
     $name = $data_reg['u_name'];
 
-    $result_total = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID");
+    $result_total = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ?", [$U_ID]);
     $data_total = dbarray($result_total);
     $logins[0][0] = $data_total['anzahl'];
 
-    $result_total_reg = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 0");
+    $result_total_reg = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0", [$U_ID]);
     $data_total_reg = dbarray($result_total_reg);
     $logins[0][1] = $data_total_reg['anzahl'];
 
@@ -25,11 +25,11 @@ if (!$err) {
 //$data_total_guest=dbarray($result_total_guest);
 //$logins[0][2]=$data_total_guest['anzahl'];
 
-    $result_heute = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
+    $result_heute = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY", [$U_ID]);
     $data_heute = dbarray($result_heute);
     $logins[1][0] = $data_heute['anzahl'];
 
-    $result_heute_reg = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = $U_ID AND l_gast = 0 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
+    $result_heute_reg = dbquery("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY", [$U_ID]);
     $data_heute_reg = dbarray($result_heute_reg);
     $logins[1][1] = $data_heute_reg['anzahl'];
 
@@ -111,7 +111,8 @@ switch ($_GET['s']) {
         break;
 }
 
-const FONT="../../lib/pChart/tahoma.ttf";
+// GD resolves font paths itself, not via PHP's working directory, so this must be absolute.
+const FONT = __DIR__ . "/../../lib/pChart/tahoma.ttf";
 const FONTSIZE=9;
 if (!$err) {
     imagettftext($im, FONTSIZE, 0, 8, 15, $fcolor, FONT, "Statistik für:");

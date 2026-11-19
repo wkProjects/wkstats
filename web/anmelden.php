@@ -59,9 +59,9 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Du musst die Nutzungsbedingen akzeptieren!</p>";
 			break;
 		}
-		$entry1=dbquery("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`) VALUES (".dbescape($_POST['chatserver']).",'".dbescape($_POST['chatname'])."','".cryptpw($_POST['passwort1'])."','".dbescape($_POST['email'])."',".time().",'".dbescape($_POST['nickname'])."')");
+		$entry1=dbquery("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`) VALUES (?,?,?,?,?,?)", [$_POST['chatserver'], $_POST['chatname'], cryptpw($_POST['passwort1']), $_POST['email'], time(), $_POST['nickname']]);
 		$entry3=dbquery("INSERT INTO `userProfiles` (`u_banner`,`u_page`,`u_title`,`u_name`,`u_desc`) VALUES ('','','','','')");
-		$update=dbquery("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=".dbescape($_POST['chatserver'])."");
+		$update=dbquery("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$_POST['chatserver']]);
 		if (!$entry1 || !$entry3 || !$update){
 			$notice="<p class='error_text'>Ein Datenbankfehler ist aufgetreten!</p>";
 			break;

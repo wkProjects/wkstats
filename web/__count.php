@@ -43,18 +43,18 @@ if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem C
 	}
 	exit();
 }else{
-	$result=dbquery("SELECT `u_id` FROM `userData` WHERE (`u_server` = '".dbescape($server)."') AND (`u_chat` = '".dbescape($cid)."') AND (`u_aktiv` = 1) AND (`u_banned` = 0)"); //User-ID besorgen
+	$result=dbquery("SELECT `u_id` FROM `userData` WHERE (`u_server` = ?) AND (`u_chat` = ?) AND (`u_aktiv` = 1) AND (`u_banned` = 0)", [$server, $cid]); //User-ID besorgen
 	if (dbrows($result)==1){  //Gibt es diesen User und ist er aktiv, dann
 		$data=dbarray($result);
 		$U_ID=$data['u_id'];
 		$valid=1;
 		//Zeitsperren- und Usernamenprüfung
-		$result2=dbquery("SELECT `l_id` FROM `logins` WHERE `l_u_id` = $U_ID AND `l_user` = '".dbescape($user)."' AND `l_user` != '- anonym -' AND `l_time` >= $zeitstunde");
+		$result2=dbquery("SELECT `l_id` FROM `logins` WHERE `l_u_id` = ? AND `l_user` = ? AND `l_user` != '- anonym -' AND `l_time` >= ?", [$U_ID, $user, $zeitstunde]);
 		if (dbrows($result2)>=1 || (array_key_exists("c_".$U_ID, $_SESSION) && time() < $_SESSION["c_".$U_ID]+$delay)){
 			$valid=0;
 		}
 
-		if (dbquery("INSERT INTO `logins` (`l_user`,`l_time`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES ('".dbescape($user)."',".time().",$gast,".dbescape($server).",'".dbescape($cid)."',$U_ID,$valid)")){
+		if (dbquery("INSERT INTO `logins` (`l_user`,`l_time`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES (?,?,?,?,?,?,?)", [$user, time(), $gast, $server, $cid, $U_ID, $valid])){
 			if ($valid==1){
 				$_SESSION["c_".$U_ID]=time();
 				$which_u=($gast==0)?"`u_rlogins`":"`u_glogins`";
@@ -62,8 +62,8 @@ if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem C
 				$which_s=($gast==0)?"`s_rlogins`":"`s_glogins`";
 				$which_ts=($gast==0)?"`s_trlogins`":"`s_tglogins`";
 				//EINTRAGEN
-				dbquery("UPDATE `stats` SET ".$which_s."=".$which_s."+1, `s_logins`=`s_logins`+1, ".$which_ts."=".$which_ts."+1, `s_tlogins`=`s_tlogins`+1 WHERE `s_server`=$server");
-				dbquery("INSERT INTO `statsMonth` (`day`,`logins`) VALUES ('".date("Y")."_".date("m")."_".date("d")."',1) ON DUPLICATE KEY UPDATE `logins`=`logins`+1");
+				dbquery("UPDATE `stats` SET ".$which_s."=".$which_s."+1, `s_logins`=`s_logins`+1, ".$which_ts."=".$which_ts."+1, `s_tlogins`=`s_tlogins`+1 WHERE `s_server`=?", [$server]);
+				dbquery("INSERT INTO `statsMonth` (`day`,`logins`) VALUES (?,1) ON DUPLICATE KEY UPDATE `logins`=`logins`+1", [date("Y_m_d")]);
 			}
 		}
 	}

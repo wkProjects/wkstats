@@ -57,7 +57,7 @@ class News {
 
 
 	public static function getNews($limit){
-		$result_news=dbquery("SELECT `n_time`,`n_author`,`n_title`,`n_content`,`n_id` FROM `news` ORDER BY `n_id` DESC LIMIT ".dbescape($limit));
+		$result_news=dbquery("SELECT `n_time`,`n_author`,`n_title`,`n_content`,`n_id` FROM `news` ORDER BY `n_id` DESC LIMIT ".intval($limit));
 		$news = [];
 		$currentNews = null;
 		while ($d = dbarray($result_news)) {
@@ -71,7 +71,7 @@ class News {
 		}
 
 		if(isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
-        		dbquery("UPDATE `userData` SET `u_lastnews`=(SELECT n_id FROM news ORDER BY n_id DESC LIMIT 1) WHERE `u_id`={$_SESSION['u_id']}");
+        		dbquery("UPDATE `userData` SET `u_lastnews`=(SELECT n_id FROM news ORDER BY n_id DESC LIMIT 1) WHERE `u_id`=?", [$_SESSION['u_id']]);
 		}
 		return $news;
 	}

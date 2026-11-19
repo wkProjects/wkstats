@@ -15,12 +15,12 @@ function showLogin($lid){
 		return "Soviele Logins haben wir doch noch gar nicht gezählt ;)";
 	}
 	$x=intval($lid);
-	$result=dbquery("SELECT `l_user`,`l_u_id`,`l_cid`,`l_server`,`l_time`,`l_gast` FROM `logins` WHERE `l_id`=$x AND `l_valid`=1");
+	$result=dbquery("SELECT `l_user`,`l_u_id`,`l_cid`,`l_server`,`l_time`,`l_gast` FROM `logins` WHERE `l_id`=? AND `l_valid`=1", [$x]);
 	if (dbrows($result)!=1){
 		return "Dieser Login existiert nicht! Der User scheint sich gelöscht zu haben!";
 	}
 	$data=dbarray($result);
-	$users=dbquery("SELECT `u_nick`,`u_banned` FROM `userData` WHERE `u_id`=".$data['l_u_id']."");
+	$users=dbquery("SELECT `u_nick`,`u_banned` FROM `userData` WHERE `u_id`=?", [$data['l_u_id']]);
 	$d=dbarray($users);
 	$nick=$d['u_nick'];
 	$banned=$d['u_banned'];

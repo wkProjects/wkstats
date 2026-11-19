@@ -9,8 +9,8 @@ while ($data=dbarray($users)){
 	if (empty($chat) || !$chat || preg_match('/Chat gesperrt\./', $chat)){
 		echo date(DateTime::ATOM) . ' ' . $url . PHP_EOL;
 		file_put_contents('../../log/cleanup_chats.log', date(DateTime::ATOM) . ' ' . $url . PHP_EOL, FILE_APPEND | LOCK_EX);
-		dbquery("DELETE FROM `userData` WHERE `u_id`={$data['u_id']}");
-		dbquery("DELETE FROM `userProfiles` WHERE `u_id`={$data['u_id']}");
-		dbquery("UPDATE `logins` SET `l_cid`='' WHERE `l_u_id`={$data['u_id']}");
+		dbquery("DELETE FROM `userData` WHERE `u_id`=?", [$data['u_id']]);
+		dbquery("DELETE FROM `userProfiles` WHERE `u_id`=?", [$data['u_id']]);
+		dbquery("UPDATE `logins` SET `l_cid`='' WHERE `l_u_id`=?", [$data['u_id']]);
 	}
 }

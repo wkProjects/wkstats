@@ -21,7 +21,7 @@ if (true || $data === false) {
 
 
 
-$result=dbquery("SELECT `day`,`logins` FROM `statsMonth` WHERE `day` LIKE '".$year."_".$month."_%'");
+$result=dbquery("SELECT `day`,`logins` FROM `statsMonth` WHERE `day` LIKE ?", [$year."_".$month."_%"]);
 while($data=dbarray($result)){
 	$day=$data['day'];
 	$logins=$data['logins'];
@@ -29,7 +29,7 @@ while($data=dbarray($result)){
 	$b[+$splitdate[2]]=$logins;
 }
 
-$result=dbquery("SELECT `day`,`logins` FROM `statsMonth` WHERE `day` LIKE '".$year2."_".$month2."_%'");
+$result=dbquery("SELECT `day`,`logins` FROM `statsMonth` WHERE `day` LIKE ?", [$year2."_".$month2."_%"]);
 while($data=dbarray($result)){
 	$day=$data['day'];
 	$logins=$data['logins'];

@@ -21,60 +21,60 @@ const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 require(BASE."scripts/sajax.inc.php");
 
-function dbconnect() {
-        $db_connect = mysqli_init();
-        if (intval($_ENV["DB_SSL"]) === 1 && !in_array($_ENV['DB_HOST'], ["127.0.0.1", "localhost"])) {
-                $db_connect->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
-                $db_connect->ssl_set(NULL, NULL, $_ENV["DB_SSL_CA_FILE"], NULL, NULL);
-        }
-        $db_connect->real_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"], $_ENV["DB_PORT"]);
-//	$db_connect = mysqli_connect($_ENV["DB_HOST"], $_ENV["DB_USER"], $_ENV["DB_PASS"], $_ENV["DB_NAME"]);
-	$db_connect->set_charset('utf8mb4');
-	if (!$db_connect) {
+function dbconnect(): PDO {
+	$port = intval($_ENV["DB_PORT"] ?? 0) ?: 3306;
+	$dsn = "mysql:host=" . $_ENV["DB_HOST"] . ";port=" . $port . ";dbname=" . $_ENV["DB_NAME"] . ";charset=utf8mb4";
+	$options = [
+		PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+		PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_BOTH,
+		PDO::ATTR_EMULATE_PREPARES => false,
+		// Keep the mysqli behaviour of returning every column as a string.
+		PDO::ATTR_STRINGIFY_FETCHES => true,
+	];
+	if (intval($_ENV["DB_SSL"] ?? 0) === 1 && !in_array($_ENV['DB_HOST'], ["127.0.0.1", "localhost"])) {
+		$options[Pdo\Mysql::ATTR_SSL_CA] = $_ENV["DB_SSL_CA_FILE"];
+		$options[Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = true;
+	}
+	try {
+		return new PDO($dsn, $_ENV["DB_USER"], $_ENV["DB_PASS"], $options);
+	} catch (PDOException $e) {
+		error_log("Database connection failed: " . $e->getMessage());
 		die("<div style='font-family:Verdana;text-align:center;'><strong>Konnte keine Datenbankverbindung aufbauen</strong></div>");
 	}
-return $db_connect;
 }
 
 
 $dblink = dbconnect();
 
-function dbquery($query) {
+/**
+ * Runs a query. Pass user-supplied values as positional `?` parameters, never by
+ * concatenating them into $query. Returns false on error (logged).
+ */
+function dbquery(string $query, array $params = []): PDOStatement|false {
 	global $dblink;
-	$result = mysqli_query($dblink, $query);
-	if ($result === false) {
-		echo mysqli_error($dblink);
+	try {
+		if ($params === []) {
+			return $dblink->query($query);
+		}
+		$stmt = $dblink->prepare($query);
+		$stmt->execute(array_values($params));
+		return $stmt;
+	} catch (PDOException $e) {
+		error_log("Database query failed: " . $e->getMessage() . " -- " . $query);
 		return false;
-	} else {
-		return $result;
 	}
 }
-function dbescape($query) {
-	global $dblink;
-	$result=mysqli_real_escape_string($dblink, $query);
-	return $result;
+
+function dbrows(PDOStatement|false $result): int {
+	return $result === false ? 0 : $result->rowCount();
 }
 
-
-function dbrows($query) {
-	global $dblink;
-	$result = mysqli_num_rows($query);
-	return $result;
-}
-
-function dbarray($query) {
-	global $dblink;
-	$result = mysqli_fetch_array($query);
-	if (!$result) {
-		echo mysqli_error($dblink);
-		return false;
-	} else {
-		return $result;
-	}
+function dbarray(PDOStatement|false $result): array|false {
+	return $result === false ? false : $result->fetch(PDO::FETCH_BOTH);
 }
 
 function getNameById($id){
-	$result_name=dbquery("SELECT `u_nick` FROM `userData` WHERE `u_id`='".dbescape($id)."' LIMIT 1");
+	$result_name=dbquery("SELECT `u_nick` FROM `userData` WHERE `u_id`=? LIMIT 1", [$id]);
         $data_name=dbarray($result_name);
         $name=$data_name['u_nick'];
 	return $name;
@@ -103,17 +103,17 @@ function redirect($location, $script = true) {
 }
 
 function checkchat($s,$c) {
-	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_server`=".dbescape($s)." AND `u_chat`='".dbescape($c)."' LIMIT 1");
+	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_server`=? AND `u_chat`=? LIMIT 1", [$s, $c]);
 	return dbrows($result)==1;
 }
 
 function checkuser($str) {
-	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_nick`='".dbescape($str)."'");
+	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_nick`=?", [$str]);
 	return dbrows($result)>0;
 }
 
 function checkmail($str) {
-	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_mail`='".dbescape($str)."'");
+	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_mail`=?", [$str]);
 	return dbrows($result)>0;
 }
 

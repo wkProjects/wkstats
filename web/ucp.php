@@ -8,7 +8,7 @@ if (!$_SESSION['angemeldet']){
 	die();
 }
 $stylelist = "";
-$resultData=dbquery("SELECT userData.u_id,u_pass,u_mail,u_style,u_invisible,u_banner,u_page,u_title,u_name,u_desc FROM `userData` JOIN `userProfiles` ON (userData.u_id=userProfiles.u_id) WHERE userData.u_id={$_SESSION['u_id']}");
+$resultData=dbquery("SELECT userData.u_id,u_pass,u_mail,u_style,u_invisible,u_banner,u_page,u_title,u_name,u_desc FROM `userData` JOIN `userProfiles` ON (userData.u_id=userProfiles.u_id) WHERE userData.u_id=?", [$_SESSION['u_id']]);
 $data=dbarray($resultData);
 $notice=[
 "diffpass" => "<p class='error_text'>Die Passwörter sind nicht identisch!</p>",
@@ -86,8 +86,8 @@ switch (count($_POST)){
 
 	//Reset?
 	if ($_POST['reset1']==1 && $_POST['reset2']==1 && $_POST['reset3']==1){
-		$update2=dbquery("UPDATE `userData` SET `u_time`=".time()." WHERE `u_id`={$_SESSION['u_id']}");
-		$update3=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`={$_SESSION['u_id']}");
+		$update2=dbquery("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $_SESSION['u_id']]);
+		$update3=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
 		if (!$update2 || !$update3){
 			redirect(URL."ucp/reserr");
 		}
@@ -95,9 +95,9 @@ switch (count($_POST)){
 
 	//Löschen?
 	if ($_POST['del1']==1 && $_POST['del2']==1 && $_POST['del3']==1){
-		$res1=dbquery("DELETE FROM `userData` WHERE `u_id`={$_SESSION['u_id']}");
-		$res3=dbquery("DELETE FROM `userProfiles` WHERE `u_id`={$_SESSION['u_id']}");
-		$res4=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`={$_SESSION['u_id']}");
+		$res1=dbquery("DELETE FROM `userData` WHERE `u_id`=?", [$_SESSION['u_id']]);
+		$res3=dbquery("DELETE FROM `userProfiles` WHERE `u_id`=?", [$_SESSION['u_id']]);
+		$res4=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
 		if ($res1 && $res3 && $res4){
 			unset($_SESSION);
 			session_destroy();
@@ -116,8 +116,8 @@ switch (count($_POST)){
 	if ($data['u_mail'] != $_POST['email'] && checkmail($mail)){
 		redirect(URL."ucp/dblmail");
 	}
-	$entry=dbquery("UPDATE `userData` SET `u_pass`='".$newpass."',`u_mail`='".$mail."',`u_invisible`=$showtl,`u_style`='".dbescape($_POST['style'])."' WHERE `u_id`={$_SESSION['u_id']}");
-	$entry2=dbquery("UPDATE `userProfiles` SET `u_page`='".htmlentities($url)."',`u_banner`='".$banner."',`u_title`='".dbescape(strip_tags($_POST['title']))."',`u_name`='".dbescape($_POST['cname'])."',`u_desc`='".dbescape(strip_tags($_POST['desc']))."' WHERE `u_id`={$_SESSION['u_id']}");
+	$entry=dbquery("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, $_POST['style'], $_SESSION['u_id']]);
+	$entry2=dbquery("UPDATE `userProfiles` SET `u_page`=?,`u_banner`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [htmlentities($url), $banner, strip_tags($_POST['title']), $_POST['cname'], strip_tags($_POST['desc']), $_SESSION['u_id']]);
 
 	if (!$entry || !$entry2){
 		redirect(URL."ucp/dberr");

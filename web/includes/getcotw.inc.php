@@ -1,9 +1,9 @@
 <?php
 $cotw=dbarray(dbquery("SELECT `c_u_id` FROM `cotd` ORDER BY `c_time` DESC LIMIT 1"))['c_u_id'];
-$result_cotw1=dbquery("SELECT `u_nick`,`u_server`,`u_chat` FROM `userData` WHERE `u_id`=$cotw");
-$result_cotw2=dbquery("SELECT `u_banner`,`u_page`,`u_title` FROM `userProfiles` WHERE `u_id`=$cotw");
-$result_cotw3=dbquery("SELECT count(1) as u_tlogins FROM `logins` WHERE l_valid = 1 AND l_u_id = $cotw AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY");
-$result_cotw4=dbquery("SELECT count(1) as u_logins FROM `logins` WHERE l_valid = 1 AND l_u_id = $cotw");
+$result_cotw1=dbquery("SELECT `u_nick`,`u_server`,`u_chat` FROM `userData` WHERE `u_id`=?", [$cotw]);
+$result_cotw2=dbquery("SELECT `u_banner`,`u_page`,`u_title` FROM `userProfiles` WHERE `u_id`=?", [$cotw]);
+$result_cotw3=dbquery("SELECT count(1) as u_tlogins FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY", [$cotw]);
+$result_cotw4=dbquery("SELECT count(1) as u_logins FROM `logins` WHERE l_valid = 1 AND l_u_id = ?", [$cotw]);
 $data_cotw=array_merge(dbarray($result_cotw1),dbarray($result_cotw2),dbarray($result_cotw3),dbarray($result_cotw4));
 $nick_r = $data_cotw['u_nick'];
 $server_r = $data_cotw['u_server'];

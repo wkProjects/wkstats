@@ -16,7 +16,7 @@ if (isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
 	`u_invisible`,
 	`u_lastnews`
 	FROM `userData` 
-	WHERE u_id={$_SESSION['u_id']}");
+	WHERE u_id=?", [$_SESSION['u_id']]);
 	$data_reg=dbarray($result_reg);
 	if ($data_reg['u_banned']==1){
 		require("_logout.php");
@@ -131,7 +131,7 @@ if ($_ENV["COUNTING"] !== "1"){
 ?>
 <?php if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){ ?>
 <?php
-  $has_logins = dbarray(dbquery("SELECT count(1) as total FROM logins WHERE l_u_id='".dbescape($_SESSION['u_id'])."'"))['total'];
+  $has_logins = dbarray(dbquery("SELECT count(1) as total FROM logins WHERE l_u_id=?", [$_SESSION['u_id']]))['total'];
 ?>
 <?php if (!$has_logins) { ?>
 <div id="no_login_counted">

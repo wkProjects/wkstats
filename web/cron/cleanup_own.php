@@ -7,7 +7,7 @@ $users=dbquery("SELECT `u_id`,`u_page` FROM `userProfiles` WHERE `u_page`!='' OR
 while ($data=dbarray($users)){
 	$chat=@file_get_contents($data['u_page']);
 	if (empty($chat) || !$chat){
-		$clean=dbquery("UPDATE `userProfiles` SET `u_page`='' WHERE `u_id`={$data['u_id']}");
+		$clean=dbquery("UPDATE `userProfiles` SET `u_page`='' WHERE `u_id`=?", [$data['u_id']]);
 		if (!$clean){
 			die("Fehler");
 		}

@@ -4,14 +4,14 @@ switch (count($_POST)){
 	case 0:
 	break;
 	default:
-		$result_pw=dbquery("SELECT `u_id`,`u_mail` FROM `userData` WHERE `u_nick`='".dbescape($_POST['u_nick'])."' OR (`u_mail` != '' AND `u_mail`='".dbescape($_POST['u_mail'])."')");
+		$result_pw=dbquery("SELECT `u_id`,`u_mail` FROM `userData` WHERE `u_nick`=? OR (`u_mail` != '' AND `u_mail`=?)", [$_POST['u_nick'], $_POST['u_mail']]);
 		if (dbrows($result_pw)!=1){
 			$notice="<p class='error_text'>Dieser User existiert nicht oder hat keine E-Mail-Adresse hinterlegt!</p>";
 			break;
 		}
 		$data_pw=dbarray($result_pw);
 		$newpass=random_str(20);
-		$newpw=dbquery("UPDATE `userData` SET `u_pass`='".cryptpw($newpass)."' WHERE `u_id`={$data_pw['u_id']}");
+		$newpw=dbquery("UPDATE `userData` SET `u_pass`=? WHERE `u_id`=?", [cryptpw($newpass), $data_pw['u_id']]);
 		if (!$newpw){
 			$notice="<p class='error_text'>Es ist ein Fehler in der Datenbank aufgetreten. Wende dich an den Support.</p>";
 			break;

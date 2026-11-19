@@ -3,7 +3,7 @@ header('Content-type: text/xml');
 require("../../../includes/functions.inc.php");
 $tlnum=$_POST['tlnum']?intval($_POST['tlnum']):10;
 $U_ID=(empty($_POST['id']))?$_SESSION['u_id']:$_POST['id'];
-$ur=dbquery("SELECT `u_time` FROM `userData` WHERE `u_id`=$U_ID");
+$ur=dbquery("SELECT `u_time` FROM `userData` WHERE `u_id`=?", [$U_ID]);
 $ud=dbarray($ur);
 $since=$ud['u_time'];
 $hnm=date("H");
@@ -14,16 +14,16 @@ $heute=time()-$zeitheute;
 
 $result_top_total=dbquery("SELECT `l_user`, COUNT(`l_u_id`) as anzahl
 FROM `logins`
-WHERE `l_u_id` = $U_ID AND `l_gast`=0 AND `l_time`>=$since AND `l_valid`=1 AND `l_user` != '- anonym -'
+WHERE `l_u_id` = ? AND `l_gast`=0 AND `l_time`>=? AND `l_valid`=1 AND `l_user` != '- anonym -'
 GROUP BY `l_user`
 ORDER BY COUNT(l_u_id) DESC
-LIMIT 0, $tlnum");
+LIMIT 0, $tlnum", [$U_ID, $since]);
 $result_top_heute=dbquery("SELECT `l_user`, COUNT(`l_u_id`) as anzahl
 FROM `logins`
-WHERE `l_u_id` = $U_ID AND `l_gast`=0 AND `l_time`>=$since AND `l_time`>=$heute AND `l_valid`=1 AND `l_user` != '- anonym -'
+WHERE `l_u_id` = ? AND `l_gast`=0 AND `l_time`>=? AND `l_time`>=? AND `l_valid`=1 AND `l_user` != '- anonym -'
 GROUP BY `l_user`
 ORDER BY COUNT(l_u_id) DESC
-LIMIT 0, $tlnum");
+LIMIT 0, $tlnum", [$U_ID, $since, $heute]);
 $i=$j=1;
 ?>
 <?xml version="1.0" encoding="UTF-8"?>

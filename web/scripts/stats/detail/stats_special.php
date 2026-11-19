@@ -12,33 +12,33 @@ $sajax_request_type = "POST";
 function refresh_special($d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
 
 	$U_ID=(array_key_exists('u_id', $_GET) && is_numeric($_GET['u_id']))?$_GET['u_id']:$_SESSION['u_id'];
-	$ur=dbquery("SELECT `u_time` FROM `userData` WHERE `u_id`=$U_ID");
+	$ur=dbquery("SELECT `u_time` FROM `userData` WHERE `u_id`=?", [$U_ID]);
 	$ud=dbarray($ur);
 	$since=$ud['u_time'];
-	$tlnum=(is_numeric($tl))?$tl:10;
+	$tlnum=(is_numeric($tl))?intval($tl):10;
 	//QUERIES
 	$logins=Array();
 	$start=mktime($h,$mi,0,$m,$d,$y);
 	$end=mktime($h2,$mi2,0,$m2,$d2,$y2);
 	$result_users=dbquery("SELECT COUNT(l_user) as anzahl
 	FROM logins
-	WHERE (`l_u_id` = '$U_ID') AND (`l_gast` = '0') AND (`l_time` >= '$start') AND (`l_time` <= '$end') AND (`l_time` >= '$since') AND `l_valid`=1");
+	WHERE (`l_u_id` = ?) AND (`l_gast` = '0') AND (`l_time` >= ?) AND (`l_time` <= ?) AND (`l_time` >= ?) AND `l_valid`=1", [$U_ID, $start, $end, $since]);
 	$users=dbarray($result_users);
 	$logins[1]=$users['anzahl'];
 
 	$result_guests=dbquery("SELECT COUNT(l_u_id) as anzahl
 	FROM logins
-	WHERE (`l_u_id` = $U_ID) AND (`l_gast` = '1') AND (`l_time` >= '$start') AND (`l_time` <= '$end') AND (`l_time` >= '$since') AND `l_valid`=1");
+	WHERE (`l_u_id` = ?) AND (`l_gast` = '1') AND (`l_time` >= ?) AND (`l_time` <= ?) AND (`l_time` >= ?) AND `l_valid`=1", [$U_ID, $start, $end, $since]);
 	$guests=dbarray($result_guests);
 	$logins[2]=$guests['anzahl'];
 
 	$logins[0]=$logins[1]+$logins[2];
 	$result_top=dbquery("SELECT l_user, COUNT(l_u_id) as anzahl
 	FROM logins
-	WHERE (`l_u_id` = $U_ID) AND (`l_gast` = '0') AND (`l_time` >= '$start') AND (`l_time` <= '$end') AND (`l_time` >= '$since') AND `l_valid`=1 AND `l_user` != '- anonym -'
+	WHERE (`l_u_id` = ?) AND (`l_gast` = '0') AND (`l_time` >= ?) AND (`l_time` <= ?) AND (`l_time` >= ?) AND `l_valid`=1 AND `l_user` != '- anonym -'
 	GROUP BY l_user
 	ORDER BY COUNT(l_u_id) DESC
-	LIMIT 0, $tlnum");
+	LIMIT 0, $tlnum", [$U_ID, $start, $end, $since]);
 	//TOPLISTE
 	$j=1;
 	$toplist="";

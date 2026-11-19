@@ -25,8 +25,8 @@
 			$total = [];
 			$total['guests'] = 0;
 			$total['regs'] = 0;
-			$logins_today = dbquery("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = '".dbescape($_SESSION['u_id'])."' AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY GROUP BY l_gast");
-			$logins_total = dbquery("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = '".dbescape($_SESSION['u_id'])."' GROUP BY l_gast");
+			$logins_today = dbquery("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY GROUP BY l_gast", [$_SESSION['u_id']]);
+			$logins_total = dbquery("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? GROUP BY l_gast", [$_SESSION['u_id']]);
 			while($d = dbarray($logins_today)) {
 				if ($d['l_gast']) {
 					$today['guests'] = $d['total'];
@@ -41,7 +41,7 @@
                                         $total['regs'] = $d['total'];
                                 }
                         }
-			$lpd_result = dbquery("SELECT count(1) as anzahl, count(1)/".TOPLIST_DAYS." as avg FROM logins WHERE l_valid=1 AND l_u_id='".dbescape($_SESSION['u_id'])."' AND l_timestamp > NOW() - INTERVAL ".TOPLIST_DAYS." Day");
+			$lpd_result = dbquery("SELECT count(1) as anzahl, count(1)/".TOPLIST_DAYS." as avg FROM logins WHERE l_valid=1 AND l_u_id=? AND l_timestamp > NOW() - INTERVAL ".TOPLIST_DAYS." Day", [$_SESSION['u_id']]);
 			$lpd = dbarray($lpd_result);
 			echo "
 				<h3>Willkommen {$_SESSION['u_nick']}:</h3>
