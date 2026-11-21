@@ -50,7 +50,7 @@ if ($showForm === "reset") {
 			$notice = "<p class='error_text'>Die beiden Passwörter sind nicht identisch!</p>";
 		} else {
 			// The token condition makes sure the link can only be used once, even with two parallel submits
-			$updated = dbquery("UPDATE `userData` SET `u_pass`=?, `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=? AND `u_reset_hash`=?", [cryptpw($pass1), $account['u_id'], hash('sha256', $token)]);
+			$updated = dbquery("UPDATE `userData` SET `u_pass`=?, `u_reset_hash`=NULL, `u_reset_expires`=NULL, `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=? AND `u_reset_hash`=?", [cryptpw($pass1), $account['u_id'], hash('sha256', $token)]);
 			if ($updated && $updated->rowCount() === 1) {
 				$notice = "<p class='ok_text'>Dein neues Passwort ist gespeichert. Du kannst dich jetzt damit einloggen.</p>";
 			} else {
