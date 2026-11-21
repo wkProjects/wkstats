@@ -37,13 +37,33 @@ for ($i=0;$i<=4;$i++){
 	$gquota[$i]=round($glogins[$i]/$chats[$i]);
 	$quota[$i]=round($logins[$i]/$chats[$i]);
 }
+
+$monate=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+$curMonth=new DateTimeImmutable("first day of this month");
+$prevMonth=$curMonth->modify("-1 month");
+$today=(int)date("j");
+$loginsByMonth=function (DateTimeImmutable $m, int $lastDay) {
+	$values=array_fill(1, 31, null);
+	for ($d=1;$d<=$lastDay;$d++) $values[$d]=0;
+	$result=dbquery("SELECT `day`,`logins` FROM `statsMonth` WHERE `day` LIKE ?", [$m->format("Y_m")."_%"]);
+	while ($data=dbarray($result)){
+		$d=(int)explode("_",$data['day'])[2];
+		if ($d>=1 && $d<=$lastDay) $values[$d]=(int)$data['logins'];
+	}
+	return array_values($values);
+};
+$chartData=[
+	"labels"=>range(1,31),
+	"prev"=>["label"=>$monate[(int)$prevMonth->format("n")], "data"=>$loginsByMonth($prevMonth,(int)$prevMonth->format("t"))],
+	"cur"=>["label"=>$monate[(int)$curMonth->format("n")], "data"=>$loginsByMonth($curMonth,$today)],
+];
 ?>
 <div id="content">
 	<div class="post">
 		<div class="post_head"></div>
 		<div class="post_content">
 	       <h3>Nutzungsstatistiken</h3>
-	       <p>Wir existieren nun schon seit <?=formatExistTime($diff);?> und möchten euch hier nun mal zeigen, was wir seitdem schon alles gezählt haben.</p>	       
+	       <p>Wir existieren nun schon seit <?=formatExistTime($diff);?> und möchten euch hier nun mal zeigen, was wir seitdem schon alles gezählt haben.</p>
 		</div>
 		<div class="post_foot"></div>
 	</div>
@@ -52,9 +72,49 @@ for ($i=0;$i<=4;$i++){
 		<div class="post_content">
 			<h3>Tägliche Logins in allen Chats</h3>
 			<br />
-			<!-- <p align="center"><img src="/style/images/verlauf_all.png" alt="Loginverlauf" /></p> -->
-			<p align="center"><img src="verlauf.php" alt="Loginverlauf" /></p>
-			<!-- <p style="font-size:x-small;font-style:italic;">Diese Grafik wird alle 24 Stunden aktualisiert.</p> -->
+			<div style="position: relative; width: 100%; height: 260px;">
+				<canvas id="loginChart" role="img" aria-label="Tägliche Logins <?=$chartData['prev']['label']?> und <?=$chartData['cur']['label']?>"></canvas>
+			</div>
+			<script src="/scripts/chart.umd.min.js"></script>
+			<script type="text/javascript">
+			(function () {
+				var d = <?=json_encode($chartData, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE);?>;
+				var fmt = new Intl.NumberFormat("de-DE");
+				new Chart(document.getElementById("loginChart"), {
+					type: "line",
+					data: {
+						labels: d.labels,
+						datasets: [
+							{ label: d.prev.label, data: d.prev.data, borderColor: "#eb6834", backgroundColor: "#eb6834" },
+							{ label: d.cur.label, data: d.cur.data, borderColor: "#2a78d6", backgroundColor: "#2a78d6" }
+						]
+					},
+					options: {
+						maintainAspectRatio: false,
+						interaction: { mode: "index", intersect: false },
+						elements: {
+							line: { borderWidth: 2, tension: 0.25 },
+							point: { radius: 0, hoverRadius: 5, hitRadius: 8 }
+						},
+						scales: {
+							x: { title: { display: true, text: "Tag" }, grid: { display: false } },
+							y: { beginAtZero: true, title: { display: true, text: "Logins" },
+								ticks: { callback: function (v) { return fmt.format(v); } },
+								grid: { color: "rgba(0,0,0,0.08)" } }
+						},
+						plugins: {
+							legend: { position: "top", align: "end", labels: { boxWidth: 12, boxHeight: 2 } },
+							tooltip: {
+								callbacks: {
+									title: function (items) { return "Tag " + items[0].label; },
+									label: function (c) { return " " + c.dataset.label + ": " + fmt.format(c.parsed.y); }
+								}
+							}
+						}
+					}
+				});
+			})();
+			</script>
 		</div>
 		<div class="post_foot"></div>
 	</div>
