@@ -37,6 +37,14 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Die beiden Passwörter sind nicht identisch!</p>";
 			break;
 		}
+		if (mb_strlen((string)$_POST['nickname'])>20){
+			$notice="<p class='error_text'>Der Nickname darf höchstens 20 Zeichen lang sein!</p>";
+			break;
+		}
+		if (mb_strlen((string)($_POST['email'] ?? ''))>100){
+			$notice="<p class='error_text'>Die eMail-Addresse darf höchstens 100 Zeichen lang sein!</p>";
+			break;
+		}
 		if (!empty($_POST['email']) && preg_match("/^[0-9a-zA-Z_\.\+\-]+@[0-9A-Za-z_\.\-]+\.[a-zA-Z]{2,4}$/i",$_POST['email'])!=1){
 			$notice="<p class='error_text'>Die eMail-Addresse hat kein gültiges Format!</p>";
 			break;
@@ -111,7 +119,7 @@ switch (count($_POST)){
                     </tr>
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="email">E-Mail-Addresse (optional):</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="email" value="" id="email" /></td>
+                        <td class="inputs" valign="top"><input type="text" name="email" value="" id="email" maxlength="100" /></td>
                         <td class="description">Solltest du dein Passwort vergessen kannst du ein neues anfordern.</td>
                     </tr>
                 </table>

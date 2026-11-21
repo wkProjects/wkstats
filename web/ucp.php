@@ -14,6 +14,7 @@ $notice=[
 "diffpass" => "<p class='error_text'>Die Passwörter sind nicht identisch!</p>",
 "invmail" => "<p class='error_text'>Deine E-Mail-Addresse hat kein gültiges Format!</p>",
 "invlogin" => "<p class='error_text'>Die Loginseiten-URL konnte nicht gefunden werden.</p>",
+"toolong" => "<p class='error_text'>Eine Eingabe ist zu lang! Erlaubt sind: E-Mail-Adresse 100, Loginseite 200, Chat-Titel 100, Chat-Name 12 und Beschreibung 500 Zeichen.</p>",
 "invpass" => "<p class='error_text'>Das angegebene Passwort ist falsch.</p>",
 "reserr" => "<p class='error_text'>Fehler beim Löschen der Statistiken!</p>",
 "delerr" => "<p class='error_text'>Beim Löschen ist ein Fehler aufgetreten!</p>",
@@ -45,6 +46,8 @@ switch (count($_POST)){
 
 	if (strlen($_POST['email']) === 0){
 		$mail = "";
+	} elseif (mb_strlen($_POST['email'])>100){
+		redirect(URL."ucp/toolong");
 	} else {
 		if (preg_match("/^[\w\-_.]+@[\w._\-]+\.[a-zA-Z]{2,4}$/i",$_POST['email'])==1){
 			$mail=$_POST['email'];
@@ -58,9 +61,23 @@ switch (count($_POST)){
 		$url="";
 	}else{
 		$url=safeUrl($_POST['custom']);
-		if ($url==="" || !@file($url)){
+		if ($url===""){
 			redirect(URL."ucp/invlogin");
 		}
+		if (mb_strlen($url)>200){
+			redirect(URL."ucp/toolong");
+		}
+		if (!@file($url)){
+			redirect(URL."ucp/invlogin");
+		}
+	}
+
+	//Profilfelder (Längen wie in der Datenbank bzw. im Formular)
+	$title=strip_tags((string)($_POST['title'] ?? ''));
+	$cname=(string)($_POST['cname'] ?? '');
+	$desc=strip_tags((string)($_POST['desc'] ?? ''));
+	if (mb_strlen($title)>100 || mb_strlen($cname)>12 || mb_strlen($desc)>500){
+		redirect(URL."ucp/toolong");
 	}
 
 	//Reset?
@@ -94,7 +111,7 @@ switch (count($_POST)){
 	if ($data['u_mail'] != $_POST['email'] && checkmail($mail)){
 		redirect(URL."ucp/dblmail");
 	}
-	$entry=dbquery("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, (int)$_POST['style'], $url, strip_tags($_POST['title']), $_POST['cname'], strip_tags($_POST['desc']), $_SESSION['u_id']]);
+	$entry=dbquery("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, (int)$_POST['style'], $url, $title, $cname, $desc, $_SESSION['u_id']]);
 
 	if (!$entry){
 		redirect(URL."ucp/dberr");
@@ -119,7 +136,7 @@ switch (count($_POST)){
 				<table class="ucp">
 					<tr class="hover tab2">
                         <td class="names" valign="top"><label for="mail">Email:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="email" value="<?=e($data["u_mail"]);?>" id="mail" /></td>
+                        <td class="inputs" valign="top"><input type="text" name="email" value="<?=e($data["u_mail"]);?>" id="mail" maxlength="100" /></td>
                         <td class="description">Wenn du deine eMail-Addresse ändern möchtest, musst du dich anschließend neu freischalten.</td>
                     </tr>
                     <tr class="hover tab1">
@@ -139,12 +156,12 @@ switch (count($_POST)){
               	<table class="ucp">
 					<tr class="hover tab2" id="profile">
                         <td class="names" valign="top"><label for="custom">Eigene Loginseite:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="custom" value="<?=e($data["u_page"]);?>" id="custom" /></td>
+                        <td class="inputs" valign="top"><input type="text" name="custom" value="<?=e($data["u_page"]);?>" id="custom" maxlength="200" /></td>
                         <td class="description">Auf diese Seite leitet dein Link in der Topliste, falls du deinen Chat dort anzeigen lässt. Ansonsten wird die WK-Loginseite genommen.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="title">Chat-Titel:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="title" value="<?=e($data["u_title"]);?>" id="title" /></td>
+                        <td class="inputs" valign="top"><input type="text" name="title" value="<?=e($data["u_title"]);?>" id="title" maxlength="100" /></td>
                         <td class="description">Der Chat-Titel wird unter deinem Eintrag in der Topliste angezeigt.</td>
                     </tr>
                     <tr class="hover tab2">
@@ -154,8 +171,8 @@ switch (count($_POST)){
                     </tr>
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="desc">Beschreibung:</label></td>
-                        <td class="inputs" valign="top"><textarea name="desc" id="desc" data-maxlength="500"><?=e($data['u_desc']);?></textarea></td>
-                        <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br /><br />Noch übrig: <span style="font-weigth:bold;" id='counter'><?=500-strlen($data['u_desc']);?></span> Zeichen!</td>
+                        <td class="inputs" valign="top"><textarea name="desc" id="desc" maxlength="500" data-maxlength="500"><?=e($data['u_desc']);?></textarea></td>
+                        <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br /><br />Noch übrig: <span style="font-weigth:bold;" id='counter'><?=max(0, 500-mb_strlen($data['u_desc']));?></span> Zeichen!</td>
                     </tr>
 				</table>
 				</div>
