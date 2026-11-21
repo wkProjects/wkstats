@@ -109,9 +109,6 @@ $count=3;
   }
 ?>
 
-<script type="text/javascript">var nativeArrayFrom = Array.from;</script>
-<script type="text/javascript" language="JavaScript" src="/scripts/prototype.js"></script>
-<script type="text/javascript">/* prototype.js replaces Array.from with $A, which breaks Sets/iterables (e.g. Chart.js) */ if (nativeArrayFrom) Array.from = nativeArrayFrom;</script>
 </head>
 
 <body>

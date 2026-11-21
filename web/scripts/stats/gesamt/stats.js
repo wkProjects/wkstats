@@ -255,12 +255,15 @@ function showgraph(reg,guest) {
 	}
 	return graph;
 }
+function post_xml(url, params){
+	return fetch(url, {method: "POST", body: new URLSearchParams(params)})
+		.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+		.then(function (text) { return new DOMParser().parseFromString(text, "text/xml"); });
+}
 function refresh_stats(){
-	new Ajax.Request("scripts/stats/gesamt/getstats.php", {
-		parameters: {id: $F("u_id")},
-		onSuccess: function (response){
+	return post_xml("scripts/stats/gesamt/getstats.php", {id: document.getElementById("u_id").value})
+		.then(function (xml){
 			logins=new Array();
-			xml=response.responseXML;
 			var logindata=xml.getElementsByTagName("logins");
 			for (i=0;i<logindata.length;i++){
 				logins[i]=new Array();
@@ -269,24 +272,22 @@ function refresh_stats(){
 					logins[i][j]=loginnumbers[j].firstChild.nodeValue;
 				}
 			}
-			$("gesamt_total").innerHTML=logins[0][0];
-			$("reglogins_total").innerHTML=logins[0][1];
-			$("guestlogins_total").innerHTML=logins[0][2];
-			$("gesamt_today").innerHTML=logins[1][0];
-			$("reglogins_today").innerHTML=logins[1][1];
-			$("guestlogins_today").innerHTML=logins[1][2];
-			$("graph_total").innerHTML=showgraph(logins[0][1],logins[0][2]);
-			$("graph_today").innerHTML=showgraph(logins[1][1],logins[1][2]);
-		}
-	});
+			document.getElementById("gesamt_total").innerHTML=logins[0][0];
+			document.getElementById("reglogins_total").innerHTML=logins[0][1];
+			document.getElementById("guestlogins_total").innerHTML=logins[0][2];
+			document.getElementById("gesamt_today").innerHTML=logins[1][0];
+			document.getElementById("reglogins_today").innerHTML=logins[1][1];
+			document.getElementById("guestlogins_today").innerHTML=logins[1][2];
+			document.getElementById("graph_total").innerHTML=showgraph(logins[0][1],logins[0][2]);
+			document.getElementById("graph_today").innerHTML=showgraph(logins[1][1],logins[1][2]);
+		});
 }
 function refresh_toplist(){
-	$("submit").disable();
-	new Ajax.Request("scripts/stats/gesamt/gettoplist.php", {
-		parameters: {tlnum: $F("tlnum"), id: $F("u_id")},
-		onSuccess: function (response){
+	var submit=document.getElementById("submit");
+	submit.disabled=true;
+	return post_xml("scripts/stats/gesamt/gettoplist.php", {tlnum: document.getElementById("tlnum").value, id: document.getElementById("u_id").value})
+		.then(function (tl_xml){
 			tlstring=new Array();
-			tl_xml=response.responseXML;
 			var tldata=tl_xml.getElementsByTagName("toplist");
 			for (i=0;i<tldata.length;i++){
 				tlstring[i]="";
@@ -296,10 +297,8 @@ function refresh_toplist(){
 				}
 			}
 			var output="<table cellpadding='1' cellspacing='1'><tr><td class='most_logins_top'>Insgesamt:</td><td class='most_logins_top2'>Heute:</td></tr><tr><td valign='top'><table id='toplist_total'>"+tlstring[0]+"</table></td><td valign='top'><table id='toplist_today'>"+tlstring[1]+"</table></td></tr></table>";
-			$("toplist").innerHTML=output;
-			$("submit").enable();
-		},
-		onFailure: function(){alert("Fehler");}
-	});
-	$("submit").setValue("Zeig mir die Topliste!");
+			document.getElementById("toplist").innerHTML=output;
+		})
+		.catch(function(){alert("Fehler");})
+		.finally(function(){submit.disabled=false;});
 }
