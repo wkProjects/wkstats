@@ -11,6 +11,7 @@ $resultData=dbquery("SELECT u_id,u_pass,u_mail,u_style,u_invisible,u_page,u_titl
 $data=dbarray($resultData);
 $notice=[
 "diffpass" => "<p class='error_text'>Die Passwörter sind nicht identisch!</p>",
+"shortpass" => "<p class='error_text'>Das neue Passwort muss mindestens ".PASSWORD_MIN_LENGTH." Zeichen lang sein!</p>",
 "invmail" => "<p class='error_text'>Deine E-Mail-Addresse hat kein gültiges Format!</p>",
 "invlogin" => "<p class='error_text'>Die Loginseiten-URL ist ungültig. Sie muss mit http:// oder https:// beginnen.</p>",
 "toolong" => "<p class='error_text'>Eine Eingabe ist zu lang! Erlaubt sind: E-Mail-Adresse 100, Loginseite 200, Chat-Titel 100, Chat-Name 12 und Beschreibung 500 Zeichen.</p>",
@@ -39,6 +40,8 @@ switch (count($_POST)){
 	}else{
 		if ($in('newpass1')===''){
 			$newpass=$pw;
+		}elseif (mb_strlen($in('newpass1'))<PASSWORD_MIN_LENGTH){
+			redirect(URL."ucp/shortpass");
 		}else{
 			$newpass=cryptpw($in('newpass1'));
 		}
@@ -142,12 +145,12 @@ switch (count($_POST)){
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="newpass1">Neues Passwort:</label></td>
-                        <td class="inputs" valign="top"><input type="password" name="newpass1" value="" id="newpass1" /></td>
+                        <td class="inputs" valign="top"><input type="password" name="newpass1" value="" id="newpass1" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
                         <td class="description">Wenn du dein Passwort ändern möchtest, gebe hier bitte dein neues ein.</td>
                     </tr>
                     <tr class="hover tab2">
                         <td class="names"><label for="newpass2">Passwort bestätigen:</label></td>
-                        <td class="inputs"><input type="password" name="newpass2" value="" id="newpass2" /></td>
+                        <td class="inputs"><input type="password" name="newpass2" value="" id="newpass2" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
                         <td class="description">Um sicher zu sein das du dich nicht vertippt hast, bestätige dein Passwort bitte erneut.</td>
                     </tr>
 				</table>

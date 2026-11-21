@@ -38,6 +38,10 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Die beiden Passwörter sind nicht identisch!</p>";
 			break;
 		}
+		if (mb_strlen($in('passwort1'))<PASSWORD_MIN_LENGTH){
+			$notice="<p class='error_text'>Das Passwort muss mindestens ".PASSWORD_MIN_LENGTH." Zeichen lang sein!</p>";
+			break;
+		}
 		if (mb_strlen($in('nickname'))>20){
 			$notice="<p class='error_text'>Der Nickname darf höchstens 20 Zeichen lang sein!</p>";
 			break;
@@ -110,12 +114,12 @@ switch (count($_POST)){
                     </tr>
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="passwort1">Passwort:</label></td>
-                        <td class="inputs" valign="top"><input type="password" name="passwort1" value="" id="passwort1" /></td>
+                        <td class="inputs" valign="top"><input type="password" name="passwort1" value="" id="passwort1" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
                         <td class="description">Wähle ein möglichst sicheres Passwort, denn du bist für alles verantwortlich, was mit deinem Account passiert.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="passwort2">Passwort bestätigen:</label></td>
-                        <td class="inputs" valign="top"><input type="password" name="passwort2" value="" id="passwort2" /></td>
+                        <td class="inputs" valign="top"><input type="password" name="passwort2" value="" id="passwort2" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
                         <td class="description">Um sicher zu gehen, dass du dich nicht vertippt hast, gebe dein Passwort erneut ein.</td>
                     </tr>
                     <tr class="hover tab2">

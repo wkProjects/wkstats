@@ -44,8 +44,8 @@ if ($showForm === "reset") {
 	} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$pass1 = (string)($_POST['passwort1'] ?? '');
 		$pass2 = (string)($_POST['passwort2'] ?? '');
-		if ($pass1 === '') {
-			$notice = "<p class='error_text'>Bitte gib ein neues Passwort ein.</p>";
+		if (mb_strlen($pass1) < PASSWORD_MIN_LENGTH) {
+			$notice = "<p class='error_text'>Das neue Passwort muss mindestens " . PASSWORD_MIN_LENGTH . " Zeichen lang sein.</p>";
 		} elseif ($pass1 !== $pass2) {
 			$notice = "<p class='error_text'>Die beiden Passwörter sind nicht identisch!</p>";
 		} else {
@@ -88,11 +88,11 @@ if ($showForm === "reset") {
 				<table cellpadding="1" cellspacing="3" id="ucp">
 					<tr class="hover_tab">
 						<td width="170px;" valign="top"><label style="cursor: pointer; font-weight: bold;" for="passwort1">Neues Passwort:</label></td>
-						<td width="150px;" valign="top"><input type="password" name="passwort1" value="" id="passwort1" autocomplete="new-password" /></td>
+						<td width="150px;" valign="top"><input type="password" name="passwort1" value="" id="passwort1" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
 					</tr>
 					<tr class="hover_tab">
 						<td width="170px;" valign="top"><label style="cursor: pointer; font-weight: bold;" for="passwort2">Wiederholen:</label></td>
-						<td width="150px;" valign="top"><input type="password" name="passwort2" value="" id="passwort2" autocomplete="new-password" /></td>
+						<td width="150px;" valign="top"><input type="password" name="passwort2" value="" id="passwort2" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
 					</tr>
 				</table>
 				<p class="center_text"><button type="submit" name="ok"><img src="style/images/check.png" alt=""/>&nbsp;Passwort speichern</button></p>

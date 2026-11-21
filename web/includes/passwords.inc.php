@@ -1,5 +1,8 @@
 <?php
 
+// Applies whenever a password is set (registration, profile page, reset); existing shorter passwords still work for login
+const PASSWORD_MIN_LENGTH = 8;
+
 const ARGON_PARAMS = [
   "memory_cost" => 16384,
   "time_cost" => 6,
