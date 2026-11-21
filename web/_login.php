@@ -20,6 +20,8 @@ if (dbrows($result_user)!=1){
 	$error="Du bist gebannt!";
 }
 if (empty($error)){
+	// New session ID on login, so a session ID planted before login (session fixation) becomes useless
+	session_regenerate_id(true);
 	$_SESSION['angemeldet']=true;
 	$_SESSION['u_id']=$data['u_id'];
 	$_SESSION['u_nick']=$data['u_nick'];
