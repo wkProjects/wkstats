@@ -7,7 +7,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	echo showLogin((string)($_POST['lid'] ?? ''));
 	exit;
 }
-header("Content-Type: text/javascript");
+http_response_code(405);
+exit;
 
 function showLogin($lid){
 	$result_special=dbquery("SELECT `s_logins` FROM `stats`");
@@ -37,20 +38,3 @@ function showLogin($lid){
 	return "Der $x. Login erfolgte im Chat $cid auf Server$server, und zwar am ".date("d. F Y", $data['l_time'])." um ".date("H:i", $data['l_time'])." Uhr. Der User hieß $user und war ein $mode!";
 }
 
-?>
-function refresh_login(id){
-	var submit=document.getElementById("submit");
-	submit.disabled=true;
-	submit.blur();
-	submit.value="Bitte warten...";
-	fetch("scripts/showlogin.php", {method: "POST", body: new URLSearchParams({lid: id})})
-		.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-		.then(show_login)
-		.catch(function () { show_login("Fehler beim Laden, bitte versuche es nochmal."); });
-}
-function show_login(op){
-	var submit=document.getElementById("submit");
-	document.getElementById("loginid").innerHTML=op;
-	submit.disabled=false;
-	submit.value="Los!";
-}

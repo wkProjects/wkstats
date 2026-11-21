@@ -16,7 +16,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	echo refresh_special($U_ID,$p('f_d'),$p('f_m'),$p('f_y'),$p('f_h'),$p('f_mi'),$p('f_s'),$p('t_d'),$p('t_m'),$p('t_y'),$p('t_h'),$p('t_mi'),$p('t_s'),(string)($_POST['tlnum'] ?? ''));
 	exit;
 }
-header("Content-Type: text/javascript");
+http_response_code(405);
+exit;
+
 
 function refresh_special(int $U_ID,$d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
 
@@ -108,23 +110,3 @@ function refresh_special(int $U_ID,$d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$
 return $op;
 }
 
-?>
-function refresh_special(){
-	var submit=document.getElementById("submit");
-	var params=new URLSearchParams();
-	["f_d","f_m","f_y","f_h","f_mi","f_s","t_d","t_m","t_y","t_h","t_mi","t_s","tlnum"].forEach(function (id) {
-		params.append(id, document.getElementById(id).value);
-	});
-	submit.disabled=true;
-	submit.value="Bitte warten...";
-	fetch("scripts/stats/detail/stats_special.php", {method: "POST", body: params})
-		.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-		.then(show_special)
-		.catch(function () { alert("Fehler"); show_special(null); });
-}
-function show_special(op){
-	var submit=document.getElementById("submit");
-	if (op!==null) document.getElementById("specialstats").innerHTML=op;
-	submit.disabled=false;
-	submit.value="Zeig mir meine Statistiken!";
-}

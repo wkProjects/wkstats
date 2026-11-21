@@ -101,8 +101,8 @@ switch (count($_POST)){
 		if ($res1 && $res3 && $res4){
 			unset($_SESSION);
 			session_destroy();
-			echo "<script language='JavaScript' type='text/javascript'>alert('Loeschung erfolgreich!');</script>";
-			redirect(URL);
+			echo "<meta http-equiv=\"refresh\" content=\"3;url=".htmlspecialchars(URL)."\" /><p>Löschung erfolgreich! Du wirst gleich weitergeleitet.</p>";
+			exit;
 		}else{
 			redirect(URL."ucp/delerr");
 			break;
@@ -137,7 +137,7 @@ switch (count($_POST)){
             <br />
             <form method="post">
                 <?=array_key_exists('note', $_GET) ? $notice[$_GET['note']] : ""?>
-				<a href="#" onclick="segment('password');return false;" id="passwordlink">Daten</a><br />
+				<a href="#" data-segment="password" id="passwordlink">Daten</a><br />
 				<div id="password" style="display:none;">
 				<table class="ucp">
 					<tr class="hover tab2">
@@ -157,7 +157,7 @@ switch (count($_POST)){
                     </tr>
 				</table>
 				</div>
-               	<a href="#" onclick="segment('profile');return false;" id="profilelink">Profileinstellungen</a><br />
+               	<a href="#" data-segment="profile" id="profilelink">Profileinstellungen</a><br />
 				<div id="profile" style="display:none;">
               	<table class="ucp">
 					<tr class="hover tab2" id="profile">
@@ -184,12 +184,12 @@ switch (count($_POST)){
 -->
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="desc">Beschreibung:</label></td>
-                        <td class="inputs" valign="top"><textarea name="desc" id="desc" onkeyup="return imposeMaxLength(this, 500);"><?=$data['u_desc'];?></textarea></td>
+                        <td class="inputs" valign="top"><textarea name="desc" id="desc" data-maxlength="500"><?=$data['u_desc'];?></textarea></td>
                         <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br /><br />Noch übrig: <span style="font-weigth:bold;" id='counter'><?=500-strlen($data['u_desc']);?></span> Zeichen!</td>
                     </tr>
 				</table>
 				</div>
-				<a href="#" onclick="segment('personal');return false;" id="personallink">Persönliche Einstellungen</a><br />
+				<a href="#" data-segment="personal" id="personallink">Persönliche Einstellungen</a><br />
 				<div id="personal" style="display:none;">
 				<table class="ucp">
 					<tr class="hover tab2">
@@ -216,7 +216,7 @@ switch (count($_POST)){
                     </tr>
 				</table>
 				</div>
-				<a href="#" onclick="segment('membership');return false;" id="membershiplink">Mitgliedschaft</a><br />
+				<a href="#" data-segment="membership" id="membershiplink">Mitgliedschaft</a><br />
 				<div id="membership" style="display:none;">
 				<table class="ucp">
 					<tr class="hover tab2">

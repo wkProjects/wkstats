@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
 $dotenv->safeLoad();
 
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src * data:; object-src 'none'; frame-ancestors https://*.webkicks.de; form-action 'self'; base-uri 'self'; manifest-src 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data:; object-src 'none'; frame-ancestors https://*.webkicks.de; form-action 'self'; base-uri 'self'; manifest-src 'self'");
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: no-referrer");
 $locale  = setlocale(LC_TIME, 'de_DE.utf8');
@@ -108,8 +108,14 @@ function redirect($location, $script = true) {
 		header("Location: ".str_replace("&amp;", "&", $location));
 		exit;
 	} else {
-		die("<script type='text/javascript'>document.location.href='".str_replace("&amp;", "&", $location)."'</script>\n");
-		exit;
+		// Output has usually started already, so fall back to a meta refresh (no inline script, CSP-safe)
+		$location = str_replace("&amp;", "&", $location);
+		if (!headers_sent()) {
+			header("Location: ".$location);
+			exit;
+		}
+		$url = htmlspecialchars($location);
+		die("<meta http-equiv=\"refresh\" content=\"0;url=$url\" /><p><a href=\"$url\">Weiter</a></p>\n");
 	}
 }
 

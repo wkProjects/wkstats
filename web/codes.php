@@ -8,14 +8,7 @@ if (!$_SESSION['angemeldet']){
 }
 $userstring=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']);
 ?>
-<script type='text/javascript' language='JavaScript'>
-function farben(select){
-	document.getElementById('test').src = "<?=URL?>graphic/<?=$userstring;?>_"+select.value+".png";
-	document.getElementById('code').innerHTML = "&lt;img src='<?=URL?>graphic/<?=$userstring;?>_"+select.value+".png' alt='' /&gt;";
-
-}
-
-</script>
+<script type="text/javascript" src="scripts/codes.js"></script>
 <div id="content">
 <div class="post">
     <div class="post_head"></div>
@@ -31,8 +24,8 @@ function farben(select){
     <div class="post_content">
         <h3>Grundscript</h3>
         <p><strong>Info:</strong> Dieses Script zählt die Logins in eurem Chat. Ohne dieses Script funktioniert wkstats.de nicht! Sollen auch Gastlogins gezählt werden, muss es natürlich auch in die Gastankündigung.</p>
-        
-        <textarea cols="80" rows="5" class="scripts" onfocus="this.select()"><script type="text/javascript">(function(){if(parent.LoginCounted!=1){var s=document.createElement('script');s.type='text/javascript';s.async=true;s.referrerPolicy='no-referrer-when-downgrade';s.src='<?=URL?>__count.php';var x=document.getElementsByTagName('script')[0];x.parentNode.insertBefore(s, x);parent.LoginCounted=1;}})();</script></textarea>
+
+        <textarea cols="80" rows="5" class="scripts"><script type="text/javascript">(function(){if(parent.LoginCounted!=1){var s=document.createElement('script');s.type='text/javascript';s.async=true;s.referrerPolicy='no-referrer-when-downgrade';s.src='<?=URL?>__count.php';var x=document.getElementsByTagName('script')[0];x.parentNode.insertBefore(s, x);parent.LoginCounted=1;}})();</script></textarea>
     </div>
     <div class="post_foot"></div>
 </div>
@@ -52,7 +45,7 @@ function farben(select){
         <h3>Textanzeige der eingeloggten User heute</h3>
         <p>Dieses Script zeigt euch als Text an, wieviele User sich heute schon in den Chat eingeloggt haben. Die Schriftfarbe, Größe usw. ist durch HTML anpassbar (passiert in der Regel automatisch).</p>
 
-        <textarea cols="80" rows="5" class="scripts" onfocus="this.select()"><script type="text/javascript" src="<?=URL?>textausgabe/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']);?>/all/today/"></script></textarea>
+        <textarea cols="80" rows="5" class="scripts"><script type="text/javascript" src="<?=URL?>textausgabe/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']);?>/all/today/"></script></textarea>
 		<p>Um diese Daten aufzuteilen, ersetze "all" durch "reg", um nur die Zahl der Registrierten auszugeben, oder "guest", um nur die Gäste auszugeben.</p>
 	</div>
     <div class="post_foot"></div>
@@ -64,24 +57,11 @@ function farben(select){
         <h3>Textanzeige der eingeloggten User insgesamt</h3>
         <p>Zeigt euch an, wieviele User sich seit eurer Registrierung bei wkstats.de eingeloggt haben.</p>
 
-		<textarea cols="80" rows="5" class="scripts" onfocus="this.select()"><script type="text/javascript" src="<?=URL?>textausgabe/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']);?>/all"></script></textarea>
+		<textarea cols="80" rows="5" class="scripts"><script type="text/javascript" src="<?=URL?>textausgabe/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']);?>/all"></script></textarea>
 		<p>Um diese Daten aufzuteilen, ersetze "all" durch "reg", um nur die Zahl der Registrierten auszugeben, oder "guest", um nur die Gäste auszugeben.</p>
 	</div>
     <div class="post_foot"></div>
 </div>
-
-<!--<div class="post">
-    <div class="post_head"></div>
-    <div class="post_content">
-        <h3>Grafische Anzeige aller Daten</h3>
-        <p>Zeigt euch alle bisher gesammelten Informationen über euren Chat in einer Grafik.</p>
-
-        <textarea cols="80" rows="5" class="scripts" onfocus="this.select()"><img src="<?=URL?>chart/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']);?>.png" /></textarea><br /><br />
-		<p>Für vergrößerte Ansicht klicken</p>
-		<a href="<?=URL?>chart/<?= md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']); ?>.png"><img width="352" height="122" src="<?=URL?>chart/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']); ?>.png" /></a>
-    </div>
-    <div class="post_foot"></div>
-</div>-->
 
 <div class="post">
     <div class="post_head"></div>
@@ -89,7 +69,7 @@ function farben(select){
         <h3>Grafische Anzeige aller Daten <small>(Danke Zischdings :-))</small></h3>
 
         Wähle eine Farbe:<br />
-        <select name="farbe" style="padding: 3px; width: 250px;" onchange="farben(this);">
+        <select name="farbe" style="padding: 3px; width: 250px;" id="farbe" data-graphic-base="<?=URL?>graphic/<?=$userstring;?>_">
             <option value="aqua">Aqua</option>
             <option value="braun">Braun</option>
             <option value="hellblau">Hellblau</option>

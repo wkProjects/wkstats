@@ -307,3 +307,10 @@ function refresh_toplist(){
 		.catch(function(){alert("Fehler");})
 		.finally(function(){submit.disabled=false;});
 }
+document.addEventListener("DOMContentLoaded", function(){
+	document.getElementById("tlform").addEventListener("submit", function(e){
+		e.preventDefault();
+		refresh_toplist();
+	});
+	refresh_stats().then(refresh_toplist);
+});
