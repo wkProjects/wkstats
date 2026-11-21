@@ -25,12 +25,57 @@ const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 
 /**
+ * Start the session with the same cookie settings everywhere. Different settings in different
+ * places create two PHPSESSID cookies (with and without Domain), and PHP then reads the wrong one.
+ * With $onlyIfCookie, no session (and no cookie) is created for visitors who don't have one yet.
+ */
+function startSession(bool $onlyIfCookie = true): void {
+	if (session_status() !== PHP_SESSION_NONE || ($onlyIfCookie && !isset($_COOKIE[session_name()]))) {
+		return;
+	}
+	session_set_cookie_params([
+		'lifetime' => 0,
+		'path' => '/',
+		'domain' => '',      // host-only cookie
+		'secure' => true,
+		'httponly' => true,
+	]);
+	session_start();
+}
+
+/**
+ * Public address of the site for links in e-mails, or null if not configured.
+ * Never taken from request headers (Host / X-Forwarded-Host), and also works in cron (CLI).
+ * Sources, first one set wins (container variables, hence getenv() first):
+ *  - COOLIFY_URL: set by Coolify; with several domains a comma-separated list, the first entry is used
+ *  - DDEV_PRIMARY_URL: set by DDEV for local development
+ */
+function siteUrl(): ?string {
+	foreach (['COOLIFY_URL', 'DDEV_PRIMARY_URL'] as $name) {
+		$value = (string)(getenv($name) ?: ($_ENV[$name] ?? ($_SERVER[$name] ?? '')));
+		$first = trim(explode(",", $value)[0]);
+		if ($first !== '') {
+			return rtrim($first, "/") . "/";
+		}
+	}
+	return null;
+}
+
+/**
+ * Delete the session cookie the old login code set with Domain=<SERVER_NAME>.
+ * Browsers keep it next to the host-only cookie and may send it first.
+ */
+function deleteLegacySessionCookie(): void {
+	if (!empty($_SERVER['SERVER_NAME'])) {
+		setcookie(session_name(), '', ['expires' => 1, 'path' => '/', 'domain' => $_SERVER['SERVER_NAME'], 'secure' => true, 'httponly' => true]);
+	}
+}
+
+/**
  * ID of the logged-in chat whose statistics the current request may read, or null if not logged in.
  */
 function statsUserId(): ?int {
-	if (session_status() == PHP_SESSION_NONE && isset($_COOKIE[session_name()])) {
-		session_start();
-	}
+	startSession();
 	if (empty($_SESSION['angemeldet']) || empty($_SESSION['u_id'])) {
 		return null;
 	}

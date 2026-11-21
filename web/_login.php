@@ -1,10 +1,7 @@
 <?php
 require_once("includes/functions.inc.php");
 
-if (session_status() == PHP_SESSION_NONE) {
-  session_set_cookie_params(0, "/", $_SERVER['SERVER_NAME'], true, true);
-  session_start();
-}
+startSession(false);
 
 $username=(string)($_POST['nickname'] ?? '');
 $passwort=$_POST['password'];
@@ -22,6 +19,7 @@ if (dbrows($result_user)!=1){
 if (empty($error)){
 	// New session ID on login, so a session ID planted before login (session fixation) becomes useless
 	session_regenerate_id(true);
+	deleteLegacySessionCookie();
 	$_SESSION['angemeldet']=true;
 	$_SESSION['u_id']=$data['u_id'];
 	$_SESSION['u_nick']=$data['u_nick'];

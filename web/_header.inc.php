@@ -4,9 +4,7 @@ require_once("includes/functions.inc.php");
 $styles=array("blue","green","pink","orange","red");
 $randomstyle=$styles[array_rand($styles)];
 // Daten auslesen
-if (isset($_COOKIE["PHPSESSID"])) {
-  session_start();
-}
+startSession();
 
 if (isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
 	$result_reg=dbquery("SELECT 
