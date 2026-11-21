@@ -44,6 +44,18 @@ function startSession(bool $onlyIfCookie = true): void {
 }
 
 /**
+ * Public address of the site for links in e-mails, or null if not configured.
+ * Never taken from request headers (Host / X-Forwarded-Host), and also works in cron (CLI).
+ * COOLIFY_URL is set by Coolify as a container variable (hence getenv() first);
+ * with several domains it is a comma-separated list, the first entry is used.
+ */
+function siteUrl(): ?string {
+	$value = (string)(getenv('COOLIFY_URL') ?: ($_ENV['COOLIFY_URL'] ?? ($_SERVER['COOLIFY_URL'] ?? '')));
+	$first = trim(explode(",", $value)[0]);
+	return $first === '' ? null : rtrim($first, "/") . "/";
+}
+
+/**
  * Delete the session cookie the old login code set with Domain=<SERVER_NAME>.
  * Browsers keep it next to the host-only cookie and may send it first.
  */

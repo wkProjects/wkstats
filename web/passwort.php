@@ -1,17 +1,11 @@
 <?php
 // Password reset in two steps:
-//  1. /passwort            – request a link by nickname or e-mail address
+//  1. /passwort            – request a link by nickname or e-mail address. The request only goes into
+//                            the `resetRequests` queue; cron/password_resets.php looks up the account and
+//                            sends the mail. So the page does the same work whether an account exists or not.
 //  2. /passwort/<token>    – set a new password via the link from the mail
 // Only the SHA-256 hash of the token is stored; the link is valid for one hour and works once.
 require("_header.inc.php");
-
-const RESET_VALIDITY = 60 * 60;      // link valid for 1 hour
-const RESET_RESEND_AFTER = 10 * 60;  // no new mail while a link is younger than 10 minutes
-
-// Links in mails must not depend on the Host / X-Forwarded-Host header of the request.
-// COOLIFY_URL is set by Coolify (a container variable, so getenv() first); with several domains it is a comma-separated list.
-$coolifyUrl = trim(explode(",", (string)(getenv('COOLIFY_URL') ?: ($_ENV['COOLIFY_URL'] ?? ($_SERVER['COOLIFY_URL'] ?? ''))))[0]);
-$siteUrl = rtrim($coolifyUrl !== '' ? $coolifyUrl : URL, "/") . "/";
 
 $token = (string)($_GET['token'] ?? '');
 if ($token !== '' && !preg_match('/^[0-9a-f]{64}$/', $token)) {
@@ -32,31 +26,12 @@ if ($showForm === "request" && $_SERVER['REQUEST_METHOD'] === 'POST') {
 	if ($input === '') {
 		$notice = "<p class='error_text'>Bitte gib deinen Nickname oder deine E-Mail-Adresse ein.</p>";
 	} else {
-		if (str_contains($input, '@')) {
-			$accounts = dbquery("SELECT `u_id`,`u_nick`,`u_mail`,`u_reset_expires` FROM `userData` WHERE `u_mail`!='' AND `u_mail`=?", [$input]);
-		} else {
-			$accounts = dbquery("SELECT `u_id`,`u_nick`,`u_mail`,`u_reset_expires` FROM `userData` WHERE `u_nick`=? AND `u_mail`!=''", [$input]);
-		}
-		while ($account = dbarray($accounts)) {
-			// A link was sent less than RESET_RESEND_AFTER ago: don't send another one
-			if ($account['u_reset_expires'] !== null && (int)$account['u_reset_expires'] - RESET_VALIDITY + RESET_RESEND_AFTER > time()) {
-				continue;
-			}
-			$newToken = bin2hex(random_bytes(32));
-			dbquery("UPDATE `userData` SET `u_reset_hash`=?, `u_reset_expires`=? WHERE `u_id`=?", [hash('sha256', $newToken), time() + RESET_VALIDITY, $account['u_id']]);
-			$text = "Hallo {$account['u_nick']},\n\n"
-				. "für deinen Account auf {$siteUrl} wurde ein neues Passwort angefordert.\n"
-				. "Über diesen Link kannst du innerhalb der nächsten Stunde ein neues Passwort festlegen:\n\n"
-				. $siteUrl . "passwort/" . $newToken . "\n\n"
-				. "Der Link funktioniert nur einmal. Wenn du kein neues Passwort angefordert hast, kannst du diese Mail ignorieren – dein bisheriges Passwort bleibt gültig.";
-			try {
-				sendMail($account['u_mail'], "Neues Passwort für wkstats.de", $text);
-			} catch (Throwable $e) {
-				error_log("Password reset mail for u_id {$account['u_id']} failed: " . $e->getMessage());
-			}
+		// Always exactly one INSERT, whether an account exists or not (no timing differences)
+		if (!dbquery("INSERT INTO `resetRequests` (`r_login`,`r_time`) VALUES (?,?)", [mb_substr($input, 0, 100), time()])) {
+			error_log("Could not queue password reset request");
 		}
 		// Same answer in every case, so nobody can find out which nicknames or addresses exist
-		$notice = "<p class='ok_text'>Falls ein Account mit hinterlegter E-Mail-Adresse existiert, haben wir dir einen Link zum Festlegen eines neuen Passworts geschickt. Er ist eine Stunde gültig.</p>";
+		$notice = "<p class='ok_text'>Falls ein Account mit hinterlegter E-Mail-Adresse existiert, schicken wir dir in den nächsten Minuten einen Link zum Festlegen eines neuen Passworts. Er ist eine Stunde gültig.</p>";
 		$showForm = "done";
 	}
 }
