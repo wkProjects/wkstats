@@ -1,0 +1,12 @@
+parameters:
+    # Start: level 5 without baseline. Raise step by step (level 6 mostly asks for missing type annotations).
+    level: 5
+    paths:
+        - bootstrap.php
+        - src
+        - web
+        - tests
+    excludePaths:
+        - web/scripts/chart.umd.min.js
+    bootstrapFiles:
+        - tests/phpstan/constants.php
