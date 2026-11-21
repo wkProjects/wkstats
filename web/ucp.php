@@ -1,4 +1,10 @@
 <?php
+use WkStats\Accounts;
+use WkStats\Database;
+use WkStats\Password;
+use WkStats\Style;
+use WkStats\Url;
+
 require("_header.inc.php");
 if (empty($_SESSION['angemeldet'])){
 	require("_notloggedin.inc.php");
@@ -7,11 +13,11 @@ if (empty($_SESSION['angemeldet'])){
 	die();
 }
 $stylelist = "";
-$resultData=dbquery("SELECT u_id,u_pass,u_mail,u_style,u_invisible,u_page,u_title,u_name,u_desc FROM `userData` WHERE u_id=?", [$_SESSION['u_id']]);
-$data=dbarray($resultData);
+$resultData=Database::query("SELECT u_id,u_pass,u_mail,u_style,u_invisible,u_page,u_title,u_name,u_desc FROM `userData` WHERE u_id=?", [$_SESSION['u_id']]);
+$data=Database::fetch($resultData);
 $notice=[
 "diffpass" => "<p class='error_text'>Die Passwörter sind nicht identisch!</p>",
-"shortpass" => "<p class='error_text'>Das neue Passwort muss mindestens ".PASSWORD_MIN_LENGTH." Zeichen lang sein!</p>",
+"shortpass" => "<p class='error_text'>Das neue Passwort muss mindestens ".Password::MIN_LENGTH." Zeichen lang sein!</p>",
 "invmail" => "<p class='error_text'>Deine E-Mail-Addresse hat kein gültiges Format!</p>",
 "invlogin" => "<p class='error_text'>Die Loginseiten-URL ist ungültig. Sie muss mit http:// oder https:// beginnen.</p>",
 "toolong" => "<p class='error_text'>Eine Eingabe ist zu lang! Erlaubt sind: E-Mail-Adresse 100, Loginseite 200, Chat-Titel 100, Chat-Name 12 und Beschreibung 500 Zeichen.</p>",
@@ -31,31 +37,31 @@ switch (count($_POST)){
 	$pw=$data['u_pass'];
 
 	if (!password_verify($in('verify'),$pw)){
-		redirect(URL."ucp/invpass");
+		Url::redirect(URL."ucp/invpass");
 		break;
 	}
 	//Neue Passwörter ungleich/nicht gesendet
 	if ($in('newpass1')!==$in('newpass2')){
-		redirect(URL."ucp/diffpass");
+		Url::redirect(URL."ucp/diffpass");
 	}else{
 		if ($in('newpass1')===''){
 			$newpass=$pw;
-		}elseif (mb_strlen($in('newpass1'))<PASSWORD_MIN_LENGTH){
-			redirect(URL."ucp/shortpass");
+		}elseif (mb_strlen($in('newpass1'))<Password::MIN_LENGTH){
+			Url::redirect(URL."ucp/shortpass");
 		}else{
-			$newpass=cryptpw($in('newpass1'));
+			$newpass=Password::hash($in('newpass1'));
 		}
 	}
 
 	if ($in('email') === ''){
 		$mail = "";
 	} elseif (mb_strlen($in('email'))>100){
-		redirect(URL."ucp/toolong");
+		Url::redirect(URL."ucp/toolong");
 	} else {
 		if (preg_match("/^[\w\-_.]+@[\w._\-]+\.[a-zA-Z]{2,4}$/i",$in('email'))==1){
 			$mail=$in('email');
 		} else {
-			redirect(URL."ucp/invmail");
+			Url::redirect(URL."ucp/invmail");
 		}
 	}
 
@@ -64,12 +70,12 @@ switch (count($_POST)){
 		$url="";
 	}else{
 		// Only checked for a valid http(s) address; the server doesn't load user-supplied URLs
-		$url=safeUrl($in('custom'));
+		$url=Url::safe($in('custom'));
 		if ($url===""){
-			redirect(URL."ucp/invlogin");
+			Url::redirect(URL."ucp/invlogin");
 		}
 		if (mb_strlen($url)>200){
-			redirect(URL."ucp/toolong");
+			Url::redirect(URL."ucp/toolong");
 		}
 	}
 
@@ -78,49 +84,49 @@ switch (count($_POST)){
 	$cname=$in('cname');
 	$desc=strip_tags($in('desc'));
 	if (mb_strlen($title)>100 || mb_strlen($cname)>12 || mb_strlen($desc)>500){
-		redirect(URL."ucp/toolong");
+		Url::redirect(URL."ucp/toolong");
 	}
 
 	//Reset?
 	if ($in('reset1')==='1' && $in('reset2')==='1' && $in('reset3')==='1'){
-		$update2=dbquery("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $_SESSION['u_id']]);
-		$update3=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
+		$update2=Database::query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $_SESSION['u_id']]);
+		$update3=Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
 		if (!$update2 || !$update3){
-			redirect(URL."ucp/reserr");
+			Url::redirect(URL."ucp/reserr");
 		}
 	}
 
 	//Löschen?
 	if ($in('del1')==='1' && $in('del2')==='1' && $in('del3')==='1'){
-		$res1=dbquery("DELETE FROM `userData` WHERE `u_id`=?", [$_SESSION['u_id']]);
-		$res4=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
+		$res1=Database::query("DELETE FROM `userData` WHERE `u_id`=?", [$_SESSION['u_id']]);
+		$res4=Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
 		if ($res1 && $res4){
 			unset($_SESSION);
 			session_destroy();
 			echo "<meta http-equiv=\"refresh\" content=\"3;url=".htmlspecialchars(URL)."\" /><p>Löschung erfolgreich! Du wirst gleich weitergeleitet.</p>";
 			exit;
 		}else{
-			redirect(URL."ucp/delerr");
+			Url::redirect(URL."ucp/delerr");
 			break;
 		}
 	}
 
 	//Design (only existing styles)
-	$style=array_key_exists((int)$in('style'), STYLENAMES) ? (int)$in('style') : (int)$data['u_style'];
+	$style=array_key_exists((int)$in('style'), Style::NAMES) ? (int)$in('style') : (int)$data['u_style'];
 
 	//Toplistenanzeige
 	$showtl=($in('invisible')==='1')?1:0;
 
 	//Dann hau rein ;)
-	if ($data['u_mail'] != $in('email') && checkmail($mail)){
-		redirect(URL."ucp/dblmail");
+	if ($data['u_mail'] != $in('email') && Accounts::mailInUse($mail)){
+		Url::redirect(URL."ucp/dblmail");
 	}
-	$entry=dbquery("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, $style, $url, $title, $cname, $desc, $_SESSION['u_id']]);
+	$entry=Database::query("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, $style, $url, $title, $cname, $desc, $_SESSION['u_id']]);
 
 	if (!$entry){
-		redirect(URL."ucp/dberr");
+		Url::redirect(URL."ucp/dberr");
 	}else{
-		redirect(URL."ucp/success");
+		Url::redirect(URL."ucp/success");
 	}
 	break;
 }
@@ -145,12 +151,12 @@ switch (count($_POST)){
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="newpass1">Neues Passwort:</label></td>
-                        <td class="inputs" valign="top"><input type="password" name="newpass1" value="" id="newpass1" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
+                        <td class="inputs" valign="top"><input type="password" name="newpass1" value="" id="newpass1" minlength="<?=Password::MIN_LENGTH?>" autocomplete="new-password" /></td>
                         <td class="description">Wenn du dein Passwort ändern möchtest, gebe hier bitte dein neues ein.</td>
                     </tr>
                     <tr class="hover tab2">
                         <td class="names"><label for="newpass2">Passwort bestätigen:</label></td>
-                        <td class="inputs"><input type="password" name="newpass2" value="" id="newpass2" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
+                        <td class="inputs"><input type="password" name="newpass2" value="" id="newpass2" minlength="<?=Password::MIN_LENGTH?>" autocomplete="new-password" /></td>
                         <td class="description">Um sicher zu sein das du dich nicht vertippt hast, bestätige dein Passwort bitte erneut.</td>
                     </tr>
 				</table>
@@ -194,7 +200,7 @@ switch (count($_POST)){
                             <select name="style">
 				            <?php
 							$i=0;
-				            foreach (STYLENAMES AS $style){
+				            foreach (Style::NAMES AS $style){
 					        $selected=($i === (int)$data['u_style'])?"selected='selected'":"";
 					        $stylelist .= "<option value=\"$i\" $selected>$style</option>";
 				            $i++;

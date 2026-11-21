@@ -1,9 +1,12 @@
 <?php
+use WkStats\Database;
+use WkStats\Format;
+
 require("_header.inc.php");
 $logins=$rlogins=$glogins=$tlogins=$trlogins=$tglogins=$chats=$quota=$rquota=$gquota=$day=$rday=$gday=array(0,0,0,0,0);
-$result=dbquery("SELECT * FROM `stats`");
+$result=Database::query("SELECT * FROM `stats`");
 
-while ($data=dbarray($result)){
+while ($data=Database::fetch($result)){
 	// Only servers 1–4 have a column on this page
 	if ((int)$data['s_server']<1 || (int)$data['s_server']>4){
 		continue;
@@ -50,8 +53,8 @@ $today=(int)date("j");
 $loginsByMonth=function (DateTimeImmutable $m, int $lastDay) {
 	$values=array_fill(1, 31, null);
 	for ($d=1;$d<=$lastDay;$d++) $values[$d]=0;
-	$result=dbquery("SELECT `day`,`logins` FROM `statsMonth` WHERE `day` LIKE ?", [$m->format("Y_m")."_%"]);
-	while ($data=dbarray($result)){
+	$result=Database::query("SELECT `day`,`logins` FROM `statsMonth` WHERE `day` LIKE ?", [$m->format("Y_m")."_%"]);
+	while ($data=Database::fetch($result)){
 		$d=(int)explode("_",$data['day'])[2];
 		if ($d>=1 && $d<=$lastDay) $values[$d]=(int)$data['logins'];
 	}
@@ -68,7 +71,7 @@ $chartData=[
 		<div class="post_head"></div>
 		<div class="post_content">
 	       <h3>Nutzungsstatistiken</h3>
-	       <p>Wir existieren nun schon seit <?=formatExistTime($diff);?> und möchten euch hier nun mal zeigen, was wir seitdem schon alles gezählt haben.</p>
+	       <p>Wir existieren nun schon seit <?=Format::existTime($diff);?> und möchten euch hier nun mal zeigen, was wir seitdem schon alles gezählt haben.</p>
 		</div>
 		<div class="post_foot"></div>
 	</div>

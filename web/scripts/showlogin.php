@@ -1,5 +1,7 @@
 <?php
-require_once("../includes/functions.inc.php");
+use WkStats\Database;
+
+require_once __DIR__ . '/../../bootstrap.php';
 
 // AJAX request: return the answer as an HTML fragment
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -11,21 +13,21 @@ http_response_code(405);
 exit;
 
 function showLogin($lid){
-	$result_special=dbquery("SELECT `s_logins` FROM `stats`");
-	while ($data_special=dbarray($result_special)){
+	$result_special=Database::query("SELECT `s_logins` FROM `stats`");
+	while ($data_special=Database::fetch($result_special)){
 		$num=$num+$data_special['s_logins'];
 	}
 	if ($lid>$num){
 		return "Soviele Logins haben wir doch noch gar nicht gezählt ;)";
 	}
 	$x=intval($lid);
-	$result=dbquery("SELECT `l_user`,`l_u_id`,`l_cid`,`l_server`,`l_time`,`l_gast` FROM `logins` WHERE `l_id`=? AND `l_valid`=1", [$x]);
-	if (dbrows($result)!=1){
+	$result=Database::query("SELECT `l_user`,`l_u_id`,`l_cid`,`l_server`,`l_time`,`l_gast` FROM `logins` WHERE `l_id`=? AND `l_valid`=1", [$x]);
+	if (Database::rows($result)!=1){
 		return "Dieser Login existiert nicht! Der User scheint sich gelöscht zu haben!";
 	}
-	$data=dbarray($result);
-	$users=dbquery("SELECT `u_nick`,`u_banned` FROM `userData` WHERE `u_id`=?", [$data['l_u_id']]);
-	$d=dbarray($users);
+	$data=Database::fetch($result);
+	$users=Database::query("SELECT `u_nick`,`u_banned` FROM `userData` WHERE `u_id`=?", [$data['l_u_id']]);
+	$d=Database::fetch($users);
 	$nick=$d['u_nick'];
 	$banned=$d['u_banned'];
 	if ($banned==1){

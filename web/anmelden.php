@@ -1,4 +1,8 @@
 <?php
+use WkStats\Accounts;
+use WkStats\Database;
+use WkStats\Password;
+
 require("_header.inc.php");
 $notice="";
 if (!empty($_SESSION['angemeldet'])){
@@ -38,8 +42,8 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Die beiden Passwörter sind nicht identisch!</p>";
 			break;
 		}
-		if (mb_strlen($in('passwort1'))<PASSWORD_MIN_LENGTH){
-			$notice="<p class='error_text'>Das Passwort muss mindestens ".PASSWORD_MIN_LENGTH." Zeichen lang sein!</p>";
+		if (mb_strlen($in('passwort1'))<Password::MIN_LENGTH){
+			$notice="<p class='error_text'>Das Passwort muss mindestens ".Password::MIN_LENGTH." Zeichen lang sein!</p>";
 			break;
 		}
 		if (mb_strlen($in('nickname'))>20){
@@ -60,15 +64,15 @@ switch (count($_POST)){
 			break;
                 }
 */
-		if (checkuser($in('nickname'))){
+		if (Accounts::nickExists($in('nickname'))){
 			$notice="<p class='error_text'>Der Nickname ist bereits vergeben!</p>";
 			break;
 		}
-		if (checkmail($in('email'))){
+		if (Accounts::mailInUse($in('email'))){
 			$notice="<p class='error_text'>Diese eMail-Addresse wird bereits verwendet!</p>";
 			break;
 		}
-		if (checkchat($in('chatserver'),$in('chatname'))){
+		if (Accounts::chatExists($in('chatserver'),$in('chatname'))){
 			$notice="<p class='error_text'>Für diesen Chat existiert bereits ein Eintrag!</p>";
 			break;
 		}
@@ -76,8 +80,8 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Du musst die Nutzungsbedingen akzeptieren!</p>";
 			break;
 		}
-		$entry1=dbquery("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`) VALUES (?,?,?,?,?,?,'')", [$in('chatserver'), $in('chatname'), cryptpw($in('passwort1')), $in('email'), time(), $in('nickname')]);
-		$update=dbquery("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$in('chatserver')]);
+		$entry1=Database::query("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`) VALUES (?,?,?,?,?,?,'')", [$in('chatserver'), $in('chatname'), Password::hash($in('passwort1')), $in('email'), time(), $in('nickname')]);
+		$update=Database::query("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$in('chatserver')]);
 		if (!$entry1 || !$update){
 			$notice="<p class='error_text'>Ein Datenbankfehler ist aufgetreten!</p>";
 			break;
@@ -114,12 +118,12 @@ switch (count($_POST)){
                     </tr>
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="passwort1">Passwort:</label></td>
-                        <td class="inputs" valign="top"><input type="password" name="passwort1" value="" id="passwort1" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
+                        <td class="inputs" valign="top"><input type="password" name="passwort1" value="" id="passwort1" minlength="<?=Password::MIN_LENGTH?>" autocomplete="new-password" /></td>
                         <td class="description">Wähle ein möglichst sicheres Passwort, denn du bist für alles verantwortlich, was mit deinem Account passiert.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="passwort2">Passwort bestätigen:</label></td>
-                        <td class="inputs" valign="top"><input type="password" name="passwort2" value="" id="passwort2" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
+                        <td class="inputs" valign="top"><input type="password" name="passwort2" value="" id="passwort2" minlength="<?=Password::MIN_LENGTH?>" autocomplete="new-password" /></td>
                         <td class="description">Um sicher zu gehen, dass du dich nicht vertippt hast, gebe dein Passwort erneut ein.</td>
                     </tr>
                     <tr class="hover tab2">

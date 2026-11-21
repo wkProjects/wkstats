@@ -1,13 +1,17 @@
 <?php
+use WkStats\Database;
+use WkStats\Session;
+use WkStats\Style;
+
 $start=microtime(true);
-require_once("includes/functions.inc.php");
+require_once __DIR__ . '/../bootstrap.php';
 $styles=array("blue","green","pink","orange","red");
 $randomstyle=$styles[array_rand($styles)];
 // Daten auslesen
-startSession();
+Session::start();
 
 if (isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
-	$result_reg=dbquery("SELECT 
+	$result_reg=Database::query("SELECT 
 	`u_time`,
 	`u_style`,
 	`u_banned`,
@@ -15,7 +19,7 @@ if (isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){
 	`u_lastnews`
 	FROM `userData` 
 	WHERE u_id=?", [$_SESSION['u_id']]);
-	$data_reg=dbarray($result_reg);
+	$data_reg=Database::fetch($result_reg);
 	if ($data_reg['u_banned']==1){
 		require("_logout.php");
 	}
@@ -75,7 +79,7 @@ $count=3;
     <meta name="description" content="Mit diesem kostenlosen Tool erfaehrst du was in deinem Webkicks-Chat so los ist, auch wenn du nicht da bist!" />
     <meta name="revisit-after" content="1 day" />
     <link href="/style/style.php?anzahl=<?=$count;?>" type="text/css" rel="stylesheet" />
-    <link href="/style/<?=empty($data_reg['u_style']) ? "blue" : STYLESHEETS[$data_reg['u_style']];?>_style.css" type="text/css" rel="stylesheet" />
+    <link href="/style/<?=empty($data_reg['u_style']) ? "blue" : Style::SHEETS[$data_reg['u_style']];?>_style.css" type="text/css" rel="stylesheet" />
 
 
 <link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png?v=rMw5OANEqJ">
@@ -128,7 +132,7 @@ if ($_ENV["COUNTING"] !== "1"){
 ?>
 <?php if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['angemeldet']) && $_SESSION['angemeldet']){ ?>
 <?php
-  $has_logins = dbarray(dbquery("SELECT count(1) as total FROM logins WHERE l_u_id=?", [$_SESSION['u_id']]))['total'];
+  $has_logins = Database::fetch(Database::query("SELECT count(1) as total FROM logins WHERE l_u_id=?", [$_SESSION['u_id']]))['total'];
 ?>
 <?php if (!$has_logins) { ?>
 <div id="no_login_counted">

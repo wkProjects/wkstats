@@ -4,6 +4,9 @@
 	<div class="sidebar_head"></div>
 	<div class="sidebar_content">
 		<?php
+use WkStats\Database;
+use WkStats\Toplist;
+
 		if (!isset($_SESSION['angemeldet']) || !$_SESSION['angemeldet']){
 			echo "
 		<h3>Login:</h3>
@@ -25,24 +28,24 @@
 			$total = [];
 			$total['guests'] = 0;
 			$total['regs'] = 0;
-			$logins_today = dbquery("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY GROUP BY l_gast", [$_SESSION['u_id']]);
-			$logins_total = dbquery("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? GROUP BY l_gast", [$_SESSION['u_id']]);
-			while($d = dbarray($logins_today)) {
+			$logins_today = Database::query("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY GROUP BY l_gast", [$_SESSION['u_id']]);
+			$logins_total = Database::query("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? GROUP BY l_gast", [$_SESSION['u_id']]);
+			while($d = Database::fetch($logins_today)) {
 				if ($d['l_gast']) {
 					$today['guests'] = $d['total'];
 				} else {
 					$today['regs'] = $d['total'];
 				}
 			}
-                        while($d = dbarray($logins_total)) {
+                        while($d = Database::fetch($logins_total)) {
                                 if ($d['l_gast']) {
                                         $total['guests'] = $d['total'];
                                 } else {
                                         $total['regs'] = $d['total'];
                                 }
                         }
-			$lpd_result = dbquery("SELECT count(1) as anzahl, count(1)/".TOPLIST_DAYS." as avg FROM logins WHERE l_valid=1 AND l_u_id=? AND l_timestamp > NOW() - INTERVAL ".TOPLIST_DAYS." Day", [$_SESSION['u_id']]);
-			$lpd = dbarray($lpd_result);
+			$lpd_result = Database::query("SELECT count(1) as anzahl, count(1)/".Toplist::DAYS." as avg FROM logins WHERE l_valid=1 AND l_u_id=? AND l_timestamp > NOW() - INTERVAL ".Toplist::DAYS." Day", [$_SESSION['u_id']]);
+			$lpd = Database::fetch($lpd_result);
 			echo "
 				<h3>Willkommen ".e($_SESSION['u_nick']).":</h3>
 				<table>
