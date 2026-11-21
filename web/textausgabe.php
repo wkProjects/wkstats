@@ -9,8 +9,8 @@ if (Database::rows($result)!=1){
 }
 $data=Database::fetch($result);
 $id=$data['u_id'];
-$today=($_GET['today']=="today")?true:false;
-$mode=$_GET['mode'];
+$today=($_GET['today'] ?? '')==="today";
+$mode=(string)($_GET['mode'] ?? '');
 if ($mode=="all" || $mode==""){
 	if ($today){
 		$result=Database::query("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY", [$id]);

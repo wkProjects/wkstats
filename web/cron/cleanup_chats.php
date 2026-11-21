@@ -24,7 +24,7 @@ function logLine(string $message): void {
 function fetch(string $url): array {
 	$context = stream_context_create(['http' => ['timeout' => 20, 'ignore_errors' => true]]);
 	$body = @file_get_contents($url, false, $context);
-	$headers = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?? []) : ($http_response_header ?? []);
+	$headers = http_get_last_response_headers() ?? [];
 	$status = 0;
 	foreach ($headers as $header) {
 		// After redirects there are several status lines; the last one counts

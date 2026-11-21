@@ -5,6 +5,7 @@ namespace WkStats;
 use PDO;
 use PDOException;
 use PDOStatement;
+use RuntimeException;
 
 /**
  * Database access. The connection is opened on the first query, so scripts that don't
@@ -42,30 +43,59 @@ final class Database
 
     /**
      * Runs a query. Pass user-supplied values as positional `?` parameters, never by
-     * concatenating them into $query. Returns false on error (logged).
+     * concatenating them into $query.
+     *
+     * @param array<int|string, mixed> $params
+     * @throws RuntimeException if the query fails. The message contains the SQL but not the
+     *         parameters (they can hold password hashes or e-mail addresses).
      */
-    public static function query(string $query, array $params = []): PDOStatement|false
+    public static function query(string $query, array $params = []): PDOStatement
     {
         try {
             if ($params === []) {
-                return self::connection()->query($query);
+                $result = self::connection()->query($query);
+                if ($result === false) {
+                    throw new PDOException("query() returned false");
+                }
+                return $result;
             }
             $stmt = self::connection()->prepare($query);
             $stmt->execute(array_values($params));
             return $stmt;
         } catch (PDOException $e) {
-            error_log("Database query failed: " . $e->getMessage() . " -- " . $query);
-            return false;
+            throw new RuntimeException("Database query failed: " . $e->getMessage() . " -- " . $query);
         }
     }
 
-    public static function rows(PDOStatement|false $result): int
+    /**
+     * Run $work in a transaction: committed if it returns, rolled back (and rethrown) if it throws.
+     *
+     * @template T
+     * @param callable(): T $work
+     * @return T
+     */
+    public static function transaction(callable $work): mixed
     {
-        return $result === false ? 0 : $result->rowCount();
+        $pdo = self::connection();
+        $pdo->beginTransaction();
+        try {
+            $result = $work();
+            $pdo->commit();
+            return $result;
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
     }
 
-    public static function fetch(PDOStatement|false $result): array|false
+    public static function rows(PDOStatement $result): int
     {
-        return $result === false ? false : $result->fetch(PDO::FETCH_BOTH);
+        return $result->rowCount();
+    }
+
+    /** Next row (by column name and by position), or false when there are no more rows. */
+    public static function fetch(PDOStatement $result): array|false
+    {
+        return $result->fetch(PDO::FETCH_BOTH);
     }
 }

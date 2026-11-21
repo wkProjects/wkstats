@@ -1,12 +1,15 @@
+<?php
+use WkStats\Database;
+use WkStats\Toplist;
+
+/** @var int $counttime set by _header.inc.php (start of counting for the logged-in chat) */
+?>
 <!-- Sidebar -->
 <div id="sidebar">
 	<!-- Loginbox -->
 	<div class="sidebar_head"></div>
 	<div class="sidebar_content">
 		<?php
-use WkStats\Database;
-use WkStats\Toplist;
-
 		if (!isset($_SESSION['angemeldet']) || !$_SESSION['angemeldet']){
 			echo "
 		<h3>Login:</h3>

@@ -13,10 +13,7 @@ http_response_code(405);
 exit;
 
 function showLogin($lid){
-	$result_special=Database::query("SELECT `s_logins` FROM `stats`");
-	while ($data_special=Database::fetch($result_special)){
-		$num=$num+$data_special['s_logins'];
-	}
+	$num=(int)Database::fetch(Database::query("SELECT SUM(`s_logins`) AS total FROM `stats`"))['total'];
 	if ($lid>$num){
 		return "Soviele Logins haben wir doch noch gar nicht gezählt ;)";
 	}

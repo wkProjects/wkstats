@@ -11,38 +11,40 @@ session_set_cookie_params([
 ]);
 session_start();
 
-        if ($_SERVER['HTTP_SEC_FETCH_DEST'] === "iframe") {
+$fetchDest = $_SERVER['HTTP_SEC_FETCH_DEST'] ?? '';
+        if ($fetchDest === "iframe") {
                 header("Content-Type: text/html");
-        } elseif ($_SERVER['HTTP_SEC_FETCH_DEST'] === "script") {
+        } elseif ($fetchDest === "script") {
                 header("Content-Type: text/javascript");
         }
 
 header("Access-Control-Allow-Origin: *");
 require_once __DIR__ . '/../bootstrap.php';
-$active=($_ENV["COUNTING"] === "1");
+$active=(($_ENV["COUNTING"] ?? '') === "1");
+$valid=0;
 $delay=30*60;
 $zeitstunde=time()-$delay;
-$referrer=$_SERVER['HTTP_REFERER'];
+$referrer=$_SERVER['HTTP_REFERER'] ?? '';
 // Nur, wenn der Referrer-Header nicht vollständig ist nutzen wir den per GET übertragenen
 if (preg_match('%https?:\/\/server([0-4])\.webkicks\.de\/$%', $referrer) === 1) {
-	$referrer = base64_decode($_GET['referrer']);
+	$referrer = base64_decode((string)($_GET['referrer'] ?? ''));
 }
 
 //Daten aus Referrer holen
 
 preg_match_all("%https?:\/\/server([0-4])\.webkicks\.de\/([a-zA-Z0-9_\-]{2,20})\/(?:(guest)|chat)?_?st(?:ream)?\/([0-9A-Za-z_]{2,20})/%", $referrer, $chatdata);
 
-$server = $chatdata[1][0];
-$cid = $chatdata[2][0];
+$server = $chatdata[1][0] ?? '';
+$cid = $chatdata[2][0] ?? '';
 $gast = intval(!empty($chatdata[3][0]));
-$user = $chatdata[4][0];
+$user = $chatdata[4][0] ?? '';
 $user = array_key_exists('HTTP_DNT', $_SERVER) && $_SERVER['HTTP_DNT'] === "1" ? "- anonym -" : $user;
 $user = array_key_exists('HTTP_SEC_GPC', $_SERVER) && $_SERVER['HTTP_SEC_GPC'] === "1" ? "- anonym -" : $user;
 
 if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem Chat?
-	if ($_SERVER['HTTP_SEC_FETCH_DEST'] === "iframe") {
+	if ($fetchDest === "iframe") {
 		echo file_get_contents(__DIR__ . "/countscript.html");
-	} elseif ($_SERVER['HTTP_SEC_FETCH_DEST'] === "script") {
+	} elseif ($fetchDest === "script") {
 		echo file_get_contents(__DIR__ . "/countscript.js");
 	}
 	exit();
@@ -58,17 +60,16 @@ if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem C
 			$valid=0;
 		}
 
-		if (Database::query("INSERT INTO `logins` (`l_user`,`l_time`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES (?,?,?,?,?,?,?)", [$user, time(), $gast, $server, $cid, $U_ID, $valid])){
-			if ($valid==1){
-				$_SESSION["c_".$U_ID]=time();
-				$which_u=($gast==0)?"`u_rlogins`":"`u_glogins`";
-				$which_tu=($gast==0)?"`u_trlogins`":"`u_tglogins`";
-				$which_s=($gast==0)?"`s_rlogins`":"`s_glogins`";
-				$which_ts=($gast==0)?"`s_trlogins`":"`s_tglogins`";
-				//EINTRAGEN
-				Database::query("UPDATE `stats` SET ".$which_s."=".$which_s."+1, `s_logins`=`s_logins`+1, ".$which_ts."=".$which_ts."+1, `s_tlogins`=`s_tlogins`+1 WHERE `s_server`=?", [$server]);
-				Database::query("INSERT INTO `statsMonth` (`day`,`logins`) VALUES (?,1) ON DUPLICATE KEY UPDATE `logins`=`logins`+1", [date("Y_m_d")]);
-			}
+		Database::query("INSERT INTO `logins` (`l_user`,`l_time`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES (?,?,?,?,?,?,?)", [$user, time(), $gast, $server, $cid, $U_ID, $valid]);
+		if ($valid==1){
+			$_SESSION["c_".$U_ID]=time();
+			$which_u=($gast==0)?"`u_rlogins`":"`u_glogins`";
+			$which_tu=($gast==0)?"`u_trlogins`":"`u_tglogins`";
+			$which_s=($gast==0)?"`s_rlogins`":"`s_glogins`";
+			$which_ts=($gast==0)?"`s_trlogins`":"`s_tglogins`";
+			//EINTRAGEN
+			Database::query("UPDATE `stats` SET ".$which_s."=".$which_s."+1, `s_logins`=`s_logins`+1, ".$which_ts."=".$which_ts."+1, `s_tlogins`=`s_tlogins`+1 WHERE `s_server`=?", [$server]);
+			Database::query("INSERT INTO `statsMonth` (`day`,`logins`) VALUES (?,1) ON DUPLICATE KEY UPDATE `logins`=`logins`+1", [date("Y_m_d")]);
 		}
 	}
 }

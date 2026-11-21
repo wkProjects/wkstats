@@ -8,6 +8,23 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 Dotenv\Dotenv::createImmutable(__DIR__)->safeLoad();
 
+// Stack traces in logs must not contain function arguments (query parameters, passwords)
+ini_set('zend.exception_ignore_args', '1');
+
+// Last line of defence: log every uncaught error, show visitors a generic page instead of details
+set_exception_handler(function (Throwable $e): void {
+    error_log("Uncaught " . $e);
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, "Fehler: " . $e->getMessage() . "\n");
+        exit(1);
+    }
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+    // The comment marks this page for the tests (tests/Support/WebTestCase.php)
+    echo "<!-- uncaught-error --><p><strong>Es ist ein Fehler aufgetreten.</strong> Bitte versuche es später noch einmal.</p>";
+});
+
 header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data:; object-src 'none'; frame-ancestors https://*.webkicks.de; form-action 'self'; base-uri 'self'; manifest-src 'self'");
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: no-referrer");

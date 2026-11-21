@@ -2,13 +2,17 @@
 use WkStats\Accounts;
 use WkStats\Database;
 use WkStats\Password;
+use WkStats\Session;
 use WkStats\Style;
 use WkStats\Url;
 
-require("_header.inc.php");
+// Process the form before any output, so redirects are real HTTP redirects (Location header)
+require_once __DIR__ . '/../bootstrap.php';
+Session::start();
 if (empty($_SESSION['angemeldet'])){
+	require("_header.inc.php");
 	require("_notloggedin.inc.php");
-	require("_sidebar.inc.php"); 
+	require("_sidebar.inc.php");
 	require("_footer.inc.php");
 	die();
 }
@@ -22,10 +26,7 @@ $notice=[
 "invlogin" => "<p class='error_text'>Die Loginseiten-URL ist ungültig. Sie muss mit http:// oder https:// beginnen.</p>",
 "toolong" => "<p class='error_text'>Eine Eingabe ist zu lang! Erlaubt sind: E-Mail-Adresse 100, Loginseite 200, Chat-Titel 100, Chat-Name 12 und Beschreibung 500 Zeichen.</p>",
 "invpass" => "<p class='error_text'>Das angegebene Passwort ist falsch.</p>",
-"reserr" => "<p class='error_text'>Fehler beim Löschen der Statistiken!</p>",
-"delerr" => "<p class='error_text'>Beim Löschen ist ein Fehler aufgetreten!</p>",
 "dblmail" => "<p class='error_text'>Diese eMail-Addresse wird bereits verwendet!</p>",
-"dberr" => "<p class='error_text'>Beim Eintragen in die Datenbank ist ein Fehler aufgetreten!</p>",
 "success" => "<p class='ok_text' style=\"margin-bottom: 10px;\">Neue Daten gespeichert!</p>",
 ];
 // Form values; unticked checkboxes and empty fields are simply missing from $_POST
@@ -38,7 +39,6 @@ switch (count($_POST)){
 
 	if (!password_verify($in('verify'),$pw)){
 		Url::redirect(URL."ucp/invpass");
-		break;
 	}
 	//Neue Passwörter ungleich/nicht gesendet
 	if ($in('newpass1')!==$in('newpass2')){
@@ -89,26 +89,22 @@ switch (count($_POST)){
 
 	//Reset?
 	if ($in('reset1')==='1' && $in('reset2')==='1' && $in('reset3')==='1'){
-		$update2=Database::query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $_SESSION['u_id']]);
-		$update3=Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
-		if (!$update2 || !$update3){
-			Url::redirect(URL."ucp/reserr");
-		}
+		Database::transaction(function () {
+			Database::query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $_SESSION['u_id']]);
+			Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
+		});
 	}
 
 	//Löschen?
 	if ($in('del1')==='1' && $in('del2')==='1' && $in('del3')==='1'){
-		$res1=Database::query("DELETE FROM `userData` WHERE `u_id`=?", [$_SESSION['u_id']]);
-		$res4=Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
-		if ($res1 && $res4){
-			unset($_SESSION);
-			session_destroy();
-			echo "<meta http-equiv=\"refresh\" content=\"3;url=".htmlspecialchars(URL)."\" /><p>Löschung erfolgreich! Du wirst gleich weitergeleitet.</p>";
-			exit;
-		}else{
-			Url::redirect(URL."ucp/delerr");
-			break;
-		}
+		Database::transaction(function () {
+			Database::query("DELETE FROM `userData` WHERE `u_id`=?", [$_SESSION['u_id']]);
+			Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
+		});
+		$_SESSION=[];
+		session_destroy();
+		echo "<!DOCTYPE html><html lang=\"de\"><head><meta charset=\"utf-8\" /><meta http-equiv=\"refresh\" content=\"3;url=".e(URL)."\" /><title>wkstats.de</title></head><body><p>Löschung erfolgreich! Du wirst gleich weitergeleitet.</p></body></html>";
+		exit;
 	}
 
 	//Design (only existing styles)
@@ -121,15 +117,10 @@ switch (count($_POST)){
 	if ($data['u_mail'] != $in('email') && Accounts::mailInUse($mail)){
 		Url::redirect(URL."ucp/dblmail");
 	}
-	$entry=Database::query("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, $style, $url, $title, $cname, $desc, $_SESSION['u_id']]);
-
-	if (!$entry){
-		Url::redirect(URL."ucp/dberr");
-	}else{
-		Url::redirect(URL."ucp/success");
-	}
-	break;
+	Database::query("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, $style, $url, $title, $cname, $desc, $_SESSION['u_id']]);
+	Url::redirect(URL."ucp/success");
 }
+require("_header.inc.php");
 ?>
 <script src="scripts/ucp.js" language="JavaScript" type="text/javascript"></script>
 <div id="content">

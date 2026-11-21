@@ -30,9 +30,7 @@ if ($showForm === "request" && $_SERVER['REQUEST_METHOD'] === 'POST') {
 		$notice = "<p class='error_text'>Bitte gib deinen Nickname oder deine E-Mail-Adresse ein.</p>";
 	} else {
 		// Always exactly one INSERT, whether an account exists or not (no timing differences)
-		if (!Database::query("INSERT INTO `resetRequests` (`r_login`,`r_time`) VALUES (?,?)", [mb_substr($input, 0, 100), time()])) {
-			error_log("Could not queue password reset request");
-		}
+		Database::query("INSERT INTO `resetRequests` (`r_login`,`r_time`) VALUES (?,?)", [mb_substr($input, 0, 100), time()]);
 		// Same answer in every case, so nobody can find out which nicknames or addresses exist
 		$notice = "<p class='ok_text'>Falls ein Account mit hinterlegter E-Mail-Adresse existiert, schicken wir dir in den nächsten Minuten einen Link zum Festlegen eines neuen Passworts. Er ist eine Stunde gültig.</p>";
 		$showForm = "done";
@@ -54,7 +52,7 @@ if ($showForm === "reset") {
 		} else {
 			// The token condition makes sure the link can only be used once, even with two parallel submits
 			$updated = Database::query("UPDATE `userData` SET `u_pass`=?, `u_reset_hash`=NULL, `u_reset_expires`=NULL, `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=? AND `u_reset_hash`=?", [Password::hash($pass1), $account['u_id'], hash('sha256', $token)]);
-			if ($updated && $updated->rowCount() === 1) {
+			if ($updated->rowCount() === 1) {
 				$notice = "<p class='ok_text'>Dein neues Passwort ist gespeichert. Du kannst dich jetzt damit einloggen.</p>";
 			} else {
 				$notice = "<p class='error_text'>Dieser Link ist ungültig oder abgelaufen. Bitte <a href=\"/passwort\">fordere einen neuen an</a>.</p>";

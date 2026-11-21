@@ -4,3 +4,5 @@ db-backups/
 log/
 ssl/
 vendor/
+
+.phpunit.cache/
