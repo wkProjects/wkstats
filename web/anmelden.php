@@ -80,12 +80,10 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Du musst die Nutzungsbedingen akzeptieren!</p>";
 			break;
 		}
-		$entry1=Database::query("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`) VALUES (?,?,?,?,?,?,'')", [$in('chatserver'), $in('chatname'), Password::hash($in('passwort1')), $in('email'), time(), $in('nickname')]);
-		$update=Database::query("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$in('chatserver')]);
-		if (!$entry1 || !$update){
-			$notice="<p class='error_text'>Ein Datenbankfehler ist aufgetreten!</p>";
-			break;
-		}
+		Database::transaction(function () use ($in) {
+			Database::query("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`) VALUES (?,?,?,?,?,?,'')", [$in('chatserver'), $in('chatname'), Password::hash($in('passwort1')), $in('email'), time(), $in('nickname')]);
+			Database::query("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$in('chatserver')]);
+		});
 		$notice="<p class='ok_text'>Die Registrierung war erfolgreich!</p>";
 	break;
 }

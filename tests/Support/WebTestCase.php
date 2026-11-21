@@ -1,0 +1,65 @@
+<?php
+
+namespace WkStats\Tests\Support;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Base class for tests against the running pages. The database is recreated once per test class.
+ * Every response is checked for PHP errors in the output and in the server's error log.
+ */
+abstract class WebTestCase extends TestCase
+{
+    protected WebServer $server;
+    protected Browser $browser;
+
+    public static function setUpBeforeClass(): void
+    {
+        TestDatabase::reset();
+    }
+
+    protected function setUp(): void
+    {
+        $this->server = WebServer::get();
+        $this->server->newErrors();   // ignore anything from before this test
+        $this->browser = new Browser($this->server);
+    }
+
+    protected function tearDown(): void
+    {
+        $errors = $this->server->newErrors();
+        $this->assertSame('', $errors, "PHP logged errors during this test:\n$errors");
+    }
+
+    /** Fail on PHP errors/warnings in the output and on the generic error page of bootstrap.php. */
+    protected function assertClean(Response $response, string $what = ''): void
+    {
+        $this->assertNoPhpErrors($response->body, $what);
+        $this->assertStringNotContainsString('<!-- uncaught-error -->', $response->body, "Error page of bootstrap.php $what");
+        $this->assertLessThan(500, $response->status, "Server error $what");
+    }
+
+    protected function assertOk(Response $response, string $what = ''): void
+    {
+        $this->assertClean($response, $what);
+        $this->assertSame(200, $response->status, "Status $what");
+    }
+
+    private function assertNoPhpErrors(string $output, string $what): void
+    {
+        $this->assertDoesNotMatchRegularExpression(
+            '/\b(Fatal error|Warning|Notice|Deprecated|Parse error|Uncaught)\b.*? in .*? on line \d+/',
+            $output,
+            "PHP error in the output $what"
+        );
+    }
+
+    /** Run a cron script with the PHP CLI (as production does) and fail on a non-zero exit code or PHP errors. */
+    protected function runCron(string $script): string
+    {
+        [$exit, $output] = $this->server->runCli("web/cron/$script");
+        $this->assertSame(0, $exit, "Exit code of $script, output:\n$output");
+        $this->assertNoPhpErrors($output, $script);
+        return $output;
+    }
+}

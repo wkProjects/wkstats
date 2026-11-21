@@ -1,0 +1,81 @@
+<?php
+
+namespace WkStats\Tests\Support;
+
+use PDO;
+use WkStats\Password;
+
+/** Creates the test database from schema.sql and fills it with a small, known data set. */
+final class TestDatabase
+{
+    public const NICK = 'tester';
+    public const PASSWORD = 'geheim123';
+    public const OTHER_NICK = 'andere';
+    public const USER_ID = 1;
+    public const OTHER_USER_ID = 2;
+
+    private static ?PDO $pdo = null;
+
+    public static function pdo(): PDO
+    {
+        if (self::$pdo === null) {
+            $db = TestEnv::database();
+            self::$pdo = new PDO("mysql:host={$db['host']};port={$db['port']};charset=utf8mb4", $db['user'], $db['pass'], [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]);
+        }
+        return self::$pdo;
+    }
+
+    public static function reset(): void
+    {
+        $name = TestEnv::database()['name'];
+        $pdo = self::pdo();
+        $pdo->exec("DROP DATABASE IF EXISTS `$name`");
+        $pdo->exec("CREATE DATABASE `$name` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
+        $pdo->exec("USE `$name`");
+        // The whole dump in one go: pdo_mysql runs multiple statements and throws on an error in any of them
+        $pdo->exec(file_get_contents(dirname(__DIR__, 2) . '/schema.sql'));
+        self::seed($pdo);
+    }
+
+    private static function seed(PDO $pdo): void
+    {
+        $now = time();
+        foreach ([1 => 120, 2 => 80, 3 => 0, 4 => 15] as $server => $chats) {
+            $pdo->prepare("INSERT INTO stats (s_server, s_logins, s_rlogins, s_glogins, s_chats, s_tlogins, s_trlogins, s_tglogins) VALUES (?,?,?,?,?,?,?,?)")
+                ->execute([(string)$server, $chats * 10, $chats * 8, $chats * 2, $chats, 3, 2, 1]);
+        }
+        $insertUser = $pdo->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_title, u_name, u_page) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
+        $insertUser->execute([self::USER_ID, self::NICK, 1, 'testchat', Password::hash(self::PASSWORD), 'tester@example.org', $now - 400 * 86400, 'Beschreibung <b>fett</b>', 'Test & Co', 'Testchat', 'https://example.org/login?a=1&b=2']);
+        $insertUser->execute([self::OTHER_USER_ID, self::OTHER_NICK, 2, 'anderer', Password::hash('anderes123'), '', $now - 100 * 86400, '', '', '', '']);
+
+        $insertLogin = $pdo->prepare("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_time, l_timestamp, l_valid) VALUES (?,?,?,?,?,?,FROM_UNIXTIME(?),1)");
+        // [account, server, chat, nickname, guest, days ago]
+        $logins = [
+            [self::USER_ID, 1, 'testchat', 'Alice', 0, 0],
+            [self::USER_ID, 1, 'testchat', 'Bob', 0, 0],
+            [self::USER_ID, 1, 'testchat', 'Gast1', 1, 0],
+            [self::USER_ID, 1, 'testchat', 'Alice', 0, 3],
+            [self::USER_ID, 1, 'testchat', '<script>x</script>', 0, 5],
+            [self::OTHER_USER_ID, 2, 'anderer', 'Carol', 0, 1],
+        ];
+        foreach ($logins as [$uid, $server, $chat, $user, $guest, $daysAgo]) {
+            $t = $now - $daysAgo * 86400 - 60;
+            $insertLogin->execute([$uid, $server, $chat, $user, (string)$guest, $t, $t]);
+        }
+        $pdo->prepare("INSERT INTO statsMonth (day, logins) VALUES (?, 10)")->execute([date('Y_m_d', $now)]);
+        $pdo->prepare("INSERT INTO news (n_author, n_time, n_title, n_content) VALUES (?,?,?,?)")
+            ->execute([self::USER_ID, $now - 3600, 'Testnews', "Erste Zeile :-)\n[url=https://example.org]Link[/url]"]);
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function row(string $sql, array $params = []): ?array
+    {
+        self::pdo()->exec("USE `" . TestEnv::database()['name'] . "`");
+        $stmt = self::pdo()->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetch() ?: null;
+    }
+}
