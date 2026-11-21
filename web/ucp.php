@@ -12,7 +12,7 @@ $data=dbarray($resultData);
 $notice=[
 "diffpass" => "<p class='error_text'>Die Passwörter sind nicht identisch!</p>",
 "invmail" => "<p class='error_text'>Deine E-Mail-Addresse hat kein gültiges Format!</p>",
-"invlogin" => "<p class='error_text'>Die Loginseiten-URL konnte nicht gefunden werden.</p>",
+"invlogin" => "<p class='error_text'>Die Loginseiten-URL ist ungültig. Sie muss mit http:// oder https:// beginnen.</p>",
 "toolong" => "<p class='error_text'>Eine Eingabe ist zu lang! Erlaubt sind: E-Mail-Adresse 100, Loginseite 200, Chat-Titel 100, Chat-Name 12 und Beschreibung 500 Zeichen.</p>",
 "invpass" => "<p class='error_text'>Das angegebene Passwort ist falsch.</p>",
 "reserr" => "<p class='error_text'>Fehler beim Löschen der Statistiken!</p>",
@@ -60,15 +60,13 @@ switch (count($_POST)){
 	if ($in('custom')===''){
 		$url="";
 	}else{
+		// Only checked for a valid http(s) address; the server doesn't load user-supplied URLs
 		$url=safeUrl($in('custom'));
 		if ($url===""){
 			redirect(URL."ucp/invlogin");
 		}
 		if (mb_strlen($url)>200){
 			redirect(URL."ucp/toolong");
-		}
-		if (!@file($url)){
-			redirect(URL."ucp/invlogin");
 		}
 	}
 
