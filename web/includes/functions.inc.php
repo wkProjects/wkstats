@@ -25,12 +25,39 @@ const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 
 /**
+ * Start the session with the same cookie settings everywhere. Different settings in different
+ * places create two PHPSESSID cookies (with and without Domain), and PHP then reads the wrong one.
+ * With $onlyIfCookie, no session (and no cookie) is created for visitors who don't have one yet.
+ */
+function startSession(bool $onlyIfCookie = true): void {
+	if (session_status() !== PHP_SESSION_NONE || ($onlyIfCookie && !isset($_COOKIE[session_name()]))) {
+		return;
+	}
+	session_set_cookie_params([
+		'lifetime' => 0,
+		'path' => '/',
+		'domain' => '',      // host-only cookie
+		'secure' => true,
+		'httponly' => true,
+	]);
+	session_start();
+}
+
+/**
+ * Delete the session cookie the old login code set with Domain=<SERVER_NAME>.
+ * Browsers keep it next to the host-only cookie and may send it first.
+ */
+function deleteLegacySessionCookie(): void {
+	if (!empty($_SERVER['SERVER_NAME'])) {
+		setcookie(session_name(), '', ['expires' => 1, 'path' => '/', 'domain' => $_SERVER['SERVER_NAME'], 'secure' => true, 'httponly' => true]);
+	}
+}
+
+/**
  * ID of the logged-in chat whose statistics the current request may read, or null if not logged in.
  */
 function statsUserId(): ?int {
-	if (session_status() == PHP_SESSION_NONE && isset($_COOKIE[session_name()])) {
-		session_start();
-	}
+	startSession();
 	if (empty($_SESSION['angemeldet']) || empty($_SESSION['u_id'])) {
 		return null;
 	}

@@ -1,11 +1,13 @@
 <?php
 	require_once("includes/functions.inc.php");
-	if (session_status() == PHP_SESSION_NONE){
-		session_start();
+	startSession();
+	if (session_status() === PHP_SESSION_ACTIVE) {
+		$_SESSION = [];
+		session_destroy();
 	}
-	unset($_SESSION);
-	session_destroy();
+	// Remove the cookie(s) too, so the browser doesn't keep sending a dead session ID
+	setcookie(session_name(), '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true]);
+	deleteLegacySessionCookie();
 
 	redirect(URL);
-	die();
 ?>

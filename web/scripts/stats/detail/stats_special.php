@@ -1,8 +1,5 @@
 <?php
-if (isset($_COOKIE["PHPSESSID"])) {
-  session_start();
-}
-require("../../../includes/functions.inc.php"); 
+require("../../../includes/functions.inc.php");
 
 // AJAX request: return the statistics as an HTML fragment
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
