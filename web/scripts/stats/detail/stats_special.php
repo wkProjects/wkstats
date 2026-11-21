@@ -25,7 +25,7 @@ function refresh_special(int $U_ID,$d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$
 	$ur=dbquery("SELECT `u_time` FROM `userData` WHERE `u_id`=?", [$U_ID]);
 	$ud=dbarray($ur);
 	$since=$ud['u_time'];
-	$tlnum=(is_numeric($tl))?intval($tl):10;
+	$tlnum=(is_numeric($tl))?min(50, max(1, intval($tl))):10;
 	//QUERIES
 	$logins=Array();
 	$start=mktime($h,$mi,0,$m,$d,$y);

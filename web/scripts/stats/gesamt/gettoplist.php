@@ -1,7 +1,7 @@
 <?php
 header('Content-type: text/xml');
 require("../../../includes/functions.inc.php");
-$tlnum=$_POST['tlnum']?intval($_POST['tlnum']):10;
+$tlnum=min(50, max(1, intval($_POST['tlnum'] ?? 10)));
 $U_ID=statsUserId();
 if ($U_ID === null) {
 	http_response_code(403);
