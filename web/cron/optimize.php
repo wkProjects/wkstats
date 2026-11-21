@@ -1,6 +1,7 @@
 <?php
 ignore_user_abort(true);
-require("../includes/functions.inc.php");
+require(__DIR__ . "/../includes/functions.inc.php");
+requireCronAccess();
 dbquery("ALTER TABLE `logins` ORDER BY `l_id`");
 dbquery("ALTER TABLE `userData` ORDER BY `u_id`");
 dbquery("ALTER TABLE `cotd` ORDER BY `c_id`");

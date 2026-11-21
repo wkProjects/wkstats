@@ -1,7 +1,8 @@
 <?php
 ignore_user_abort(true);
 
-require("../includes/functions.inc.php");
+require(__DIR__ . "/../includes/functions.inc.php");
+requireCronAccess();
 $i=0;
 $users=dbquery("SELECT `u_id`,`u_page` FROM `userData` WHERE `u_page`!='' ORDER BY `u_id`");
 while ($data=dbarray($users)){
