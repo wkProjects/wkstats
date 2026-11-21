@@ -1,13 +1,18 @@
 <?php
-require_once("includes/functions.inc.php");
+use WkStats\Database;
+use WkStats\Password;
+use WkStats\Session;
+use WkStats\Url;
 
-startSession(false);
+require_once __DIR__ . '/../bootstrap.php';
+
+Session::start(false);
 
 // After LOGIN_MAX_FAILURES wrong passwords the account is locked for LOGIN_LOCK_SECONDS.
 // Per account, because behind the proxy there is no reliable client IP.
 const LOGIN_MAX_FAILURES = 5;
 const LOGIN_LOCK_SECONDS = 15 * 60;
-// Argon2id hash of a random, unknown password with the same parameters as ARGON_PARAMS. Checked for
+// Argon2id hash of a random, unknown password with the same parameters as Password::ARGON_PARAMS. Checked for
 // unknown nicknames and locked accounts, so every attempt takes the same time.
 const LOGIN_DUMMY_HASH = '$argon2id$v=19$m=16384,t=6,p=4$L1l2MUZwMWRKdFVid0Q5Zw$Z7ZTWua1B96St5P7ECqLdtgQokuebH2THO/IQRVYmtw';
 // One message for unknown nickname, wrong password and lock, so nobody can find out which nicknames exist
@@ -15,8 +20,8 @@ const LOGIN_ERROR = "Nickname oder Passwort ist falsch. Nach mehreren Fehlversuc
 
 $username=(string)($_POST['nickname'] ?? '');
 $passwort=(string)($_POST['password'] ?? '');
-$result_user=dbquery("SELECT * FROM `userData` WHERE `u_nick`=? LIMIT 1", [$username]);
-$data = dbrows($result_user)==1 ? dbarray($result_user) : null;
+$result_user=Database::query("SELECT * FROM `userData` WHERE `u_nick`=? LIMIT 1", [$username]);
+$data = Database::rows($result_user)==1 ? Database::fetch($result_user) : null;
 
 if ($data === null){
 	password_verify($passwort, LOGIN_DUMMY_HASH);
@@ -28,9 +33,9 @@ if ($data === null){
 }elseif(!password_verify($passwort,$data['u_pass'])){
 	$failures=(int)$data['u_login_failures']+1;
 	if ($failures >= LOGIN_MAX_FAILURES){
-		dbquery("UPDATE `userData` SET `u_login_failures`=0, `u_login_locked_until`=? WHERE `u_id`=?", [time()+LOGIN_LOCK_SECONDS, $data['u_id']]);
+		Database::query("UPDATE `userData` SET `u_login_failures`=0, `u_login_locked_until`=? WHERE `u_id`=?", [time()+LOGIN_LOCK_SECONDS, $data['u_id']]);
 	}else{
-		dbquery("UPDATE `userData` SET `u_login_failures`=? WHERE `u_id`=?", [$failures, $data['u_id']]);
+		Database::query("UPDATE `userData` SET `u_login_failures`=? WHERE `u_id`=?", [$failures, $data['u_id']]);
 	}
 	$error=LOGIN_ERROR;
 }elseif($data['u_banned']==1){
@@ -40,7 +45,7 @@ if ($data === null){
 if (empty($error)){
 	// New session ID on login, so a session ID planted before login (session fixation) becomes useless
 	session_regenerate_id(true);
-	deleteLegacySessionCookie();
+	Session::deleteLegacyCookie();
 	$_SESSION['angemeldet']=true;
 	$_SESSION['u_id']=$data['u_id'];
 	$_SESSION['u_nick']=$data['u_nick'];
@@ -49,14 +54,14 @@ if (empty($error)){
 	$_SESSION['u_lastnews'] = $data['u_lastnews'];
 
 	if ((int)$data['u_login_failures'] > 0 || $data['u_login_locked_until'] !== null){
-		dbquery("UPDATE `userData` SET `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=?", [$data['u_id']]);
+		Database::query("UPDATE `userData` SET `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=?", [$data['u_id']]);
 	}
 
-	if (password_needs_rehash($data['u_pass'], PASSWORD_ARGON2ID, ARGON_PARAMS)) {
-		dbquery("UPDATE `userData` SET `u_pass` = ? WHERE `u_id` = ?", [cryptpw($passwort), $data['u_id']]);
+	if (Password::needsRehash($data['u_pass'])) {
+		Database::query("UPDATE `userData` SET `u_pass` = ? WHERE `u_id` = ?", [Password::hash($passwort), $data['u_id']]);
 	}
 
-	redirect(URL);
+	Url::redirect(URL);
 }else{
 	require("_header.inc.php");
 	echo "<div id='content'>

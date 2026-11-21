@@ -1,10 +1,13 @@
 <?php
+use WkStats\Cron;
+use WkStats\Database;
+
 // Deletes chats that no longer exist on Webkicks (HTTP 404) or are blocked ("Chat gesperrt.").
 // Network errors, timeouts and any other status are skipped, never treated as "chat gone".
 ignore_user_abort(true);
 
-require(__DIR__ . "/../includes/functions.inc.php");
-requireCronAccess();
+require_once __DIR__ . '/../../bootstrap.php';
+Cron::requireAccess();
 
 // Safety net: if more chats look gone than this in one run, Webkicks is probably having
 // problems, so nothing gets deleted. Delete them by hand if the list in the log is right.
@@ -33,8 +36,8 @@ function fetch(string $url): array {
 }
 
 $gone = [];
-$users = dbquery("SELECT `u_id`,`u_server`,`u_chat` FROM `userData` ORDER BY `u_id`");
-while ($data = dbarray($users)) {
+$users = Database::query("SELECT `u_id`,`u_server`,`u_chat` FROM `userData` ORDER BY `u_id`");
+while ($data = Database::fetch($users)) {
 	$url = "https://server" . (int)$data['u_server'] . ".webkicks.de/" . rawurlencode($data['u_chat']);
 	[$status, $body] = fetch($url);
 	if ($status === 404) {
@@ -56,6 +59,6 @@ if (count($gone) > MAX_DELETIONS_PER_RUN) {
 
 foreach ($gone as $u_id => $reason) {
 	logLine("gelöscht: " . $reason);
-	dbquery("DELETE FROM `userData` WHERE `u_id`=?", [$u_id]);
-	dbquery("UPDATE `logins` SET `l_cid`='' WHERE `l_u_id`=?", [$u_id]);
+	Database::query("DELETE FROM `userData` WHERE `u_id`=?", [$u_id]);
+	Database::query("UPDATE `logins` SET `l_cid`='' WHERE `l_u_id`=?", [$u_id]);
 }

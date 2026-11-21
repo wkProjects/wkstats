@@ -1,4 +1,6 @@
 <?php
-require(__DIR__ . "/../includes/functions.inc.php");
-requireCronAccess();
+use WkStats\Cron;
+
+require_once __DIR__ . '/../../bootstrap.php';
+Cron::requireAccess();
 echo time();

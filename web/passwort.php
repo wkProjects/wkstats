@@ -1,4 +1,7 @@
 <?php
+use WkStats\Database;
+use WkStats\Password;
+
 // Password reset in two steps:
 //  1. /passwort            – request a link by nickname or e-mail address. The request only goes into
 //                            the `resetRequests` queue; cron/password_resets.php looks up the account and
@@ -16,8 +19,8 @@ $showForm = $token === '' ? "request" : "reset";
 
 /** Account for a valid, unexpired token, or null. */
 function findResetAccount(string $token): ?array {
-	$result = dbquery("SELECT `u_id`,`u_nick` FROM `userData` WHERE `u_reset_hash`=? AND `u_reset_expires`>=? LIMIT 1", [hash('sha256', $token), time()]);
-	$data = dbarray($result);
+	$result = Database::query("SELECT `u_id`,`u_nick` FROM `userData` WHERE `u_reset_hash`=? AND `u_reset_expires`>=? LIMIT 1", [hash('sha256', $token), time()]);
+	$data = Database::fetch($result);
 	return $data ?: null;
 }
 
@@ -27,7 +30,7 @@ if ($showForm === "request" && $_SERVER['REQUEST_METHOD'] === 'POST') {
 		$notice = "<p class='error_text'>Bitte gib deinen Nickname oder deine E-Mail-Adresse ein.</p>";
 	} else {
 		// Always exactly one INSERT, whether an account exists or not (no timing differences)
-		if (!dbquery("INSERT INTO `resetRequests` (`r_login`,`r_time`) VALUES (?,?)", [mb_substr($input, 0, 100), time()])) {
+		if (!Database::query("INSERT INTO `resetRequests` (`r_login`,`r_time`) VALUES (?,?)", [mb_substr($input, 0, 100), time()])) {
 			error_log("Could not queue password reset request");
 		}
 		// Same answer in every case, so nobody can find out which nicknames or addresses exist
@@ -44,13 +47,13 @@ if ($showForm === "reset") {
 	} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$pass1 = (string)($_POST['passwort1'] ?? '');
 		$pass2 = (string)($_POST['passwort2'] ?? '');
-		if (mb_strlen($pass1) < PASSWORD_MIN_LENGTH) {
-			$notice = "<p class='error_text'>Das neue Passwort muss mindestens " . PASSWORD_MIN_LENGTH . " Zeichen lang sein.</p>";
+		if (mb_strlen($pass1) < Password::MIN_LENGTH) {
+			$notice = "<p class='error_text'>Das neue Passwort muss mindestens " . Password::MIN_LENGTH . " Zeichen lang sein.</p>";
 		} elseif ($pass1 !== $pass2) {
 			$notice = "<p class='error_text'>Die beiden Passwörter sind nicht identisch!</p>";
 		} else {
 			// The token condition makes sure the link can only be used once, even with two parallel submits
-			$updated = dbquery("UPDATE `userData` SET `u_pass`=?, `u_reset_hash`=NULL, `u_reset_expires`=NULL, `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=? AND `u_reset_hash`=?", [cryptpw($pass1), $account['u_id'], hash('sha256', $token)]);
+			$updated = Database::query("UPDATE `userData` SET `u_pass`=?, `u_reset_hash`=NULL, `u_reset_expires`=NULL, `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=? AND `u_reset_hash`=?", [Password::hash($pass1), $account['u_id'], hash('sha256', $token)]);
 			if ($updated && $updated->rowCount() === 1) {
 				$notice = "<p class='ok_text'>Dein neues Passwort ist gespeichert. Du kannst dich jetzt damit einloggen.</p>";
 			} else {
@@ -88,11 +91,11 @@ if ($showForm === "reset") {
 				<table cellpadding="1" cellspacing="3" id="ucp">
 					<tr class="hover_tab">
 						<td width="170px;" valign="top"><label style="cursor: pointer; font-weight: bold;" for="passwort1">Neues Passwort:</label></td>
-						<td width="150px;" valign="top"><input type="password" name="passwort1" value="" id="passwort1" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
+						<td width="150px;" valign="top"><input type="password" name="passwort1" value="" id="passwort1" minlength="<?=Password::MIN_LENGTH?>" autocomplete="new-password" /></td>
 					</tr>
 					<tr class="hover_tab">
 						<td width="170px;" valign="top"><label style="cursor: pointer; font-weight: bold;" for="passwort2">Wiederholen:</label></td>
-						<td width="150px;" valign="top"><input type="password" name="passwort2" value="" id="passwort2" minlength="<?=PASSWORD_MIN_LENGTH?>" autocomplete="new-password" /></td>
+						<td width="150px;" valign="top"><input type="password" name="passwort2" value="" id="passwort2" minlength="<?=Password::MIN_LENGTH?>" autocomplete="new-password" /></td>
 					</tr>
 				</table>
 				<p class="center_text"><button type="submit" name="ok"><img src="style/images/check.png" alt=""/>&nbsp;Passwort speichern</button></p>

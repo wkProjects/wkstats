@@ -1,9 +1,12 @@
 <?php
+use WkStats\Cron;
+use WkStats\Database;
+
 ignore_user_abort(true);
 
-require(__DIR__ . "/../includes/functions.inc.php");
-requireCronAccess();
-$del2=dbquery("UPDATE `stats` SET `s_tlogins`=0,`s_trlogins`=0,`s_tglogins`=0");
+require_once __DIR__ . '/../../bootstrap.php';
+Cron::requireAccess();
+$del2=Database::query("UPDATE `stats` SET `s_tlogins`=0,`s_trlogins`=0,`s_tglogins`=0");
 if (!$del2){
 	die("Löschfehler");
 }
