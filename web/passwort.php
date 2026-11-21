@@ -8,8 +8,10 @@ require("_header.inc.php");
 const RESET_VALIDITY = 60 * 60;      // link valid for 1 hour
 const RESET_RESEND_AFTER = 10 * 60;  // no new mail while a link is younger than 10 minutes
 
-// Links in mails must not depend on the Host / X-Forwarded-Host header of the request
-$siteUrl = rtrim($_ENV['SITE_URL'] ?? URL, "/") . "/";
+// Links in mails must not depend on the Host / X-Forwarded-Host header of the request.
+// COOLIFY_URL is set by Coolify (a container variable, so getenv() first); with several domains it is a comma-separated list.
+$coolifyUrl = trim(explode(",", (string)(getenv('COOLIFY_URL') ?: ($_ENV['COOLIFY_URL'] ?? ($_SERVER['COOLIFY_URL'] ?? ''))))[0]);
+$siteUrl = rtrim($coolifyUrl !== '' ? $coolifyUrl : URL, "/") . "/";
 
 $token = (string)($_GET['token'] ?? '');
 if ($token !== '' && !preg_match('/^[0-9a-f]{64}$/', $token)) {
