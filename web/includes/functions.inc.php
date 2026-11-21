@@ -9,13 +9,18 @@ header("Referrer-Policy: no-referrer");
 $locale  = setlocale(LC_TIME, 'de_DE.utf8');
 $folder_level = "";
 $i = 0;
-define("BASE", $_SERVER["DOCUMENT_ROOT"]."/");
+// On the command line (cron) there is no document root and no request, hence the fallbacks
+define("BASE", (!empty($_SERVER["DOCUMENT_ROOT"]) ? $_SERVER["DOCUMENT_ROOT"] : dirname(__DIR__))."/");
 //define("INC", BASE."includes");
-if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
-  define("URL", $_SERVER['HTTP_X_FORWARDED_PROTO'] . "://" . $_SERVER['HTTP_X_FORWARDED_HOST']."/");
-} else {
-  define("URL", $_SERVER["REQUEST_SCHEME"]."://".$_SERVER['HTTP_HOST']."/");
+if (($_ENV['USE_FORWARDED_HEADERS'] ?? '') === "1") {
+  // With several proxies these headers can hold a comma-separated list; the first entry is the client-facing one
+  $scheme = trim(explode(",", $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? "")[0]);
+  $host = trim(explode(",", $_SERVER['HTTP_X_FORWARDED_HOST'] ?? "")[0]);
 }
+$scheme = !empty($scheme) ? $scheme : ($_SERVER["REQUEST_SCHEME"] ?? "https");
+$host = !empty($host) ? $host : ($_SERVER["HTTP_HOST"] ?? "localhost");
+define("URL", $scheme."://".$host."/");
+unset($scheme, $host);
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 
