@@ -41,7 +41,6 @@ if (!$_SESSION['angemeldet']){
 						<td valign="top"><small>Wieviele User sollen in der Topliste angezeigt werden?</small></td>
 					</tr>
 				</table>
-				<input type="hidden" id="u_id" name="u_id" value="<?=$_SESSION['u_id'];?>" />
 				<input type="submit" id="submit" name="ok" value="Zeig mir die Topliste!" />
 			</form>&nbsp;
 		</div>

@@ -261,7 +261,7 @@ function post_xml(url, params){
 		.then(function (text) { return new DOMParser().parseFromString(text, "text/xml"); });
 }
 function refresh_stats(){
-	return post_xml("scripts/stats/gesamt/getstats.php", {id: document.getElementById("u_id").value})
+	return post_xml("scripts/stats/gesamt/getstats.php", {})
 		.then(function (xml){
 			logins=new Array();
 			var logindata=xml.getElementsByTagName("logins");
@@ -285,7 +285,7 @@ function refresh_stats(){
 function refresh_toplist(){
 	var submit=document.getElementById("submit");
 	submit.disabled=true;
-	return post_xml("scripts/stats/gesamt/gettoplist.php", {tlnum: document.getElementById("tlnum").value, id: document.getElementById("u_id").value})
+	return post_xml("scripts/stats/gesamt/gettoplist.php", {tlnum: document.getElementById("tlnum").value})
 		.then(function (tl_xml){
 			tlstring=new Array();
 			var tldata=tl_xml.getElementsByTagName("toplist");

@@ -6,16 +6,20 @@ require("../../../includes/functions.inc.php");
 
 // AJAX request: return the statistics as an HTML fragment
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	$U_ID=statsUserId();
+	if ($U_ID === null) {
+		http_response_code(403);
+		exit;
+	}
 	header("Content-Type: text/html; charset=utf-8");
 	$p=function ($k) { return (int)($_POST[$k] ?? 0); };
-	echo refresh_special($p('f_d'),$p('f_m'),$p('f_y'),$p('f_h'),$p('f_mi'),$p('f_s'),$p('t_d'),$p('t_m'),$p('t_y'),$p('t_h'),$p('t_mi'),$p('t_s'),(string)($_POST['tlnum'] ?? ''));
+	echo refresh_special($U_ID,$p('f_d'),$p('f_m'),$p('f_y'),$p('f_h'),$p('f_mi'),$p('f_s'),$p('t_d'),$p('t_m'),$p('t_y'),$p('t_h'),$p('t_mi'),$p('t_s'),(string)($_POST['tlnum'] ?? ''));
 	exit;
 }
 header("Content-Type: text/javascript");
 
-function refresh_special($d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
+function refresh_special(int $U_ID,$d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
 
-	$U_ID=(array_key_exists('u_id', $_GET) && is_numeric($_GET['u_id']))?$_GET['u_id']:$_SESSION['u_id'];
 	$ur=dbquery("SELECT `u_time` FROM `userData` WHERE `u_id`=?", [$U_ID]);
 	$ud=dbarray($ur);
 	$since=$ud['u_time'];

@@ -2,7 +2,11 @@
 header('Content-type: text/xml');
 require("../../../includes/functions.inc.php");
 $tlnum=$_POST['tlnum']?intval($_POST['tlnum']):10;
-$U_ID=(empty($_POST['id']))?$_SESSION['u_id']:$_POST['id'];
+$U_ID=statsUserId();
+if ($U_ID === null) {
+	http_response_code(403);
+	exit;
+}
 $ur=dbquery("SELECT `u_time` FROM `userData` WHERE `u_id`=?", [$U_ID]);
 $ud=dbarray($ur);
 $since=$ud['u_time'];

@@ -20,6 +20,19 @@ if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 
+/**
+ * ID of the logged-in chat whose statistics the current request may read, or null if not logged in.
+ */
+function statsUserId(): ?int {
+	if (session_status() == PHP_SESSION_NONE && isset($_COOKIE[session_name()])) {
+		session_start();
+	}
+	if (empty($_SESSION['angemeldet']) || empty($_SESSION['u_id'])) {
+		return null;
+	}
+	return (int)$_SESSION['u_id'];
+}
+
 function dbconnect(): PDO {
 	$port = intval($_ENV["DB_PORT"] ?? 0) ?: 3306;
 	$dsn = "mysql:host=" . $_ENV["DB_HOST"] . ";port=" . $port . ";dbname=" . $_ENV["DB_NAME"] . ";charset=utf8mb4";
