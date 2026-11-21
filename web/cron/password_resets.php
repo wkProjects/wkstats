@@ -13,7 +13,7 @@ const BATCH_SIZE = 100;              // requests per run, so a flood can't make 
 
 $siteUrl = siteUrl();
 if ($siteUrl === null) {
-	error_log("password_resets: COOLIFY_URL is not set, no reset mails sent");
+	error_log("password_resets: neither COOLIFY_URL nor DDEV_PRIMARY_URL is set, no reset mails sent");
 	exit(1);
 }
 
