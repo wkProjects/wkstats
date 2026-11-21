@@ -1,8 +1,6 @@
 <?php require("_header.inc.php"); ?>
 <?php
-//$toplist = dbquery("SELECT count(1)/90 as avg, logins.l_u_id, userData.u_server, userData.u_chat, userData.u_invisible, userProfiles.* FROM `logins` JOIN userData JOIN userProfiles ON logins.l_u_id = userData.u_id AND logins.l_u_id = userProfiles.u_id WHERE u_invisible = 0 AND l_valid=1 AND l_timestamp > NOW() - INTERVAL ".TOPLIST_DAYS." Day GROUP BY l_u_id ORDER BY avg DESC LIMIT 20");
-//$toplist = dbquery("SELECT count(1)/90 as avg, view_toplist.l_u_id, userData.u_server, userData.u_chat, userData.u_invisible, userProfiles.* FROM `view_toplist` JOIN userData JOIN userProfiles ON view_toplist.l_u_id = userData.u_id AND view_toplist.l_u_id = userProfiles.u_id WHERE u_invisible = 0 GROUP BY l_u_id ORDER BY avg DESC LIMIT 20");
-$toplist = dbquery("SELECT l.l_u_id, userData.u_server, userData.u_chat, userProfiles.*, COUNT(*) as logins, COUNT(*) / 90.0 as avg_daily_logins, ( SELECT COUNT(*) FROM logins l2 WHERE l2.l_u_id = userData.u_id AND l2.l_valid = 1 ) as total_logins FROM logins l INNER JOIN userData ON l.l_u_id = userData.u_id INNER JOIN userProfiles ON l.l_u_id = userProfiles.u_id WHERE l.l_timestamp >= NOW() - INTERVAL 90 DAY AND l.l_valid = 1 AND userData.u_invisible = 0 GROUP BY userData.u_id, userData.u_server, userData.u_chat ORDER BY logins DESC LIMIT 10;");
+$toplist = dbquery("SELECT l.l_u_id, userData.u_server, userData.u_chat, userData.u_page, userData.u_title, userData.u_name, COUNT(*) as logins, COUNT(*) / 90.0 as avg_daily_logins, ( SELECT COUNT(*) FROM logins l2 WHERE l2.l_u_id = userData.u_id AND l2.l_valid = 1 ) as total_logins FROM logins l INNER JOIN userData ON l.l_u_id = userData.u_id WHERE l.l_timestamp >= NOW() - INTERVAL 90 DAY AND l.l_valid = 1 AND userData.u_invisible = 0 GROUP BY userData.u_id, userData.u_server, userData.u_chat ORDER BY logins DESC LIMIT 10;");
 $ids = [];
 $entries = [];
 while ($entry = dbarray($toplist)) {

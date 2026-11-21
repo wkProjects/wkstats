@@ -8,7 +8,7 @@ if (!$err) {
     $data = dbarray($result);
     $U_ID = $data['u_id'];
 
-    $result_reg = dbquery("SELECT `u_time`,`u_name` FROM `userData` JOIN `userProfiles` ON (userData.u_id = userProfiles.u_id) WHERE userData.u_id = ?", [$U_ID]);
+    $result_reg = dbquery("SELECT `u_time`,`u_name` FROM `userData` WHERE `u_id` = ?", [$U_ID]);
     $data_reg = dbarray($result_reg);
     $reg = date("d.m.Y", $data_reg['u_time']);
     $name = $data_reg['u_name'];
