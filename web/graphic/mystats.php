@@ -112,7 +112,7 @@ switch ($_GET['s']) {
 }
 
 // GD resolves font paths itself, not via PHP's working directory, so this must be absolute.
-const FONT = __DIR__ . "/../../lib/pChart/tahoma.ttf";
+const FONT = __DIR__ . "/DejaVuSansCondensed.ttf";
 const FONTSIZE=9;
 if (!$err) {
     imagettftext($im, FONTSIZE, 0, 8, 15, $fcolor, FONT, "Statistik für:");
