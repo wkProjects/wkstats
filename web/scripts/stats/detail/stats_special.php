@@ -51,7 +51,7 @@ function refresh_special(int $U_ID,$d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$
 	$j=1;
 	$toplist="";
 	while ($data_top=dbarray($result_top)){
-		$toplist.="<tr class='hover_darkblue'><td style='width: 15px;'>".$j.".</td><td style='width: 295px;'>".$data_top['l_user']."</td><td>".$data_top['anzahl']."&nbsp;(".round((($data_top['anzahl']/$logins[0])*100),2)." %)</td></tr>";
+		$toplist.="<tr class='hover_darkblue'><td style='width: 15px;'>".$j.".</td><td style='width: 295px;'>".htmlspecialchars($data_top['l_user'])."</td><td>".$data_top['anzahl']."&nbsp;(".round((($data_top['anzahl']/$logins[0])*100),2)." %)</td></tr>";
 		$j++;
 	}
 	$op="	<div class='post'>
@@ -109,8 +109,6 @@ return $op;
 }
 
 ?>
-// Posts back to the URL this script was loaded from (keeps ?u_id= on the admin page)
-var special_url=<?=json_encode($_SERVER['REQUEST_URI'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES);?>;
 function refresh_special(){
 	var submit=document.getElementById("submit");
 	var params=new URLSearchParams();
@@ -119,7 +117,7 @@ function refresh_special(){
 	});
 	submit.disabled=true;
 	submit.value="Bitte warten...";
-	fetch(special_url, {method: "POST", body: params})
+	fetch("scripts/stats/detail/stats_special.php", {method: "POST", body: params})
 		.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
 		.then(show_special)
 		.catch(function () { alert("Fehler"); show_special(null); });

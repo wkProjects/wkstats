@@ -31,7 +31,10 @@ function showLogin($lid){
 		return "Dieser Login existiert nicht! Der User scheint sich gelöscht zu haben!";
 	}
 	$mode=($data['l_gast']==1)?"Gast":"Registrierter";
-	return "Der $x. Login erfolgte im Chat {$data['l_cid']} auf Server{$data['l_server']}, und zwar am ".date("d. F Y", $data['l_time'])." um ".date("H:i", $data['l_time'])." Uhr. Der User hieß {$data['l_user']} und war ein $mode!";
+	$cid=htmlspecialchars($data['l_cid']);
+	$server=(int)$data['l_server'];
+	$user=htmlspecialchars($data['l_user']);
+	return "Der $x. Login erfolgte im Chat $cid auf Server$server, und zwar am ".date("d. F Y", $data['l_time'])." um ".date("H:i", $data['l_time'])." Uhr. Der User hieß $user und war ein $mode!";
 }
 
 ?>

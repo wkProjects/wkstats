@@ -255,6 +255,11 @@ function showgraph(reg,guest) {
 	}
 	return graph;
 }
+function escape_html(str){
+	var div=document.createElement("div");
+	div.textContent=str;
+	return div.innerHTML;
+}
 function post_xml(url, params){
 	return fetch(url, {method: "POST", body: new URLSearchParams(params)})
 		.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
@@ -293,7 +298,7 @@ function refresh_toplist(){
 				tlstring[i]="";
 				tlusers=tldata[i].getElementsByTagName("user");
 				for (j=0;j<tlusers.length;j++){
-					tlstring[i]+="<tr><td style='width: 15px;'>"+tlusers[j].getAttribute("place")+".</td><td style='width: 295px;'>"+tlusers[j].firstChild.nodeValue+"</td><td>"+tlusers[j].getAttribute("num")+"&nbsp;("+String(round(((tlusers[j].getAttribute("num")/logins[i][0])*100),1))+"%)&nbsp;&nbsp;</td></tr>";
+					tlstring[i]+="<tr><td style='width: 15px;'>"+tlusers[j].getAttribute("place")+".</td><td style='width: 295px;'>"+escape_html(tlusers[j].firstChild.nodeValue)+"</td><td>"+tlusers[j].getAttribute("num")+"&nbsp;("+String(round(((tlusers[j].getAttribute("num")/logins[i][0])*100),1))+"%)&nbsp;&nbsp;</td></tr>";
 				}
 			}
 			var output="<table cellpadding='1' cellspacing='1'><tr><td class='most_logins_top'>Insgesamt:</td><td class='most_logins_top2'>Heute:</td></tr><tr><td valign='top'><table id='toplist_total'>"+tlstring[0]+"</table></td><td valign='top'><table id='toplist_today'>"+tlstring[1]+"</table></td></tr></table>";
