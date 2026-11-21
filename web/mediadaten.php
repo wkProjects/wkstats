@@ -1,5 +1,4 @@
 <?php
-error_reporting(0);
 require("_header.inc.php");
 $logins=$rlogins=$glogins=$tlogins=$trlogins=$tglogins=$chats=$quota=$rquota=$gquota=$day=$rday=$gday=array(0,0,0,0,0);
 $result=dbquery("SELECT * FROM `stats`");

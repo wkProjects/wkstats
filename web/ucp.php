@@ -1,5 +1,4 @@
 <?php
-error_reporting(0);
 require("_header.inc.php");
 if (!$_SESSION['angemeldet']){
 	require("_notloggedin.inc.php");
