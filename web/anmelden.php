@@ -1,4 +1,4 @@
-<?php 
+<?php
 error_reporting(0);
 require("_header.inc.php");
 $notice="";
@@ -64,7 +64,7 @@ switch (count($_POST)){
 			break;
 		}
 		$entry1=dbquery("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`) VALUES (?,?,?,?,?,?)", [$_POST['chatserver'], $_POST['chatname'], cryptpw($_POST['passwort1']), $_POST['email'], time(), $_POST['nickname']]);
-		$entry3=dbquery("INSERT INTO `userProfiles` (`u_banner`,`u_page`,`u_title`,`u_name`,`u_desc`) VALUES ('','','','','')");
+		$entry3=dbquery("INSERT INTO `userProfiles` (`u_page`,`u_title`,`u_name`,`u_desc`) VALUES ('','','','')");
 		$update=dbquery("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$_POST['chatserver']]);
 		if (!$entry1 || !$entry3 || !$update){
 			$notice="<p class='error_text'>Ein Datenbankfehler ist aufgetreten!</p>";
@@ -80,7 +80,7 @@ switch (count($_POST)){
 		<div class="post_content">
             <h3>Anmelden</h3>
             <p>Du kannst dich bei uns kostenlos registrieren.</p>
-            
+
             <?=$notice;?>
             <br />
             <form action="/anmelden" method="post">
@@ -89,12 +89,12 @@ switch (count($_POST)){
                         <td class="names" valign="top"><label for="nick">Nickname<span style="color:#F00;">*</span>:</label></td>
                         <td class="inputs" valign="top"><input type="text" name="nickname" value="" id="nick" maxlength="20" /></td>
                         <td class="description">Du brauchst einen Nicknamen, um dich bei uns einloggen zu können.</td>
-                    </tr> 
+                    </tr>
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="chatserver">Chatserver<span style="color:#F00;">*</span>:</label></td>
                         <td class="inputs" valign="top"><select size="1" id="chatserver" name="chatserver"><option value="1" selected="selected" >Server 1</option><option value="2">Server 2</option><option value="3">Server 3</option><option value="4">Server 4</option></select></td>
                         <td class="description">Wähle den Server auf dem dein Chat registriert ist.</td>
-                    </tr> 
+                    </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="chatname2">Chatname<span style="color:#F00;">*</span>:</label></td>
                         <td class="inputs" valign="top"><input type="text" name="chatname" value="" id="chatname2" maxlength="20" /></td>

@@ -46,7 +46,7 @@ $news = News::getNews(10);
 		<div class="post_head"></div>
 		<div class="post_content">
 			<h3>Was kann dieses Tool?</h3>
-			<p>Dieses Tool zeigt dir, was in deinem Chat, z.B. heute, los war. Zusätzlich zeigt es auch noch an, was in deinem Chat allgemein schon los war und welcher Nutzer am häufigsten einloggt (Insgesamt & Heute). Zusätzlich wird dein Chat mit Banner & allem was dazu gehört in eine Topliste der bestbesuchten Chats aufgenommen.</p>
+			<p>Dieses Tool zeigt dir, was in deinem Chat, z.B. heute, los war. Zusätzlich zeigt es auch noch an, was in deinem Chat allgemein schon los war und welcher Nutzer am häufigsten einloggt (Insgesamt & Heute). Zusätzlich wird dein Chat in eine Topliste der bestbesuchten Chats aufgenommen.</p>
 		</div>
 		<div class="post_foot"></div>
 	</div>

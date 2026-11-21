@@ -154,31 +154,6 @@ function checkmail($str) {
 	return dbrows($result)>0;
 }
 
-function checkbanner($banner){
-	if (safeUrl($banner)===""){
-		return "url";
-	}
-	if (!preg_match("/\.(gif|jpe?g|png)$/i", parse_url($banner, PHP_URL_PATH) ?? "")){
-		return "ext";
-	}else{
-/*		switch ($ext){
-			case "gif": $im=imagecreatefromgif($banner); break;
-			case "jpg": $im=imagecreatefromjpeg($banner); break;
-			case "png": $im=imagecreatefrompng($banner); break;
-		}*/
-		$im = imagecreatefromstring(file_get_contents($banner));
-		$width=@imagesx($im);
-		$height=@imagesy($im);
-		if ($width>500 || $height>100){
-			return "size";
-		}
-		if (empty($width) || empty($height)){
-			return "url";
-		}
-	}
-	return "ok";
-}
-
 function showgraph($x,$y) {
 	if ($x==0 && $y==0){
 		$graph = "<table style='width:320px;' cellspacing='0'><tr><td style='width:100%;border:1px solid #000;text-align:center;'><small style='font-weight: bold;'>Keine Logins gezählt :(</small></td></tr></table>";

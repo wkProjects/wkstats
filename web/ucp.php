@@ -8,16 +8,13 @@ if (!$_SESSION['angemeldet']){
 	die();
 }
 $stylelist = "";
-$resultData=dbquery("SELECT userData.u_id,u_pass,u_mail,u_style,u_invisible,u_banner,u_page,u_title,u_name,u_desc FROM `userData` JOIN `userProfiles` ON (userData.u_id=userProfiles.u_id) WHERE userData.u_id=?", [$_SESSION['u_id']]);
+$resultData=dbquery("SELECT userData.u_id,u_pass,u_mail,u_style,u_invisible,u_page,u_title,u_name,u_desc FROM `userData` JOIN `userProfiles` ON (userData.u_id=userProfiles.u_id) WHERE userData.u_id=?", [$_SESSION['u_id']]);
 $data=dbarray($resultData);
 $notice=[
 "diffpass" => "<p class='error_text'>Die Passwörter sind nicht identisch!</p>",
 "invmail" => "<p class='error_text'>Deine E-Mail-Addresse hat kein gültiges Format!</p>",
 "invlogin" => "<p class='error_text'>Die Loginseiten-URL konnte nicht gefunden werden.</p>",
 "invpass" => "<p class='error_text'>Das angegebene Passwort ist falsch.</p>",
-"invbext" => "<p class='error_text'>Ungültige Dateiendung!</p>",
-"invburl" => "<p class='error_text'>Banner-URL nicht erreichbar!</p>",
-"invbsize" => "<p class='error_text'>Der Banner ist zu groß!</p>",
 "reserr" => "<p class='error_text'>Fehler beim Löschen der Statistiken!</p>",
 "delerr" => "<p class='error_text'>Beim Löschen ist ein Fehler aufgetreten!</p>",
 "dblmail" => "<p class='error_text'>Diese eMail-Addresse wird bereits verwendet!</p>",
@@ -66,22 +63,6 @@ switch (count($_POST)){
 		}
 	}
 
-	//Banner?
-	if (!$_POST['bild']){
-		$banner="";
-	}else{
-		$b=checkbanner($_POST['bild']);
-		if ($b=="ext"){
-			redirect(URL."ucp/invbext");
-		}elseif ($b=="url"){
-			redirect(URL."ucp/invburl");
-		}elseif ($b=="size"){
-			redirect(URL."ucp/invbsize");
-		}else{
-			$banner=$_POST['bild'];
-		}
-	}
-
 	//Reset?
 	if ($_POST['reset1']==1 && $_POST['reset2']==1 && $_POST['reset3']==1){
 		$update2=dbquery("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $_SESSION['u_id']]);
@@ -115,7 +96,7 @@ switch (count($_POST)){
 		redirect(URL."ucp/dblmail");
 	}
 	$entry=dbquery("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, (int)$_POST['style'], $_SESSION['u_id']]);
-	$entry2=dbquery("UPDATE `userProfiles` SET `u_page`=?,`u_banner`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$url, $banner, strip_tags($_POST['title']), $_POST['cname'], strip_tags($_POST['desc']), $_SESSION['u_id']]);
+	$entry2=dbquery("UPDATE `userProfiles` SET `u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$url, strip_tags($_POST['title']), $_POST['cname'], strip_tags($_POST['desc']), $_SESSION['u_id']]);
 
 	if (!$entry || !$entry2){
 		redirect(URL."ucp/dberr");
@@ -173,13 +154,6 @@ switch (count($_POST)){
                         <td class="inputs" valign="top"><input type="text" name="cname" value="<?=e($data["u_name"]);?>" id="cname" maxlength="12"/></td>
                         <td class="description">Dein Chatname wird auf den Statistik- und Verlaufsgraphiken für deine Homepage angezeigt.</td>
                     </tr>
-<!--
-                    <tr class="hover tab1">
-                        <td class="names" valign="top"><label for="bild">Banner:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="bild" value="<?=e($data["u_banner"]);?>" id="bild" /></td>
-                        <td class="description">Du kannst in der Topliste einen Banner von dir anzeigen. Erlaubte Endungen: jpg,gif,png; Maximale Größe: 468*60px</td>
-                    </tr>
--->
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="desc">Beschreibung:</label></td>
                         <td class="inputs" valign="top"><textarea name="desc" id="desc" data-maxlength="500"><?=e($data['u_desc']);?></textarea></td>
