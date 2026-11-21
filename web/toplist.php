@@ -1,15 +1,8 @@
 <?php
-use WkStats\Database;
 use WkStats\Toplist;
 require("_header.inc.php"); ?>
 <?php
-$toplist = Database::query("SELECT l.l_u_id, userData.u_server, userData.u_chat, userData.u_page, userData.u_title, userData.u_name, COUNT(*) as logins, COUNT(*) / 90.0 as avg_daily_logins, ( SELECT COUNT(*) FROM logins l2 WHERE l2.l_u_id = userData.u_id AND l2.l_valid = 1 ) as total_logins FROM logins l INNER JOIN userData ON l.l_u_id = userData.u_id WHERE l.l_timestamp >= NOW() - INTERVAL 90 DAY AND l.l_valid = 1 AND userData.u_invisible = 0 GROUP BY userData.u_id, userData.u_server, userData.u_chat ORDER BY logins DESC LIMIT 10;");
-$ids = [];
-$entries = [];
-while ($entry = Database::fetch($toplist)) {
-  $entries[$entry['l_u_id']] = $entry;
-}
-
+$entries = Toplist::top();
 ?>
 <div id="content">
 	<div id="eintraege">
@@ -26,7 +19,7 @@ while ($entry = Database::fetch($toplist)) {
 						$url = Toplist::chatUrl($entry['u_server'], $entry['u_chat'], $entry['u_page']);
 						$title = Toplist::chatTitle($entry['u_server'], $entry['u_chat'], $entry['u_title']);
 						$name = Toplist::chatName($entry['u_server'], $entry['u_chat'], $entry['u_name']);
-//					?>
+					?>
 					<tr class="hover_blue">
 						<td><?=$i++?>.</td>
 						<td>

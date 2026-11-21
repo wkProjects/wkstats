@@ -13,6 +13,14 @@ final class CountingAndEmbedsTest extends WebTestCase
         return md5(TestDatabase::NICK . '%1%testchat');
     }
 
+    public function testStoredKeysMatchTheOldFormulaAndUseTheIndex(): void
+    {
+        // The migration fills u_embed_key with MD5(CONCAT_WS(...)); new accounts get Embed::key()
+        $this->assertNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_embed_key <> MD5(CONCAT_WS('%', u_nick, u_server, u_chat))"));
+        $plan = TestDatabase::row("EXPLAIN SELECT u_id FROM userData WHERE u_embed_key = ?", [self::key()]);
+        $this->assertSame('embed_key', $plan['key']);
+    }
+
     public function testCountsLoginFromChat(): void
     {
         $before = (int)TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID])['n'];
@@ -36,10 +44,23 @@ final class CountingAndEmbedsTest extends WebTestCase
 
     public function testTextOutput(): void
     {
-        $response = $this->browser->get('textausgabe.php?u=' . self::key() . '&mode=all');
-        $this->assertOk($response);
-        $expected = TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?", [TestDatabase::USER_ID])['n'];
-        $this->assertSame("document.write('$expected');", trim($response->body));
+        $sql = "SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?";
+        $today = " AND l_timestamp >= CURRENT_DATE()";
+        $variants = [
+            'mode=all' => $sql,
+            'mode=reg' => "$sql AND l_gast = 0",
+            'mode=guest' => "$sql AND l_gast = 1",
+            'mode=all&today=today' => $sql . $today,
+            'mode=reg&today=today' => "$sql AND l_gast = 0" . $today,
+            'mode=guest&today=today' => "$sql AND l_gast = 1" . $today,
+        ];
+        foreach ($variants as $query => $countSql) {
+            $response = $this->browser->get('textausgabe.php?u=' . self::key() . '&' . $query);
+            $this->assertOk($response, $query);
+            $expected = TestDatabase::row($countSql, [TestDatabase::USER_ID])['n'];
+            $this->assertSame("document.write('$expected');", trim($response->body), $query);
+            $this->assertSame('public, max-age=60', $response->header('Cache-Control'), $query);
+        }
         $this->assertStringContainsString('Ungültiger Chat', $this->browser->get('textausgabe.php?u=nope&mode=all')->body);
     }
 
@@ -50,5 +71,11 @@ final class CountingAndEmbedsTest extends WebTestCase
         $this->assertSame(200, $response->status);
         $this->assertSame('image/png', $response->header('Content-Type'));
         $this->assertNotFalse(@imagecreatefromstring($response->body), 'valid image');
+        $this->assertSame('public, max-age=60', $response->header('Cache-Control'));
+
+        // Unknown key and missing colour still give an image ("Ungültiger Benutzer!")
+        $unknown = $this->browser->get('graphic/mystats.php?u=' . str_repeat('0', 32));
+        $this->assertClean($unknown);
+        $this->assertSame('image/png', $unknown->header('Content-Type'));
     }
 }

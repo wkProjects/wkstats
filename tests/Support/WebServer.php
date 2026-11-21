@@ -41,6 +41,8 @@ final class WebServer
             '-d', 'error_log=' . $this->errorLog,
             '-d', 'variables_order=EGPCS',
             '-d', 'short_open_tag=0',
+            // No APCu cache: cached counts would survive the database reset between test classes
+            '-d', 'apc.enabled=0',
         ];
 
         // Every value the code reads is set, so a local .env can't fill in anything (Dotenv doesn't overwrite)

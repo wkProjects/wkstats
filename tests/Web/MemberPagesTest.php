@@ -37,6 +37,23 @@ final class MemberPagesTest extends WebTestCase
         $this->assertStringContainsString('<a href="https://example.org" title="Link">Link</a>', $body);
     }
 
+    public function testChatOfTheWeek(): void
+    {
+        // The test chat doesn't exist at Webkicks, so the online count is unknown and its row is left out
+        $body = $this->browser->get('index.php')->body;
+        $this->assertStringContainsString('Chat der Woche', $body);
+        $this->assertStringContainsString('<strong>' . TestDatabase::NICK . '</strong>', $body);
+        $this->assertStringNotContainsString('Momentan online', $body);
+    }
+
+    public function testEmbedCodesUseTheStoredKey(): void
+    {
+        $key = TestDatabase::row("SELECT u_embed_key FROM userData WHERE u_id = ?", [TestDatabase::USER_ID])['u_embed_key'];
+        $body = $this->browser->get('codes.php')->body;
+        $this->assertStringContainsString("textausgabe/$key/all", $body);
+        $this->assertStringContainsString("graphic/{$key}_aqua.png", $body);
+    }
+
     public function testProfileValuesAreEscaped(): void
     {
         $body = $this->browser->get('ucp.php')->body;

@@ -1,4 +1,6 @@
 <?php
+use WkStats\Embed;
+
 require("_header.inc.php");
 if (empty($_SESSION['angemeldet'])){
     require("_notloggedin.inc.php");
@@ -6,7 +8,7 @@ if (empty($_SESSION['angemeldet'])){
     require("_footer.inc.php");
     die();
 }
-$userstring=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']);
+$userstring=e(Embed::keyOf((int)$_SESSION['u_id']));
 ?>
 <script type="text/javascript" src="scripts/codes.js"></script>
 <div id="content">
@@ -45,7 +47,7 @@ $userstring=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_c
         <h3>Textanzeige der eingeloggten User heute</h3>
         <p>Dieses Script zeigt euch als Text an, wieviele User sich heute schon in den Chat eingeloggt haben. Die Schriftfarbe, Größe usw. ist durch HTML anpassbar (passiert in der Regel automatisch).</p>
 
-        <textarea cols="80" rows="5" class="scripts"><script type="text/javascript" src="<?=URL?>textausgabe/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']);?>/all/today/"></script></textarea>
+        <textarea cols="80" rows="5" class="scripts"><script type="text/javascript" src="<?=URL?>textausgabe/<?=$userstring?>/all/today/"></script></textarea>
 		<p>Um diese Daten aufzuteilen, ersetze "all" durch "reg", um nur die Zahl der Registrierten auszugeben, oder "guest", um nur die Gäste auszugeben.</p>
 	</div>
     <div class="post_foot"></div>
@@ -57,7 +59,7 @@ $userstring=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_c
         <h3>Textanzeige der eingeloggten User insgesamt</h3>
         <p>Zeigt euch an, wieviele User sich seit eurer Registrierung bei wkstats.de eingeloggt haben.</p>
 
-		<textarea cols="80" rows="5" class="scripts"><script type="text/javascript" src="<?=URL?>textausgabe/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']);?>/all"></script></textarea>
+		<textarea cols="80" rows="5" class="scripts"><script type="text/javascript" src="<?=URL?>textausgabe/<?=$userstring?>/all"></script></textarea>
 		<p>Um diese Daten aufzuteilen, ersetze "all" durch "reg", um nur die Zahl der Registrierten auszugeben, oder "guest", um nur die Gäste auszugeben.</p>
 	</div>
     <div class="post_foot"></div>
@@ -90,11 +92,11 @@ $userstring=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_c
         </select>
         <br /><br />
         <div style="width: 260px; margin: auto;">
-        <img src="<?=URL?>graphic/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat']); ?>_aqua.png" id="test" style="width: 250px; height: 100px;" />
+        <img src="<?=URL?>graphic/<?=$userstring?>_aqua.png" id="test" style="width: 250px; height: 100px;" />
         </div>
         <br />
         <b>Dein Code:</b><br />
-        <code id="code">&lt;img src='<?=URL?>graphic/<?=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_chat'])?>_aqua.png' alt='' /&gt;</code>
+        <code id="code">&lt;img src='<?=URL?>graphic/<?=$userstring?>_aqua.png' alt='' /&gt;</code>
     </div>
     <div class="post_foot"></div>
 </div>

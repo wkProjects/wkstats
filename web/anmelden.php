@@ -1,6 +1,7 @@
 <?php
 use WkStats\Accounts;
 use WkStats\Database;
+use WkStats\Embed;
 use WkStats\Password;
 
 require("_header.inc.php");
@@ -81,7 +82,7 @@ switch (count($_POST)){
 			break;
 		}
 		Database::transaction(function () use ($in) {
-			Database::query("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`) VALUES (?,?,?,?,?,?,'')", [$in('chatserver'), $in('chatname'), Password::hash($in('passwort1')), $in('email'), time(), $in('nickname')]);
+			Database::query("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)", [$in('chatserver'), $in('chatname'), Password::hash($in('passwort1')), $in('email'), time(), $in('nickname'), Embed::key($in('nickname'), $in('chatserver'), $in('chatname'))]);
 			Database::query("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$in('chatserver')]);
 		});
 		$notice="<p class='ok_text'>Die Registrierung war erfolgreich!</p>";

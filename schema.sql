@@ -180,7 +180,8 @@ CREATE TABLE `userData` (
   `u_reset_hash` char(64) DEFAULT NULL,
   `u_reset_expires` int(11) DEFAULT NULL,
   `u_login_failures` int(11) NOT NULL DEFAULT 0,
-  `u_login_locked_until` int(11) DEFAULT NULL
+  `u_login_locked_until` int(11) DEFAULT NULL,
+  `u_embed_key` char(32) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=1;
 
 --
@@ -265,7 +266,8 @@ ALTER TABLE `userData`
   ADD PRIMARY KEY (`u_id`),
   ADD UNIQUE KEY `nick` (`u_nick`),
   ADD KEY `idx_users_invisible` (`u_invisible`,`u_id`),
-  ADD KEY `idx_reset_hash` (`u_reset_hash`);
+  ADD KEY `idx_reset_hash` (`u_reset_hash`),
+  ADD UNIQUE KEY `embed_key` (`u_embed_key`);
 
 --
 -- AUTO_INCREMENT für exportierte Tabellen

@@ -3,6 +3,7 @@
 namespace WkStats\Tests\Support;
 
 use PDO;
+use WkStats\Embed;
 use WkStats\Password;
 
 /** Creates the test database from schema.sql and fills it with a small, known data set. */
@@ -47,9 +48,9 @@ final class TestDatabase
             $pdo->prepare("INSERT INTO stats (s_server, s_logins, s_rlogins, s_glogins, s_chats, s_tlogins, s_trlogins, s_tglogins) VALUES (?,?,?,?,?,?,?,?)")
                 ->execute([(string)$server, $chats * 10, $chats * 8, $chats * 2, $chats, 3, 2, 1]);
         }
-        $insertUser = $pdo->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_title, u_name, u_page) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
-        $insertUser->execute([self::USER_ID, self::NICK, 1, 'testchat', Password::hash(self::PASSWORD), 'tester@example.org', $now - 400 * 86400, 'Beschreibung <b>fett</b>', 'Test & Co', 'Testchat', 'https://example.org/login?a=1&b=2']);
-        $insertUser->execute([self::OTHER_USER_ID, self::OTHER_NICK, 2, 'anderer', Password::hash('anderes123'), '', $now - 100 * 86400, '', '', '', '']);
+        $insertUser = $pdo->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_title, u_name, u_page, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
+        $insertUser->execute([self::USER_ID, self::NICK, 1, 'testchat', Password::hash(self::PASSWORD), 'tester@example.org', $now - 400 * 86400, 'Beschreibung <b>fett</b>', 'Test & Co', 'Testchat', 'https://example.org/login?a=1&b=2', Embed::key(self::NICK, 1, 'testchat')]);
+        $insertUser->execute([self::OTHER_USER_ID, self::OTHER_NICK, 2, 'anderer', Password::hash('anderes123'), '', $now - 100 * 86400, '', '', '', '', Embed::key(self::OTHER_NICK, 2, 'anderer')]);
 
         $insertLogin = $pdo->prepare("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_time, l_timestamp, l_valid) VALUES (?,?,?,?,?,?,FROM_UNIXTIME(?),1)");
         // [account, server, chat, nickname, guest, days ago]
@@ -66,6 +67,7 @@ final class TestDatabase
             $insertLogin->execute([$uid, $server, $chat, $user, (string)$guest, $t, $t]);
         }
         $pdo->prepare("INSERT INTO statsMonth (day, logins) VALUES (?, 10)")->execute([date('Y_m_d', $now)]);
+        $pdo->prepare("INSERT INTO cotd (c_u_id, c_time) VALUES (?, ?)")->execute([self::USER_ID, $now - 86400]);
         $pdo->prepare("INSERT INTO news (n_author, n_time, n_title, n_content) VALUES (?,?,?,?)")
             ->execute([self::USER_ID, $now - 3600, 'Testnews', "Erste Zeile :-)\n[url=https://example.org]Link[/url]"]);
     }
