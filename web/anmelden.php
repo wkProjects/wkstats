@@ -24,6 +24,10 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Es wurden nicht alle notwendigen Felder ausgefüllt!</p>";
 			break;
 		}
+		if (!preg_match('/^[1-4]$/', (string)$_POST['chatserver']) || !preg_match('/^[a-zA-Z0-9_\-]{2,20}$/', (string)$_POST['chatname'])){
+			$notice="<p class='error_text'>Der Chat konnte nicht gefunden werden!</p>";
+			break;
+		}
 		$lp=file("http://server".$_POST['chatserver'].".webkicks.de/".$_POST['chatname']);
 		if (!$lp){
 			$notice="<p class='error_text'>Der Chat konnte nicht gefunden werden!</p>";

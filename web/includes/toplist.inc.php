@@ -1,15 +1,17 @@
 <?php
 const TOPLIST_DAYS = 90;
 
+// All three return HTML-escaped strings, ready for output.
 function generateChatUrl($server, $cid, $page="") {
-    return !empty($page) ? htmlentities($page) : "https://server$server.webkicks.de/$cid/";
+    $page = safeUrl($page);
+    return e($page !== "" ? $page : "https://server".(int)$server.".webkicks.de/".rawurlencode($cid)."/");
 }
 
 function generateChatTitle($server, $cid, $title="") {
-    return !empty($title) ? htmlentities($title) : "server$server / $cid";
+    return !empty($title) ? e($title) : e("server$server / $cid");
 }
 
 function generateChatName($server, $cid, $name="") {
-    return !empty($name) ? htmlentities($name) : "server$server / $cid";
+    return !empty($name) ? e($name) : e("server$server / $cid");
 }
 

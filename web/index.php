@@ -28,7 +28,7 @@ $news = News::getNews(10);
 			<h3><?=$n->getTitle()?></h3>
 			<p><?=$n->getContent()?></p>
 			<p>&nbsp;</p>
-			<p class="time"><?=$n->getDate()?> von <span class="nick"><?=$n->getAuthor()?></span></p>
+			<p class="time"><?=$n->getDate()?> von <span class="nick"><?=e($n->getAuthor())?></span></p>
 		</div>
 		<div class="post_foot"></div>
 	</div>

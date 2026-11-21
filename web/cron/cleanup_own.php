@@ -5,7 +5,8 @@ require("../includes/functions.inc.php");
 $i=0;
 $users=dbquery("SELECT `u_id`,`u_page` FROM `userProfiles` WHERE `u_page`!='' ORDER BY `u_id`");
 while ($data=dbarray($users)){
-	$chat=@file_get_contents($data['u_page']);
+	$page=safeUrl($data['u_page']);
+	$chat=($page==='') ? false : @file_get_contents($page);
 	if (empty($chat) || !$chat){
 		$clean=dbquery("UPDATE `userProfiles` SET `u_page`='' WHERE `u_id`=?", [$data['u_id']]);
 		if (!$clean){

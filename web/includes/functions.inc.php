@@ -103,6 +103,26 @@ function convertByte($num){
 	}
 }
 
+/**
+ * Escape a value for HTML text and attributes. Existing entities are kept as they are,
+ * because older rows (e.g. u_page) were stored already entity-encoded.
+ */
+function e($value): string {
+	return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+}
+
+/**
+ * Return $url if it is a valid http(s) URL, otherwise "". Blocks javascript:, data:,
+ * file paths and PHP stream wrappers (php://, phar:// ...) for links and server-side fetches.
+ */
+function safeUrl($url): string {
+	$url = trim(html_entity_decode((string)$url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+	if (!preg_match('~^https?://~i', $url) || filter_var($url, FILTER_VALIDATE_URL) === false) {
+		return "";
+	}
+	return $url;
+}
+
 function redirect($location, $script = true) {
 	if (!$script) {
 		header("Location: ".str_replace("&amp;", "&", $location));
@@ -135,9 +155,10 @@ function checkmail($str) {
 }
 
 function checkbanner($banner){
-	preg_match_all("/(gif)|(jpg)|(png)$/i",$banner,$ext1);
-	$ext=strtolower($ext1[0][0]);
-	if ($ext==""){
+	if (safeUrl($banner)===""){
+		return "url";
+	}
+	if (!preg_match("/\.(gif|jpe?g|png)$/i", parse_url($banner, PHP_URL_PATH) ?? "")){
 		return "ext";
 	}else{
 /*		switch ($ext){
