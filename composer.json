@@ -1,11 +1,15 @@
 {
   "require": {
-    "php": ">=8.4",
+    "php": ">=8.5",
     "ext-gd": "*",
     "ext-pdo": "*",
     "ext-pdo_mysql": "*",
     "vlucas/phpdotenv": "^5.0",
     "symfony/mailer": "^8.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^12",
+    "phpstan/phpstan": "^2"
   },
   "autoload": {
     "psr-4": {
@@ -15,14 +19,16 @@
       "src/helpers.php"
     ]
   },
-  "require-dev": {
-    "phpunit/phpunit": "^12",
-    "phpstan/phpstan": "^2"
-  },
   "autoload-dev": {
     "psr-4": {
       "WkStats\\Tests\\": "tests/"
     }
+  },
+  "config": {
+    "platform": {
+      "php": "8.5"
+    },
+    "sort-packages": true
   },
   "scripts": {
     "lint": "find bootstrap.php src web tests -name '*.php' -print0 | xargs -0 -n1 php -l -d short_open_tag=0 > /dev/null",
