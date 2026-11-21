@@ -19,3 +19,16 @@ function imposeMaxLength(Object, MaxLen){
 		return false;
 	}
 }
+document.addEventListener("DOMContentLoaded", function(){
+	document.querySelectorAll("[data-segment]").forEach(function(link){
+		link.addEventListener("click", function(e){
+			e.preventDefault();
+			segment(link.dataset.segment);
+		});
+	});
+	document.querySelectorAll("textarea[data-maxlength]").forEach(function(area){
+		area.addEventListener("keyup", function(){
+			imposeMaxLength(area, parseInt(area.dataset.maxlength, 10));
+		});
+	});
+});

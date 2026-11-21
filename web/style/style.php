@@ -159,7 +159,7 @@ a:hover {
 }
 li.navi {
     float: left;
-	width: <?=floor(100/$_GET['anzahl']);?>%;
+	width: <?=floor(100/max(1, (int)($_GET['anzahl'] ?? 1)));?>%;
     list-style-type: none;
 }
 

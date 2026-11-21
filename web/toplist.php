@@ -20,15 +20,6 @@ while ($entry = dbarray($toplist)) {
 				<br />
 				<table style="border: 0px; width: 100%" cellpadding="1" cellspacing="1">
 					<tr><th valign="top" width="15%">Platz</th><th valign="top" width="65%">Link</th><th valign="top" width="20%">Logins pro Tag (Gesamt)</th></tr>
-								<!--
-if(false && banner!=""){
-                        link="<a href=""+link+"" target="_blank"><img src=""+banner+"" alt=""+titel+"" class="topliste_image" width="468px" height="60px"/><br />"+titel+"</a>";
-                }else{
-                        link="<div class="no_banner"><span class="top_no_banner"><a href=""+link+"" target="_blank">"+chat+"</a></span><br /></div><a href=""+link+"" target="_blank">"+titel+"</a>";
-                }
-                con+="<tr class="hover_blue"><td>"+id2+pos+".</td><td>"+link+"</td><td>"+stats+"</td></tr><tr class="platzhalter"><td></td><td></td><td></td></tr>";
-
--->
 					<?php $i = 1; foreach($entries as $entry): ?>
 					<?php
 						$url = generateChatUrl($entry['u_server'], $entry['u_chat'], $entry['u_page']);

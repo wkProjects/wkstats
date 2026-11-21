@@ -6,16 +6,22 @@ require("../../../includes/functions.inc.php");
 
 // AJAX request: return the statistics as an HTML fragment
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	$U_ID=statsUserId();
+	if ($U_ID === null) {
+		http_response_code(403);
+		exit;
+	}
 	header("Content-Type: text/html; charset=utf-8");
 	$p=function ($k) { return (int)($_POST[$k] ?? 0); };
-	echo refresh_special($p('f_d'),$p('f_m'),$p('f_y'),$p('f_h'),$p('f_mi'),$p('f_s'),$p('t_d'),$p('t_m'),$p('t_y'),$p('t_h'),$p('t_mi'),$p('t_s'),(string)($_POST['tlnum'] ?? ''));
+	echo refresh_special($U_ID,$p('f_d'),$p('f_m'),$p('f_y'),$p('f_h'),$p('f_mi'),$p('f_s'),$p('t_d'),$p('t_m'),$p('t_y'),$p('t_h'),$p('t_mi'),$p('t_s'),(string)($_POST['tlnum'] ?? ''));
 	exit;
 }
-header("Content-Type: text/javascript");
+http_response_code(405);
+exit;
 
-function refresh_special($d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
 
-	$U_ID=(array_key_exists('u_id', $_GET) && is_numeric($_GET['u_id']))?$_GET['u_id']:$_SESSION['u_id'];
+function refresh_special(int $U_ID,$d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
+
 	$ur=dbquery("SELECT `u_time` FROM `userData` WHERE `u_id`=?", [$U_ID]);
 	$ud=dbarray($ur);
 	$since=$ud['u_time'];
@@ -47,7 +53,7 @@ function refresh_special($d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
 	$j=1;
 	$toplist="";
 	while ($data_top=dbarray($result_top)){
-		$toplist.="<tr class='hover_darkblue'><td style='width: 15px;'>".$j.".</td><td style='width: 295px;'>".$data_top['l_user']."</td><td>".$data_top['anzahl']."&nbsp;(".round((($data_top['anzahl']/$logins[0])*100),2)." %)</td></tr>";
+		$toplist.="<tr class='hover_darkblue'><td style='width: 15px;'>".$j.".</td><td style='width: 295px;'>".htmlspecialchars($data_top['l_user'])."</td><td>".$data_top['anzahl']."&nbsp;(".round((($data_top['anzahl']/$logins[0])*100),2)." %)</td></tr>";
 		$j++;
 	}
 	$op="	<div class='post'>
@@ -104,25 +110,3 @@ function refresh_special($d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
 return $op;
 }
 
-?>
-// Posts back to the URL this script was loaded from (keeps ?u_id= on the admin page)
-var special_url=<?=json_encode($_SERVER['REQUEST_URI'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES);?>;
-function refresh_special(){
-	var submit=document.getElementById("submit");
-	var params=new URLSearchParams();
-	["f_d","f_m","f_y","f_h","f_mi","f_s","t_d","t_m","t_y","t_h","t_mi","t_s","tlnum"].forEach(function (id) {
-		params.append(id, document.getElementById(id).value);
-	});
-	submit.disabled=true;
-	submit.value="Bitte warten...";
-	fetch(special_url, {method: "POST", body: params})
-		.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-		.then(show_special)
-		.catch(function () { alert("Fehler"); show_special(null); });
-}
-function show_special(op){
-	var submit=document.getElementById("submit");
-	if (op!==null) document.getElementById("specialstats").innerHTML=op;
-	submit.disabled=false;
-	submit.value="Zeig mir meine Statistiken!";
-}

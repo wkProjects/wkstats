@@ -2,7 +2,11 @@
 header('Content-type: text/xml');
 require("../../../includes/functions.inc.php");
 $tlnum=$_POST['tlnum']?intval($_POST['tlnum']):10;
-$U_ID=(empty($_POST['id']))?$_SESSION['u_id']:$_POST['id'];
+$U_ID=statsUserId();
+if ($U_ID === null) {
+	http_response_code(403);
+	exit;
+}
 $ur=dbquery("SELECT `u_time` FROM `userData` WHERE `u_id`=?", [$U_ID]);
 $ud=dbarray($ur);
 $since=$ud['u_time'];
@@ -30,12 +34,12 @@ $i=$j=1;
 <stats>
 <toplist type="total">
 <?php while ($data_top_total=dbarray($result_top_total)): ?>
-	<user place="<?= $i ?>" num="<?= $data_top_total['anzahl'] ?>"><?= $data_top_total['l_user'] ?></user>
+	<user place="<?= $i ?>" num="<?= $data_top_total['anzahl'] ?>"><?= htmlspecialchars($data_top_total['l_user'], ENT_QUOTES | ENT_XML1) ?></user>
 <?php $i++; endwhile; ?>
 </toplist>
 <toplist type="today">
 <?php while ($data_top_heute=dbarray($result_top_heute)): ?>
-	<user place="<?= $j ?>" num="<?= $data_top_heute['anzahl'] ?>"><?= $data_top_heute['l_user'] ?></user>
+	<user place="<?= $j ?>" num="<?= $data_top_heute['anzahl'] ?>"><?= htmlspecialchars($data_top_heute['l_user'], ENT_QUOTES | ENT_XML1) ?></user>
 <?php $j++; endwhile; ?>
 </toplist>
 </stats>

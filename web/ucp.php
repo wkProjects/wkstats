@@ -8,16 +8,13 @@ if (!$_SESSION['angemeldet']){
 	die();
 }
 $stylelist = "";
-$resultData=dbquery("SELECT userData.u_id,u_pass,u_mail,u_style,u_invisible,u_banner,u_page,u_title,u_name,u_desc FROM `userData` JOIN `userProfiles` ON (userData.u_id=userProfiles.u_id) WHERE userData.u_id=?", [$_SESSION['u_id']]);
+$resultData=dbquery("SELECT userData.u_id,u_pass,u_mail,u_style,u_invisible,u_page,u_title,u_name,u_desc FROM `userData` JOIN `userProfiles` ON (userData.u_id=userProfiles.u_id) WHERE userData.u_id=?", [$_SESSION['u_id']]);
 $data=dbarray($resultData);
 $notice=[
 "diffpass" => "<p class='error_text'>Die Passwörter sind nicht identisch!</p>",
 "invmail" => "<p class='error_text'>Deine E-Mail-Addresse hat kein gültiges Format!</p>",
 "invlogin" => "<p class='error_text'>Die Loginseiten-URL konnte nicht gefunden werden.</p>",
 "invpass" => "<p class='error_text'>Das angegebene Passwort ist falsch.</p>",
-"invbext" => "<p class='error_text'>Ungültige Dateiendung!</p>",
-"invburl" => "<p class='error_text'>Banner-URL nicht erreichbar!</p>",
-"invbsize" => "<p class='error_text'>Der Banner ist zu groß!</p>",
 "reserr" => "<p class='error_text'>Fehler beim Löschen der Statistiken!</p>",
 "delerr" => "<p class='error_text'>Beim Löschen ist ein Fehler aufgetreten!</p>",
 "dblmail" => "<p class='error_text'>Diese eMail-Addresse wird bereits verwendet!</p>",
@@ -60,27 +57,9 @@ switch (count($_POST)){
 	if (!$_POST['custom']){
 		$url="";
 	}else{
-		$lp=file($_POST['custom']);
-		if (!$lp){
+		$url=safeUrl($_POST['custom']);
+		if ($url==="" || !@file($url)){
 			redirect(URL."ucp/invlogin");
-		}else{
-			$url=strip_tags($_POST['custom']);
-		}
-	}
-
-	//Banner?
-	if (!$_POST['bild']){
-		$banner="";
-	}else{
-		$b=checkbanner($_POST['bild']);
-		if ($b=="ext"){
-			redirect(URL."ucp/invbext");
-		}elseif ($b=="url"){
-			redirect(URL."ucp/invburl");
-		}elseif ($b=="size"){
-			redirect(URL."ucp/invbsize");
-		}else{
-			$banner=$_POST['bild'];
 		}
 	}
 
@@ -101,8 +80,8 @@ switch (count($_POST)){
 		if ($res1 && $res3 && $res4){
 			unset($_SESSION);
 			session_destroy();
-			echo "<script language='JavaScript' type='text/javascript'>alert('Loeschung erfolgreich!');</script>";
-			redirect(URL);
+			echo "<meta http-equiv=\"refresh\" content=\"3;url=".htmlspecialchars(URL)."\" /><p>Löschung erfolgreich! Du wirst gleich weitergeleitet.</p>";
+			exit;
 		}else{
 			redirect(URL."ucp/delerr");
 			break;
@@ -116,8 +95,8 @@ switch (count($_POST)){
 	if ($data['u_mail'] != $_POST['email'] && checkmail($mail)){
 		redirect(URL."ucp/dblmail");
 	}
-	$entry=dbquery("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, $_POST['style'], $_SESSION['u_id']]);
-	$entry2=dbquery("UPDATE `userProfiles` SET `u_page`=?,`u_banner`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [htmlentities($url), $banner, strip_tags($_POST['title']), $_POST['cname'], strip_tags($_POST['desc']), $_SESSION['u_id']]);
+	$entry=dbquery("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, (int)$_POST['style'], $_SESSION['u_id']]);
+	$entry2=dbquery("UPDATE `userProfiles` SET `u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$url, strip_tags($_POST['title']), $_POST['cname'], strip_tags($_POST['desc']), $_SESSION['u_id']]);
 
 	if (!$entry || !$entry2){
 		redirect(URL."ucp/dberr");
@@ -137,12 +116,12 @@ switch (count($_POST)){
             <br />
             <form method="post">
                 <?=array_key_exists('note', $_GET) ? $notice[$_GET['note']] : ""?>
-				<a href="#" onclick="segment('password');return false;" id="passwordlink">Daten</a><br />
+				<a href="#" data-segment="password" id="passwordlink">Daten</a><br />
 				<div id="password" style="display:none;">
 				<table class="ucp">
 					<tr class="hover tab2">
                         <td class="names" valign="top"><label for="mail">Email:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="email" value="<?=$data["u_mail"];?>" id="mail" /></td>
+                        <td class="inputs" valign="top"><input type="text" name="email" value="<?=e($data["u_mail"]);?>" id="mail" /></td>
                         <td class="description">Wenn du deine eMail-Addresse ändern möchtest, musst du dich anschließend neu freischalten.</td>
                     </tr>
                     <tr class="hover tab1">
@@ -157,39 +136,32 @@ switch (count($_POST)){
                     </tr>
 				</table>
 				</div>
-               	<a href="#" onclick="segment('profile');return false;" id="profilelink">Profileinstellungen</a><br />
+               	<a href="#" data-segment="profile" id="profilelink">Profileinstellungen</a><br />
 				<div id="profile" style="display:none;">
               	<table class="ucp">
 					<tr class="hover tab2" id="profile">
                         <td class="names" valign="top"><label for="custom">Eigene Loginseite:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="custom" value="<?=$data["u_page"];?>" id="custom" /></td>
+                        <td class="inputs" valign="top"><input type="text" name="custom" value="<?=e($data["u_page"]);?>" id="custom" /></td>
                         <td class="description">Auf diese Seite leitet dein Link in der Topliste, falls du deinen Chat dort anzeigen lässt. Ansonsten wird die WK-Loginseite genommen.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="title">Chat-Titel:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="title" value="<?=$data["u_title"];?>" id="title" /></td>
+                        <td class="inputs" valign="top"><input type="text" name="title" value="<?=e($data["u_title"]);?>" id="title" /></td>
                         <td class="description">Der Chat-Titel wird unter deinem Eintrag in der Topliste angezeigt.</td>
                     </tr>
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="cname">Chat-Name:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="cname" value="<?=$data["u_name"];?>" id="cname" maxlength="12"/></td>
+                        <td class="inputs" valign="top"><input type="text" name="cname" value="<?=e($data["u_name"]);?>" id="cname" maxlength="12"/></td>
                         <td class="description">Dein Chatname wird auf den Statistik- und Verlaufsgraphiken für deine Homepage angezeigt.</td>
                     </tr>
-<!--
-                    <tr class="hover tab1">
-                        <td class="names" valign="top"><label for="bild">Banner:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="bild" value="<?=$data["u_banner"];?>" id="bild" /></td>
-                        <td class="description">Du kannst in der Topliste einen Banner von dir anzeigen. Erlaubte Endungen: jpg,gif,png; Maximale Größe: 468*60px</td>
-                    </tr>
--->
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="desc">Beschreibung:</label></td>
-                        <td class="inputs" valign="top"><textarea name="desc" id="desc" onkeyup="return imposeMaxLength(this, 500);"><?=$data['u_desc'];?></textarea></td>
+                        <td class="inputs" valign="top"><textarea name="desc" id="desc" data-maxlength="500"><?=e($data['u_desc']);?></textarea></td>
                         <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br /><br />Noch übrig: <span style="font-weigth:bold;" id='counter'><?=500-strlen($data['u_desc']);?></span> Zeichen!</td>
                     </tr>
 				</table>
 				</div>
-				<a href="#" onclick="segment('personal');return false;" id="personallink">Persönliche Einstellungen</a><br />
+				<a href="#" data-segment="personal" id="personallink">Persönliche Einstellungen</a><br />
 				<div id="personal" style="display:none;">
 				<table class="ucp">
 					<tr class="hover tab2">
@@ -216,7 +188,7 @@ switch (count($_POST)){
                     </tr>
 				</table>
 				</div>
-				<a href="#" onclick="segment('membership');return false;" id="membershiplink">Mitgliedschaft</a><br />
+				<a href="#" data-segment="membership" id="membershiplink">Mitgliedschaft</a><br />
 				<div id="membership" style="display:none;">
 				<table class="ucp">
 					<tr class="hover tab2">

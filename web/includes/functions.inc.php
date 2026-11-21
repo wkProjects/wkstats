@@ -3,10 +3,9 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../..');
 $dotenv->safeLoad();
 
-header("Content-Security-Policy: default-src 'self' ; script-src 'self' 'unsafe-inline' 'unsafe-eval' ; style-src 'self' 'unsafe-inline' ; img-src * data:; frame-ancestors https://*.webkicks.de ; form-action 'self' ; base-uri https://". $_SERVER['SERVER_NAME'] ."; manifest-src 'self' ;");
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data:; object-src 'none'; frame-ancestors https://*.webkicks.de; form-action 'self'; base-uri 'self'; manifest-src 'self'");
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: no-referrer");
-header("X-XSS-Protection: 1; mode=block");
 $locale  = setlocale(LC_TIME, 'de_DE.utf8');
 $folder_level = "";
 $i = 0;
@@ -19,6 +18,19 @@ if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
 }
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
+
+/**
+ * ID of the logged-in chat whose statistics the current request may read, or null if not logged in.
+ */
+function statsUserId(): ?int {
+	if (session_status() == PHP_SESSION_NONE && isset($_COOKIE[session_name()])) {
+		session_start();
+	}
+	if (empty($_SESSION['angemeldet']) || empty($_SESSION['u_id'])) {
+		return null;
+	}
+	return (int)$_SESSION['u_id'];
+}
 
 function dbconnect(): PDO {
 	$port = intval($_ENV["DB_PORT"] ?? 0) ?: 3306;
@@ -91,13 +103,39 @@ function convertByte($num){
 	}
 }
 
+/**
+ * Escape a value for HTML text and attributes. Existing entities are kept as they are,
+ * because older rows (e.g. u_page) were stored already entity-encoded.
+ */
+function e($value): string {
+	return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+}
+
+/**
+ * Return $url if it is a valid http(s) URL, otherwise "". Blocks javascript:, data:,
+ * file paths and PHP stream wrappers (php://, phar:// ...) for links and server-side fetches.
+ */
+function safeUrl($url): string {
+	$url = trim(html_entity_decode((string)$url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+	if (!preg_match('~^https?://~i', $url) || filter_var($url, FILTER_VALIDATE_URL) === false) {
+		return "";
+	}
+	return $url;
+}
+
 function redirect($location, $script = true) {
 	if (!$script) {
 		header("Location: ".str_replace("&amp;", "&", $location));
 		exit;
 	} else {
-		die("<script type='text/javascript'>document.location.href='".str_replace("&amp;", "&", $location)."'</script>\n");
-		exit;
+		// Output has usually started already, so fall back to a meta refresh (no inline script, CSP-safe)
+		$location = str_replace("&amp;", "&", $location);
+		if (!headers_sent()) {
+			header("Location: ".$location);
+			exit;
+		}
+		$url = htmlspecialchars($location);
+		die("<meta http-equiv=\"refresh\" content=\"0;url=$url\" /><p><a href=\"$url\">Weiter</a></p>\n");
 	}
 }
 
@@ -114,30 +152,6 @@ function checkuser($str) {
 function checkmail($str) {
 	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_mail`=?", [$str]);
 	return dbrows($result)>0;
-}
-
-function checkbanner($banner){
-	preg_match_all("/(gif)|(jpg)|(png)$/i",$banner,$ext1);
-	$ext=strtolower($ext1[0][0]);
-	if ($ext==""){
-		return "ext";
-	}else{
-/*		switch ($ext){
-			case "gif": $im=imagecreatefromgif($banner); break;
-			case "jpg": $im=imagecreatefromjpeg($banner); break;
-			case "png": $im=imagecreatefrompng($banner); break;
-		}*/
-		$im = imagecreatefromstring(file_get_contents($banner));
-		$width=@imagesx($im);
-		$height=@imagesy($im);
-		if ($width>500 || $height>100){
-			return "size";
-		}
-		if (empty($width) || empty($height)){
-			return "url";
-		}
-	}
-	return "ok";
 }
 
 function showgraph($x,$y) {

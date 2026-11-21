@@ -255,13 +255,18 @@ function showgraph(reg,guest) {
 	}
 	return graph;
 }
+function escape_html(str){
+	var div=document.createElement("div");
+	div.textContent=str;
+	return div.innerHTML;
+}
 function post_xml(url, params){
 	return fetch(url, {method: "POST", body: new URLSearchParams(params)})
 		.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
 		.then(function (text) { return new DOMParser().parseFromString(text, "text/xml"); });
 }
 function refresh_stats(){
-	return post_xml("scripts/stats/gesamt/getstats.php", {id: document.getElementById("u_id").value})
+	return post_xml("scripts/stats/gesamt/getstats.php", {})
 		.then(function (xml){
 			logins=new Array();
 			var logindata=xml.getElementsByTagName("logins");
@@ -285,7 +290,7 @@ function refresh_stats(){
 function refresh_toplist(){
 	var submit=document.getElementById("submit");
 	submit.disabled=true;
-	return post_xml("scripts/stats/gesamt/gettoplist.php", {tlnum: document.getElementById("tlnum").value, id: document.getElementById("u_id").value})
+	return post_xml("scripts/stats/gesamt/gettoplist.php", {tlnum: document.getElementById("tlnum").value})
 		.then(function (tl_xml){
 			tlstring=new Array();
 			var tldata=tl_xml.getElementsByTagName("toplist");
@@ -293,7 +298,7 @@ function refresh_toplist(){
 				tlstring[i]="";
 				tlusers=tldata[i].getElementsByTagName("user");
 				for (j=0;j<tlusers.length;j++){
-					tlstring[i]+="<tr><td style='width: 15px;'>"+tlusers[j].getAttribute("place")+".</td><td style='width: 295px;'>"+tlusers[j].firstChild.nodeValue+"</td><td>"+tlusers[j].getAttribute("num")+"&nbsp;("+String(round(((tlusers[j].getAttribute("num")/logins[i][0])*100),1))+"%)&nbsp;&nbsp;</td></tr>";
+					tlstring[i]+="<tr><td style='width: 15px;'>"+tlusers[j].getAttribute("place")+".</td><td style='width: 295px;'>"+escape_html(tlusers[j].firstChild.nodeValue)+"</td><td>"+tlusers[j].getAttribute("num")+"&nbsp;("+String(round(((tlusers[j].getAttribute("num")/logins[i][0])*100),1))+"%)&nbsp;&nbsp;</td></tr>";
 				}
 			}
 			var output="<table cellpadding='1' cellspacing='1'><tr><td class='most_logins_top'>Insgesamt:</td><td class='most_logins_top2'>Heute:</td></tr><tr><td valign='top'><table id='toplist_total'>"+tlstring[0]+"</table></td><td valign='top'><table id='toplist_today'>"+tlstring[1]+"</table></td></tr></table>";
@@ -302,3 +307,10 @@ function refresh_toplist(){
 		.catch(function(){alert("Fehler");})
 		.finally(function(){submit.disabled=false;});
 }
+document.addEventListener("DOMContentLoaded", function(){
+	document.getElementById("tlform").addEventListener("submit", function(e){
+		e.preventDefault();
+		refresh_toplist();
+	});
+	refresh_stats().then(refresh_toplist);
+});

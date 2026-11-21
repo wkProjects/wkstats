@@ -22,7 +22,7 @@
 							<li>Falls angegeben: E-Mail-Adresse zum Zurücksetzen des Passworts</li>
 						</ol>
 					</li>
-					<li>Es wird alles gespeichert, was ihr im Bereich "Daten ändern" (UCP) hinterlegt (Design, Banner, URL der Loginseite etc).</li>
+					<li>Es wird alles gespeichert, was ihr im Bereich "Daten ändern" (UCP) hinterlegt (Design, URL der Loginseite etc).</li>
 					<li>Es wird gespeichert, welche News (erst nach Login sichtbar) ihr zuletzt gelesen habt.</li>
 					<li><strong>IP-Adressen werden nirgendwo gespeichert.</strong></li>
 				</ol>

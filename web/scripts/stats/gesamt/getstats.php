@@ -1,7 +1,11 @@
 <?php
 header('Content-type: text/xml');
 require("../../../includes/functions.inc.php");
-$U_ID=(empty($_POST['id']))?$_SESSION['u_id']:$_POST['id'];
+$U_ID=statsUserId();
+if ($U_ID === null) {
+	http_response_code(403);
+	exit;
+}
 
 $result_reg=dbquery("SELECT `u_time`,`u_name` FROM `userData` JOIN `userProfiles` ON (userData.u_id = userProfiles.u_id) WHERE userData.u_id = ?", [$U_ID]);
 $data_reg=dbarray($result_reg);

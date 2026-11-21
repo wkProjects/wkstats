@@ -44,9 +44,9 @@
 			$lpd_result = dbquery("SELECT count(1) as anzahl, count(1)/".TOPLIST_DAYS." as avg FROM logins WHERE l_valid=1 AND l_u_id=? AND l_timestamp > NOW() - INTERVAL ".TOPLIST_DAYS." Day", [$_SESSION['u_id']]);
 			$lpd = dbarray($lpd_result);
 			echo "
-				<h3>Willkommen {$_SESSION['u_nick']}:</h3>
+				<h3>Willkommen ".e($_SESSION['u_nick']).":</h3>
 				<table>
-					<tr><td>Dein Chat:</td><td>server{$_SESSION['u_server']} / {$_SESSION['u_chat']}</td></tr>
+					<tr><td>Dein Chat:</td><td>server".e($_SESSION['u_server'])." / ".e($_SESSION['u_chat'])."</td></tr>
      <tr><td>Loginzählung seit:</td><td>".date("d.m.Y", $counttime)."</td></tr>
 					<tr><td>Logins in diesem Chat:</td><td>".array_sum($total)."</td></tr>";
 					if (array_sum($total)>0){

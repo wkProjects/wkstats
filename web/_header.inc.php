@@ -136,7 +136,7 @@ if ($_ENV["COUNTING"] !== "1"){
 <div id="no_login_counted">
     <div class="warning">
         <div class="warning_content">
-            <h3>Herzlich willkommen, <?=$_SESSION['u_nick']?>!</h3>
+            <h3>Herzlich willkommen, <?=e($_SESSION['u_nick'])?>!</h3>
             <p>Leider funktioniert wkstats.de erst wenn du unser Grundscript in deine Ankündigung (User + Gast) stellst. Unser Grundscript findest du <a href="/codes">hier</a>. Sobald der erste Login in deinem Chat gezählt wurde, verschwindet diese Meldung ;-)</p>
             <p class="center" style="margin-top: 10px;"><img src="style/images/pfeil.png" alt="" /> <a href="/codes">Zu unseren Scripts</a> | <img src="style/images/pfeil.png" alt="" /> <a href="/ucp">Meine Daten anpassen</a></p>
         </div>
