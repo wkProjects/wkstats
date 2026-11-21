@@ -22,7 +22,7 @@ if (!$_SESSION['angemeldet']){
 		<div class="post_head"></div>
 		<div class="post_content">
 			<h3>Einstellungen</h3>
-			<form id="tlform" name="form" method="post" action="#" onsubmit="$('submit').disable();refresh_toplist();return false;">
+			<form id="tlform" name="form" method="post" action="#" onsubmit="refresh_toplist();return false;">
 				<table cellpadding="1" cellspacing="3">
 					<tr class="hover tab1">
 						<td width="170px;" valign="top"><label style="cursor: pointer; font-weight: bold;" for="start">Topliste:</label></td>
@@ -119,5 +119,5 @@ if (!$_SESSION['angemeldet']){
 		<div class="post_foot"></div>
 	</div>
 </div>
-<script language="JavaScript" type="text/javascript">document.observe('dom:loaded', function(){refresh_stats();setTimeout("refresh_toplist()", 100);});</script>
+<script language="JavaScript" type="text/javascript">document.addEventListener('DOMContentLoaded', function(){refresh_stats().then(refresh_toplist);});</script>
 <?php require("_sidebar.inc.php"); require("_footer.inc.php"); ?>

@@ -1,10 +1,13 @@
 <?php
-header("Content-Type: text/javascript");
 require_once("../includes/functions.inc.php");
-sajax_init();
-sajax_export("showLogin");
-sajax_handle_client_request();
-$sajax_request_type = "POST";
+
+// AJAX request: return the answer as an HTML fragment
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	header("Content-Type: text/html; charset=utf-8");
+	echo showLogin((string)($_POST['lid'] ?? ''));
+	exit;
+}
+header("Content-Type: text/javascript");
 
 function showLogin($lid){
 	$result_special=dbquery("SELECT `s_logins` FROM `stats`");
@@ -31,16 +34,20 @@ function showLogin($lid){
 	return "Der $x. Login erfolgte im Chat {$data['l_cid']} auf Server{$data['l_server']}, und zwar am ".date("d. F Y", $data['l_time'])." um ".date("H:i", $data['l_time'])." Uhr. Der User hieß {$data['l_user']} und war ein $mode!";
 }
 
-sajax_show_javascript();
 ?>
 function refresh_login(id){
-	x_showLogin(id,show_login);
-	$("submit").disable();
-	$("submit").blur();
-	$("submit").setValue("Bitte warten...");
+	var submit=document.getElementById("submit");
+	submit.disabled=true;
+	submit.blur();
+	submit.value="Bitte warten...";
+	fetch("scripts/showlogin.php", {method: "POST", body: new URLSearchParams({lid: id})})
+		.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+		.then(show_login)
+		.catch(function () { show_login("Fehler beim Laden, bitte versuche es nochmal."); });
 }
 function show_login(op){
-	$("loginid").innerHTML=op;
-	$("submit").enable();
-	$("submit").setValue("Los!");
+	var submit=document.getElementById("submit");
+	document.getElementById("loginid").innerHTML=op;
+	submit.disabled=false;
+	submit.value="Los!";
 }

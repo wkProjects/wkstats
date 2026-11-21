@@ -3,11 +3,15 @@ if (isset($_COOKIE["PHPSESSID"])) {
   session_start();
 }
 require("../../../includes/functions.inc.php"); 
+
+// AJAX request: return the statistics as an HTML fragment
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	header("Content-Type: text/html; charset=utf-8");
+	$p=function ($k) { return (int)($_POST[$k] ?? 0); };
+	echo refresh_special($p('f_d'),$p('f_m'),$p('f_y'),$p('f_h'),$p('f_mi'),$p('f_s'),$p('t_d'),$p('t_m'),$p('t_y'),$p('t_h'),$p('t_mi'),$p('t_s'),(string)($_POST['tlnum'] ?? ''));
+	exit;
+}
 header("Content-Type: text/javascript");
-sajax_init();
-sajax_export("refresh_special");
-sajax_handle_client_request();
-$sajax_request_type = "POST";
 
 function refresh_special($d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
 
@@ -100,15 +104,25 @@ function refresh_special($d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$tl){
 return $op;
 }
 
-sajax_show_javascript();
 ?>
+// Posts back to the URL this script was loaded from (keeps ?u_id= on the admin page)
+var special_url=<?=json_encode($_SERVER['REQUEST_URI'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES);?>;
 function refresh_special(){
-	x_refresh_special($F("f_d"),$F("f_m"),$F("f_y"),$F("f_h"),$F("f_mi"),$F("f_s"),$F("t_d"),$F("t_m"),$F("t_y"),$F("t_h"),$F("t_mi"),$F("t_s"),$F("tlnum"),show_special);
-	$("submit").disable();
-	$("submit").setValue("Bitte warten...");
+	var submit=document.getElementById("submit");
+	var params=new URLSearchParams();
+	["f_d","f_m","f_y","f_h","f_mi","f_s","t_d","t_m","t_y","t_h","t_mi","t_s","tlnum"].forEach(function (id) {
+		params.append(id, document.getElementById(id).value);
+	});
+	submit.disabled=true;
+	submit.value="Bitte warten...";
+	fetch(special_url, {method: "POST", body: params})
+		.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+		.then(show_special)
+		.catch(function () { alert("Fehler"); show_special(null); });
 }
 function show_special(op){
-	$("specialstats").innerHTML=op;
-	$("submit").enable();
-	$("submit").setValue("Zeig mir meine Statistiken!");
+	var submit=document.getElementById("submit");
+	if (op!==null) document.getElementById("specialstats").innerHTML=op;
+	submit.disabled=false;
+	submit.value="Zeig mir meine Statistiken!";
 }

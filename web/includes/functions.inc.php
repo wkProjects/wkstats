@@ -19,7 +19,6 @@ if ($_ENV['USE_FORWARDED_HEADERS'] === "1") {
 }
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
-require(BASE."scripts/sajax.inc.php");
 
 function dbconnect(): PDO {
 	$port = intval($_ENV["DB_PORT"] ?? 0) ?: 3306;

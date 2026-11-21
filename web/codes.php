@@ -10,8 +10,8 @@ $userstring=md5($_SESSION['u_nick']."%".$_SESSION['u_server']."%".$_SESSION['u_c
 ?>
 <script type='text/javascript' language='JavaScript'>
 function farben(select){
-	$('test').src = "<?=URL?>graphic/<?=$userstring;?>_"+select.value+".png";
-	$('code').innerHTML = "&lt;img src='<?=URL?>graphic/<?=$userstring;?>_"+select.value+".png' alt='' /&gt;";
+	document.getElementById('test').src = "<?=URL?>graphic/<?=$userstring;?>_"+select.value+".png";
+	document.getElementById('code').innerHTML = "&lt;img src='<?=URL?>graphic/<?=$userstring;?>_"+select.value+".png' alt='' /&gt;";
 
 }
 
