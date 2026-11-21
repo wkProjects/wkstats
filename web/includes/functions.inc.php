@@ -12,15 +12,12 @@ $i = 0;
 // On the command line (cron) there is no document root and no request, hence the fallbacks
 define("BASE", (!empty($_SERVER["DOCUMENT_ROOT"]) ? $_SERVER["DOCUMENT_ROOT"] : dirname(__DIR__))."/");
 //define("INC", BASE."includes");
-if (($_ENV['USE_FORWARDED_HEADERS'] ?? '') === "1") {
-  // With several proxies these headers can hold a comma-separated list; the first entry is the client-facing one
-  $scheme = trim(explode(",", $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? "")[0]);
-  $host = trim(explode(",", $_SERVER['HTTP_X_FORWARDED_HOST'] ?? "")[0]);
+// Public address from the environment (COOLIFY_URL / DDEV_PRIMARY_URL, see siteUrl()), never from request
+// headers like Host or X-Forwarded-*: those can be forged and would end up in <base href>, redirects and links.
+if (siteUrl() === null && PHP_SAPI !== 'cli') {
+  error_log("Neither COOLIFY_URL nor DDEV_PRIMARY_URL is set; URL falls back to '/' and absolute links (e.g. embed codes) will be wrong");
 }
-$scheme = !empty($scheme) ? $scheme : ($_SERVER["REQUEST_SCHEME"] ?? "https");
-$host = !empty($host) ? $host : ($_SERVER["HTTP_HOST"] ?? "localhost");
-define("URL", $scheme."://".$host."/");
-unset($scheme, $host);
+define("URL", siteUrl() ?? "/");
 const STYLESHEETS = ["blue","gray","green","orange","pink","red"];
 const STYLENAMES = ["Blau","Grau","Grün","Orange","Pink","Rot"];
 
@@ -45,7 +42,7 @@ function startSession(bool $onlyIfCookie = true): void {
 
 /**
  * Public address of the site for links in e-mails, or null if not configured.
- * Never taken from request headers (Host / X-Forwarded-Host), and also works in cron (CLI).
+ * Never taken from request headers (Host / X-Forwarded-*), and also works in cron (CLI).
  * Sources, first one set wins (container variables, hence getenv() first):
  *  - COOLIFY_URL: set by Coolify; with several domains a comma-separated list, the first entry is used
  *  - DDEV_PRIMARY_URL: set by DDEV for local development
