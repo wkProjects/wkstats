@@ -18,10 +18,8 @@ RewriteRule ^textausgabe/([0-9a-zA-Z]{32})/(all|reg|guest)/?(.+)?$ textausgabe.p
 RewriteRule ^codes/?(.+)?$ codes.php [NC]
 RewriteRule ^mediadaten/?(.+)?$ mediadaten.php [NC]
 RewriteRule ^nutzungsbedingungen/?(.+)?$ nutzungsbedingungen.php [NC]
-RewriteRule ^news/admin/?(.+)?$ admin/admin_news.php [NC]
 RewriteRule ^news/?(.+)?$ index.php [NC]
 RewriteRule ^bann/?(.+)?$ banned.php [NC]
-RewriteRule ^admin/mail/?(.+)?$ admin/admin_mail.php [NC]
 
 #UCP
 RewriteRule ^ucp/([a-z]+)/?(.+)?$ ucp.php?note=$1 [NC]

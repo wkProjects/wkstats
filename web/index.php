@@ -15,9 +15,6 @@ $news = News::getNews(10);
 		</div>
 		<div class="post_foot"></div>
 	</div>
-<?php if (isset($_SESSION['u_admin']) && $_SESSION['u_admin']==1): ?>
-        <div class="post"><div class="post_head"></div><div class="post_content"><p class="center"><img src="style/images/pfeil.png" alt="" /> <a href="news/admin">Neuen Newspost schreiben!</a></p></div><div class="post_foot"></div></div>
-<?php endif; ?>
 <?php if (count($news) == 0): ?>
         <div class="post"><div class="post_head"></div><div class="post_content"><p class="center">Keine News vorhanden!</p></div><div class="post_foot"></div></div>
 <?php endif; ?>

@@ -23,7 +23,6 @@ if (empty($error)){
 	$_SESSION['angemeldet']=true;
 	$_SESSION['u_id']=$data['u_id'];
 	$_SESSION['u_nick']=$data['u_nick'];
-	$_SESSION['u_admin']=$data['u_admin'];
 	$_SESSION['u_server']=$data['u_server'];
 	$_SESSION['u_chat']=$data['u_chat'];
 	$_SESSION['u_lastnews'] = $data['u_lastnews'];
