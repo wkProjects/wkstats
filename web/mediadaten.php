@@ -4,6 +4,10 @@ $logins=$rlogins=$glogins=$tlogins=$trlogins=$tglogins=$chats=$quota=$rquota=$gq
 $result=dbquery("SELECT * FROM `stats`");
 
 while ($data=dbarray($result)){
+	// Only servers 1–4 have a column on this page
+	if ((int)$data['s_server']<1 || (int)$data['s_server']>4){
+		continue;
+	}
 	$logins[0]=$logins[0]+$data['s_logins'];
 	$rlogins[0]=$rlogins[0]+$data['s_rlogins'];
 	$glogins[0]=$glogins[0]+$data['s_glogins'];
@@ -28,13 +32,15 @@ $diff = $firstLogin->diff($now);
 $last=time();
 $first=mktime(14,0,0,6,22,2009);
 $exist=floor(($last-$first)/ (60*60*24));
+// Division that gives 0 instead of a fatal DivisionByZeroError (e.g. a server without chats or logins)
+$div=function ($a, $b) { return $b ? $a/$b : 0; };
 for ($i=0;$i<=4;$i++){
-	$rday[$i]=round($rlogins[$i]/$exist);
-	$gday[$i]=round($glogins[$i]/$exist);
-	$day[$i]=round($logins[$i]/$exist);
-	$rquota[$i]=round($rlogins[$i]/$chats[$i]);
-	$gquota[$i]=round($glogins[$i]/$chats[$i]);
-	$quota[$i]=round($logins[$i]/$chats[$i]);
+	$rday[$i]=round($div($rlogins[$i],$exist));
+	$gday[$i]=round($div($glogins[$i],$exist));
+	$day[$i]=round($div($logins[$i],$exist));
+	$rquota[$i]=round($div($rlogins[$i],$chats[$i]));
+	$gquota[$i]=round($div($glogins[$i],$chats[$i]));
+	$quota[$i]=round($div($logins[$i],$chats[$i]));
 }
 
 $monate=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
@@ -128,19 +134,19 @@ $chartData=[
                 </tr>
                 <tr class="tab1">
                     <td class="facts left" style="padding-left: 10px;">Registrierte:</td>
-                    <td><?=$rlogins[0]?><br /><?=round(($rlogins[0]/$logins[0])*100,1);?>%</td>
-                    <td><?=$rlogins[1]?><br /><?=round(($rlogins[1]/$logins[1])*100,1);?>%</td>
-                    <td><?=$rlogins[2]?><br /><?=round(($rlogins[2]/$logins[2])*100,1);?>%</td>
-                    <td><?=$rlogins[3]?><br /><?=round(($rlogins[3]/$logins[3])*100,1);?>%</td>
-                    <td><?=$rlogins[4]?><br /><?=round(($rlogins[4]/$logins[4])*100,1);?>%</td>
+                    <td><?=$rlogins[0]?><br /><?=round($div($rlogins[0],$logins[0])*100,1);?>%</td>
+                    <td><?=$rlogins[1]?><br /><?=round($div($rlogins[1],$logins[1])*100,1);?>%</td>
+                    <td><?=$rlogins[2]?><br /><?=round($div($rlogins[2],$logins[2])*100,1);?>%</td>
+                    <td><?=$rlogins[3]?><br /><?=round($div($rlogins[3],$logins[3])*100,1);?>%</td>
+                    <td><?=$rlogins[4]?><br /><?=round($div($rlogins[4],$logins[4])*100,1);?>%</td>
                 </tr>
                 <tr class="tab2">
                     <td class="facts left" style="padding-left: 5px;">Gäste:</td>
-                    <td><?=$glogins[0]?><br /><?=round(($glogins[0]/$logins[0])*100,1);?>%</td>
-                    <td><?=$glogins[1]?><br /><?=round(($glogins[1]/$logins[1])*100,1);?>%</td>
-                    <td><?=$glogins[2]?><br /><?=round(($glogins[2]/$logins[2])*100,1);?>%</td>
-                    <td><?=$glogins[3]?><br /><?=round(($glogins[3]/$logins[3])*100,1);?>%</td>
-                    <td><?=$glogins[4]?><br /><?=round(($glogins[4]/$logins[4])*100,1);?>%</td>
+                    <td><?=$glogins[0]?><br /><?=round($div($glogins[0],$logins[0])*100,1);?>%</td>
+                    <td><?=$glogins[1]?><br /><?=round($div($glogins[1],$logins[1])*100,1);?>%</td>
+                    <td><?=$glogins[2]?><br /><?=round($div($glogins[2],$logins[2])*100,1);?>%</td>
+                    <td><?=$glogins[3]?><br /><?=round($div($glogins[3],$logins[3])*100,1);?>%</td>
+                    <td><?=$glogins[4]?><br /><?=round($div($glogins[4],$logins[4])*100,1);?>%</td>
                 </tr>
 			</table>
 		</div>
@@ -170,19 +176,19 @@ $chartData=[
                 </tr>
                 <tr class="tab1">
                     <td class="facts left" style="padding-left: 10px;">Registrierte:</td>
-                    <td><?=$trlogins[0]?><br /><?=round(($trlogins[0]/$tlogins[0])*100,1);?>%</td>
-                    <td><?=$trlogins[1]?><br /><?=round(($trlogins[1]/$tlogins[1])*100,1);?>%</td>
-                    <td><?=$trlogins[2]?><br /><?=round(($trlogins[2]/$tlogins[2])*100,1);?>%</td>
-                    <td><?=$trlogins[3]?><br /><?=round(($trlogins[3]/$tlogins[3])*100,1);?>%</td>
-                    <td><?=$trlogins[4]?><br /><?=round(($trlogins[4]/$tlogins[4])*100,1);?>%</td>
+                    <td><?=$trlogins[0]?><br /><?=round($div($trlogins[0],$tlogins[0])*100,1);?>%</td>
+                    <td><?=$trlogins[1]?><br /><?=round($div($trlogins[1],$tlogins[1])*100,1);?>%</td>
+                    <td><?=$trlogins[2]?><br /><?=round($div($trlogins[2],$tlogins[2])*100,1);?>%</td>
+                    <td><?=$trlogins[3]?><br /><?=round($div($trlogins[3],$tlogins[3])*100,1);?>%</td>
+                    <td><?=$trlogins[4]?><br /><?=round($div($trlogins[4],$tlogins[4])*100,1);?>%</td>
                 </tr>
                 <tr class="tab2">
                     <td class="facts left" style="padding-left: 5px;">Gäste:</td>
-                    <td><?=$tglogins[0]?><br /><?=round(($tglogins[0]/$tlogins[0])*100,1);?>%</td>
-                    <td><?=$tglogins[1]?><br /><?=round(($tglogins[1]/$tlogins[1])*100,1);?>%</td>
-                    <td><?=$tglogins[2]?><br /><?=round(($tglogins[2]/$tlogins[2])*100,1);?>%</td>
-                    <td><?=$tglogins[3]?><br /><?=round(($tglogins[3]/$tlogins[3])*100,1);?>%</td>
-                    <td><?=$tglogins[4]?><br /><?=round(($tglogins[4]/$tlogins[4])*100,1);?>%</td>
+                    <td><?=$tglogins[0]?><br /><?=round($div($tglogins[0],$tlogins[0])*100,1);?>%</td>
+                    <td><?=$tglogins[1]?><br /><?=round($div($tglogins[1],$tlogins[1])*100,1);?>%</td>
+                    <td><?=$tglogins[2]?><br /><?=round($div($tglogins[2],$tlogins[2])*100,1);?>%</td>
+                    <td><?=$tglogins[3]?><br /><?=round($div($tglogins[3],$tlogins[3])*100,1);?>%</td>
+                    <td><?=$tglogins[4]?><br /><?=round($div($tglogins[4],$tlogins[4])*100,1);?>%</td>
                 </tr>
 			</table>
 		</div>

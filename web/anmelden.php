@@ -1,7 +1,7 @@
 <?php
 require("_header.inc.php");
 $notice="";
-if ($_SESSION['angemeldet']){
+if (!empty($_SESSION['angemeldet'])){
 	echo "<div id=\"content\">
 	<div class=\"post\">
 		<div class=\"post_head\"></div>
@@ -15,63 +15,65 @@ if ($_SESSION['angemeldet']){
 	require("_footer.inc.php");
 	die();
 }
+// Form values; unticked checkboxes and empty fields are simply missing from $_POST
+$in=function (string $key): string { return (string)($_POST[$key] ?? ''); };
 switch (count($_POST)){
 	case 0:
 	break;
 	default:
-		if(empty($_POST['chatname']) || empty($_POST['passwort1']) || empty($_POST['passwort2']) || empty($_POST['nickname'])){
+		if($in('chatname')==='' || $in('passwort1')==='' || $in('passwort2')==='' || $in('nickname')===''){
 			$notice="<p class='error_text'>Es wurden nicht alle notwendigen Felder ausgefüllt!</p>";
 			break;
 		}
-		if (!preg_match('/^[1-4]$/', (string)$_POST['chatserver']) || !preg_match('/^[a-zA-Z0-9_\-]{2,20}$/', (string)$_POST['chatname'])){
+		if (!preg_match('/^[1-4]$/', $in('chatserver')) || !preg_match('/^[a-zA-Z0-9_\-]{2,20}$/', $in('chatname'))){
 			$notice="<p class='error_text'>Der Chat konnte nicht gefunden werden!</p>";
 			break;
 		}
-		$lp=file("http://server".$_POST['chatserver'].".webkicks.de/".$_POST['chatname']);
+		$lp=file("http://server".$in('chatserver').".webkicks.de/".$in('chatname'));
 		if (!$lp){
 			$notice="<p class='error_text'>Der Chat konnte nicht gefunden werden!</p>";
 			break;
 		}
-		if ($_POST['passwort1']!=$_POST['passwort2']){
+		if ($in('passwort1')!==$in('passwort2')){
 			$notice="<p class='error_text'>Die beiden Passwörter sind nicht identisch!</p>";
 			break;
 		}
-		if (mb_strlen((string)$_POST['nickname'])>20){
+		if (mb_strlen($in('nickname'))>20){
 			$notice="<p class='error_text'>Der Nickname darf höchstens 20 Zeichen lang sein!</p>";
 			break;
 		}
-		if (mb_strlen((string)($_POST['email'] ?? ''))>100){
+		if (mb_strlen($in('email'))>100){
 			$notice="<p class='error_text'>Die eMail-Addresse darf höchstens 100 Zeichen lang sein!</p>";
 			break;
 		}
-		if (!empty($_POST['email']) && preg_match("/^[0-9a-zA-Z_\.\+\-]+@[0-9A-Za-z_\.\-]+\.[a-zA-Z]{2,4}$/i",$_POST['email'])!=1){
+		if ($in('email')!=='' && preg_match("/^[0-9a-zA-Z_\.\+\-]+@[0-9A-Za-z_\.\-]+\.[a-zA-Z]{2,4}$/i",$in('email'))!=1){
 			$notice="<p class='error_text'>Die eMail-Addresse hat kein gültiges Format!</p>";
 			break;
 		}
 /*
-		if (preg_match("/(hotmail\.de|hotmail\.com|live\.com|outlook\.com|msn\.com)$/", $_POST['email'])==1){
+		if (preg_match("/(hotmail\.de|hotmail\.com|live\.com|outlook\.com|msn\.com)$/", $in('email'))==1){
                         $notice.='<div class="note error">Derzeit werden hotmail.de, hotmail.com, live.com, msn.com und outlook.com nicht unterstützt</div>';
 			break;
                 }
 */
-		if (checkuser($_POST['nickname'])){
+		if (checkuser($in('nickname'))){
 			$notice="<p class='error_text'>Der Nickname ist bereits vergeben!</p>";
 			break;
 		}
-		if (checkmail($_POST['email'])){
+		if (checkmail($in('email'))){
 			$notice="<p class='error_text'>Diese eMail-Addresse wird bereits verwendet!</p>";
 			break;
 		}
-		if (checkchat($_POST['chatserver'],$_POST['chatname'])){
+		if (checkchat($in('chatserver'),$in('chatname'))){
 			$notice="<p class='error_text'>Für diesen Chat existiert bereits ein Eintrag!</p>";
 			break;
 		}
-		if ($_POST['agb']!="ack"){
+		if ($in('agb')!=="ack"){
 			$notice="<p class='error_text'>Du musst die Nutzungsbedingen akzeptieren!</p>";
 			break;
 		}
-		$entry1=dbquery("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`) VALUES (?,?,?,?,?,?,'')", [$_POST['chatserver'], $_POST['chatname'], cryptpw($_POST['passwort1']), $_POST['email'], time(), $_POST['nickname']]);
-		$update=dbquery("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$_POST['chatserver']]);
+		$entry1=dbquery("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`) VALUES (?,?,?,?,?,?,'')", [$in('chatserver'), $in('chatname'), cryptpw($in('passwort1')), $in('email'), time(), $in('nickname')]);
+		$update=dbquery("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$in('chatserver')]);
 		if (!$entry1 || !$update){
 			$notice="<p class='error_text'>Ein Datenbankfehler ist aufgetreten!</p>";
 			break;

@@ -1,6 +1,6 @@
 <?php
 require("_header.inc.php");
-if (!$_SESSION['angemeldet']){
+if (empty($_SESSION['angemeldet'])){
 	require("_notloggedin.inc.php");
 	require("_sidebar.inc.php"); 
 	require("_footer.inc.php");
@@ -21,45 +21,46 @@ $notice=[
 "dberr" => "<p class='error_text'>Beim Eintragen in die Datenbank ist ein Fehler aufgetreten!</p>",
 "success" => "<p class='ok_text' style=\"margin-bottom: 10px;\">Neue Daten gespeichert!</p>",
 ];
+// Form values; unticked checkboxes and empty fields are simply missing from $_POST
+$in=function (string $key): string { return (string)($_POST[$key] ?? ''); };
 switch (count($_POST)){
 	case 0:
 	break;
 	default:
-	$notice;
 	$pw=$data['u_pass'];
 
-	if (!password_verify($_POST['verify'],$pw)){
+	if (!password_verify($in('verify'),$pw)){
 		redirect(URL."ucp/invpass");
 		break;
 	}
 	//Neue Passwörter ungleich/nicht gesendet
-	if ($_POST['newpass1']!=$_POST['newpass2']){
+	if ($in('newpass1')!==$in('newpass2')){
 		redirect(URL."ucp/diffpass");
 	}else{
-		if (!$_POST['newpass1'] && !$_POST['newpass2']){
+		if ($in('newpass1')===''){
 			$newpass=$pw;
 		}else{
-			$newpass=cryptpw($_POST['newpass1']);
+			$newpass=cryptpw($in('newpass1'));
 		}
 	}
 
-	if (strlen($_POST['email']) === 0){
+	if ($in('email') === ''){
 		$mail = "";
-	} elseif (mb_strlen($_POST['email'])>100){
+	} elseif (mb_strlen($in('email'))>100){
 		redirect(URL."ucp/toolong");
 	} else {
-		if (preg_match("/^[\w\-_.]+@[\w._\-]+\.[a-zA-Z]{2,4}$/i",$_POST['email'])==1){
-			$mail=$_POST['email'];
+		if (preg_match("/^[\w\-_.]+@[\w._\-]+\.[a-zA-Z]{2,4}$/i",$in('email'))==1){
+			$mail=$in('email');
 		} else {
 			redirect(URL."ucp/invmail");
 		}
 	}
 
 	//Loginseite?
-	if (!$_POST['custom']){
+	if ($in('custom')===''){
 		$url="";
 	}else{
-		$url=safeUrl($_POST['custom']);
+		$url=safeUrl($in('custom'));
 		if ($url===""){
 			redirect(URL."ucp/invlogin");
 		}
@@ -72,15 +73,15 @@ switch (count($_POST)){
 	}
 
 	//Profilfelder (Längen wie in der Datenbank bzw. im Formular)
-	$title=strip_tags((string)($_POST['title'] ?? ''));
-	$cname=(string)($_POST['cname'] ?? '');
-	$desc=strip_tags((string)($_POST['desc'] ?? ''));
+	$title=strip_tags($in('title'));
+	$cname=$in('cname');
+	$desc=strip_tags($in('desc'));
 	if (mb_strlen($title)>100 || mb_strlen($cname)>12 || mb_strlen($desc)>500){
 		redirect(URL."ucp/toolong");
 	}
 
 	//Reset?
-	if ($_POST['reset1']==1 && $_POST['reset2']==1 && $_POST['reset3']==1){
+	if ($in('reset1')==='1' && $in('reset2')==='1' && $in('reset3')==='1'){
 		$update2=dbquery("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $_SESSION['u_id']]);
 		$update3=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
 		if (!$update2 || !$update3){
@@ -89,7 +90,7 @@ switch (count($_POST)){
 	}
 
 	//Löschen?
-	if ($_POST['del1']==1 && $_POST['del2']==1 && $_POST['del3']==1){
+	if ($in('del1')==='1' && $in('del2')==='1' && $in('del3')==='1'){
 		$res1=dbquery("DELETE FROM `userData` WHERE `u_id`=?", [$_SESSION['u_id']]);
 		$res4=dbquery("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_ip`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
 		if ($res1 && $res4){
@@ -103,14 +104,17 @@ switch (count($_POST)){
 		}
 	}
 
+	//Design (only existing styles)
+	$style=array_key_exists((int)$in('style'), STYLENAMES) ? (int)$in('style') : (int)$data['u_style'];
+
 	//Toplistenanzeige
-	$showtl=($_POST['invisible']==1)?1:0;
+	$showtl=($in('invisible')==='1')?1:0;
 
 	//Dann hau rein ;)
-	if ($data['u_mail'] != $_POST['email'] && checkmail($mail)){
+	if ($data['u_mail'] != $in('email') && checkmail($mail)){
 		redirect(URL."ucp/dblmail");
 	}
-	$entry=dbquery("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, (int)$_POST['style'], $url, $title, $cname, $desc, $_SESSION['u_id']]);
+	$entry=dbquery("UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?", [$newpass, $mail, $showtl, $style, $url, $title, $cname, $desc, $_SESSION['u_id']]);
 
 	if (!$entry){
 		redirect(URL."ucp/dberr");
@@ -129,7 +133,7 @@ switch (count($_POST)){
             <p>Passe WKstats.de deinen persönlichen Bedürfnissen an, ändere die Details deines Chats oder setze deine Statistik zurück. Klick dazu einfach die entsprechenden Links an!</p>
             <br />
             <form method="post">
-                <?=array_key_exists('note', $_GET) ? $notice[$_GET['note']] : ""?>
+                <?=$notice[$_GET['note'] ?? ''] ?? ""?>
 				<a href="#" data-segment="password" id="passwordlink">Daten</a><br />
 				<div id="password" style="display:none;">
 				<table class="ucp">
@@ -171,7 +175,7 @@ switch (count($_POST)){
                     <tr class="hover tab2">
                         <td class="names" valign="top"><label for="desc">Beschreibung:</label></td>
                         <td class="inputs" valign="top"><textarea name="desc" id="desc" maxlength="500" data-maxlength="500"><?=e($data['u_desc']);?></textarea></td>
-                        <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br /><br />Noch übrig: <span style="font-weigth:bold;" id='counter'><?=max(0, 500-mb_strlen($data['u_desc']));?></span> Zeichen!</td>
+                        <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br /><br />Noch übrig: <span style="font-weigth:bold;" id='counter'><?=max(0, 500-mb_strlen((string)$data['u_desc']));?></span> Zeichen!</td>
                     </tr>
 				</table>
 				</div>
@@ -190,7 +194,7 @@ switch (count($_POST)){
 				            <?php
 							$i=0;
 				            foreach (STYLENAMES AS $style){
-					        $selected=($style === STYLENAMES[$data['u_style']])?"selected='selected'":"";
+					        $selected=($i === (int)$data['u_style'])?"selected='selected'":"";
 					        $stylelist .= "<option value=\"$i\" $selected>$style</option>";
 				            $i++;
 							}

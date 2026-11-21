@@ -1,6 +1,6 @@
 <?php
 require("_header.inc.php");
-if (!$_SESSION['angemeldet']){
+if (empty($_SESSION['angemeldet'])){
     require("_notloggedin.inc.php");
 	require("_sidebar.inc.php");
     require("_footer.inc.php");

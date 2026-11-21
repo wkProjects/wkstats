@@ -213,6 +213,10 @@ function checkuser($str) {
 }
 
 function checkmail($str) {
+	// No address is not "already in use" (the e-mail address is optional)
+	if ((string)$str === '') {
+		return false;
+	}
 	$result=dbquery("SELECT `u_id` FROM `userData` WHERE `u_mail`=?", [$str]);
 	return dbrows($result)>0;
 }
