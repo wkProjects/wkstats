@@ -1,5 +1,7 @@
 <?php
-session_name("u".hash("crc32b", $_SERVER['REMOTE_ADDR']));
+// Own session for counting (separate from the login session). Together with the nickname check below,
+// it stops the same browser from being counted again within 30 minutes. It can't stop other browsers.
+session_name("wkcount");
 session_set_cookie_params([
   "lifetime" => 1800,
   "secure" => true,
