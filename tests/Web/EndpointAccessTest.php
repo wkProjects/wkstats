@@ -17,8 +17,8 @@ final class EndpointAccessTest extends WebTestCase
 
     public function testCronNeedsToken(): void
     {
-        $this->assertSame(403, $this->browser->get('cron/test.php')->status);
-        $this->assertSame(403, $this->browser->get('cron/test.php', ['X-Cron-Token' => 'wrong'])->status);
-        $this->assertOk($this->browser->get('cron/test.php', ['X-Cron-Token' => WebServer::CRON_TOKEN]));
+        $this->assertSame(403, $this->browser->get('cron/password_resets.php')->status);
+        $this->assertSame(403, $this->browser->get('cron/password_resets.php', ['X-Cron-Token' => 'wrong'])->status);
+        $this->assertOk($this->browser->get('cron/password_resets.php', ['X-Cron-Token' => WebServer::CRON_TOKEN]));
     }
 }
