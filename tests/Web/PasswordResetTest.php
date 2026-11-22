@@ -9,10 +9,15 @@ final class PasswordResetTest extends WebTestCase
 {
     public function testRequestIsQueuedAndProcessedByCron(): void
     {
-        $response = $this->browser->post('passwort.php', ['login' => TestDatabase::NICK]);
-        $this->assertOk($response);
-        $this->assertStringContainsString('Falls ein Account', $response->body);
+        $response = $this->browser->post('passwort', ['login' => TestDatabase::NICK]);
+        $this->assertSame(303, $response->status, 'redirect after POST');
+        $this->assertSame('/passwort?gesendet', $response->header('Location'));
         $this->assertNotNull(TestDatabase::row("SELECT r_id FROM resetRequests WHERE r_login = ?", [TestDatabase::NICK]));
+
+        $sent = $this->browser->get('passwort?gesendet');
+        $this->assertOk($sent);
+        $this->assertStringContainsString('Falls ein Account', $sent->body);
+        $this->assertStringNotContainsString('<form method="post" action="/passwort">', $sent->body);
 
         $this->runCron('password_resets.php');
         $this->assertNull(TestDatabase::row("SELECT r_id FROM resetRequests"));
@@ -21,9 +26,20 @@ final class PasswordResetTest extends WebTestCase
 
     public function testSameAnswerForUnknownAccounts(): void
     {
-        $known = $this->browser->post('passwort.php', ['login' => TestDatabase::NICK]);
-        $unknown = $this->browser->post('passwort.php', ['login' => 'niemand@example.org']);
-        $this->assertSame(strip_tags($known->body), strip_tags($unknown->body));
+        $known = $this->browser->post('passwort', ['login' => TestDatabase::NICK]);
+        $unknown = $this->browser->post('passwort', ['login' => 'niemand@example.org']);
+        $this->assertSame([$known->status, $known->header('Location'), $known->body], [$unknown->status, $unknown->header('Location'), $unknown->body]);
+    }
+
+    public function testEmptyRequestShowsError(): void
+    {
+        $queued = fn (): int => (int)TestDatabase::row("SELECT COUNT(*) AS n FROM resetRequests")['n'];
+        $before = $queued();
+        $response = $this->browser->post('passwort', ['login' => '  ']);
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('Bitte gib deinen Nickname', $response->body);
+        $this->assertStringContainsString('<form method="post" action="/passwort">', $response->body);
+        $this->assertSame($before, $queued(), 'nothing queued');
     }
 
     public function testSetNewPasswordWithLink(): void
@@ -32,17 +48,45 @@ final class PasswordResetTest extends WebTestCase
         TestDatabase::pdo()->prepare("UPDATE userData SET u_reset_hash = ?, u_reset_expires = ? WHERE u_id = ?")
             ->execute([hash('sha256', $token), time() + 3600, TestDatabase::OTHER_USER_ID]);
 
-        $this->assertOk($form = $this->browser->get("passwort.php?token=$token"));
+        $this->assertOk($form = $this->browser->get("passwort/$token"));
         $this->assertStringContainsString('Hallo ' . TestDatabase::OTHER_NICK, $form->body);
+        $this->assertStringContainsString('action="/passwort/' . $token . '"', $form->body);
 
-        $tooShort = $this->browser->post("passwort.php?token=$token", ['passwort1' => 'kurz', 'passwort2' => 'kurz']);
+        $tooShort = $this->browser->post("passwort/$token", ['passwort1' => 'kurz', 'passwort2' => 'kurz']);
+        $this->assertSame(422, $tooShort->status);
         $this->assertStringContainsString('mindestens 8 Zeichen', $tooShort->body);
 
-        $this->assertOk($done = $this->browser->post("passwort.php?token=$token", ['passwort1' => 'neuespasswort', 'passwort2' => 'neuespasswort']));
-        $this->assertStringContainsString('Dein neues Passwort ist gespeichert', $done->body);
+        $mismatch = $this->browser->post("passwort/$token", ['passwort1' => 'neuespasswort', 'passwort2' => 'anderespasswort']);
+        $this->assertSame(422, $mismatch->status);
+        $this->assertStringContainsString('nicht identisch', $mismatch->body);
+
+        $done = $this->browser->post("passwort/$token", ['passwort1' => 'neuespasswort', 'passwort2' => 'neuespasswort']);
+        $this->assertSame(303, $done->status);
+        $this->assertSame('/passwort?gespeichert', $done->header('Location'));
+        $this->assertStringContainsString('Dein neues Passwort ist gespeichert', $this->browser->get('passwort?gespeichert')->body);
         $this->assertSame(302, $this->browser->login(TestDatabase::OTHER_NICK, 'neuespasswort')->status);
 
         // The link works only once
-        $this->assertStringContainsString('ungültig oder abgelaufen', $this->browser->get("passwort.php?token=$token")->body);
+        $again = $this->browser->get("passwort/$token");
+        $this->assertSame(404, $again->status);
+        $this->assertStringContainsString('ungültig oder abgelaufen', $again->body);
+        $this->assertSame(404, $this->browser->post("passwort/$token", ['passwort1' => 'nochmal1234', 'passwort2' => 'nochmal1234'])->status);
+    }
+
+    public function testMalformedAndExpiredLinks(): void
+    {
+        $this->assertStringContainsString('ungültig oder abgelaufen', $this->browser->get('passwort/kein-token')->body);
+
+        $token = bin2hex(random_bytes(32));
+        TestDatabase::pdo()->prepare("UPDATE userData SET u_reset_hash = ?, u_reset_expires = ? WHERE u_id = ?")
+            ->execute([hash('sha256', $token), time() - 1, TestDatabase::OTHER_USER_ID]);
+        $this->assertSame(404, $this->browser->get("passwort/$token")->status);
+    }
+
+    public function testOldUrlRedirects(): void
+    {
+        $response = $this->browser->get('passwort.php');
+        $this->assertSame(301, $response->status);
+        $this->assertSame('/passwort', $response->header('Location'));
     }
 }

@@ -5,6 +5,7 @@
 use WkStats\Controller\ErrorController;
 use WkStats\Controller\LegalController;
 use WkStats\Controller\MediaController;
+use WkStats\Controller\PasswordController;
 use WkStats\Controller\StartController;
 use WkStats\Controller\ToplistController;
 use WkStats\Http\Router;
@@ -24,7 +25,12 @@ $router = (new Router())
     ->get('/mediadaten', [MediaController::class, 'show'])
     ->redirect('/mediadaten.php', '/mediadaten')
     ->get('/topliste', [ToplistController::class, 'show'])
-    ->redirect('/toplist.php', '/topliste');
+    ->redirect('/toplist.php', '/topliste')
+    ->get('/passwort', [PasswordController::class, 'request'])
+    ->post('/passwort', [PasswordController::class, 'sendLink'])
+    ->get('/passwort/{token}', [PasswordController::class, 'resetForm'])
+    ->post('/passwort/{token}', [PasswordController::class, 'reset'])
+    ->redirect('/passwort.php', '/passwort');
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? (new ErrorController())->notFound();

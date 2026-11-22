@@ -4,7 +4,7 @@ use WkStats\Database;
 use WkStats\Mail;
 use WkStats\Url;
 
-// Processes the password reset requests queued by passwort.php: looks up the account,
+// Processes the password reset requests queued by /passwort (src/Controller/PasswordController.php): looks up the account,
 // creates a one-time token (only its SHA-256 hash is stored) and mails the link.
 // Run it every minute.
 ignore_user_abort(true);

@@ -31,3 +31,6 @@ table.toplist th { vertical-align: top; }
 table.toplist .place { width: 15%; }
 table.toplist .link { width: 65%; }
 table.toplist .logins { width: 20%; text-align: center; }
+/* Forms: label column and input column (replaces the old layout tables with width/valign attributes) */
+.form-rows { display: grid; grid-template-columns: 170px 150px; gap: 6px 3px; align-items: center; }
+.form-rows + p.center_text { margin-top: 1lh; }
