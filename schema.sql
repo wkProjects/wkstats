@@ -25,7 +25,7 @@ CREATE TABLE `logins` (
   `l_id` int(11) NOT NULL,
   `l_u_id` int(11) NOT NULL,
   `l_server` tinyint(1) NOT NULL,
-  `l_cid` varchar(10) NOT NULL,
+  `l_cid` varchar(20) NOT NULL,
   `l_user` varchar(20) NOT NULL,
   `l_gast` varchar(20) NOT NULL,
   `l_timestamp` timestamp NOT NULL DEFAULT current_timestamp(),
