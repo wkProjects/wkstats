@@ -8,24 +8,6 @@ use WkStats\Format;
 
 final class FormatTest extends TestCase
 {
-    public function testLoginGraphWithoutLogins(): void
-    {
-        $this->assertStringContainsString('Keine Logins gezählt', Format::loginGraph(0, 0));
-    }
-
-    public function testLoginGraphOnlyOneKind(): void
-    {
-        $this->assertStringContainsString("guest_graph' style='width:100%;'", Format::loginGraph(0, 5));
-        $this->assertStringContainsString("reg_graph' style='width:100%;'", Format::loginGraph(5, 0));
-    }
-
-    public function testLoginGraphShares(): void
-    {
-        $html = Format::loginGraph(3, 1);
-        $this->assertStringContainsString("width:75%", $html);
-        $this->assertStringContainsString("width:25%", $html);
-    }
-
     public function testLongDateUsesGermanMonthNames(): void
     {
         $zone = date_default_timezone_get();

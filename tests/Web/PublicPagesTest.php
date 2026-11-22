@@ -13,7 +13,7 @@ final class PublicPagesTest extends WebTestCase
     {
         $pages = ['/', 'impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten',
             'topliste', 'anmelden.php', 'passwort', 'banned.php', 'error.php',
-            'stats.php', 'stats_special.php', 'konto-geloescht'];
+            'konto-geloescht'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
     }
 
@@ -35,11 +35,7 @@ final class PublicPagesTest extends WebTestCase
 
     public function testMembersOnlyPagesAskForLogin(): void
     {
-        foreach (['stats.php', 'stats_special.php'] as $page) {
-            $this->assertStringContainsString('Du bist nicht eingeloggt!', $this->browser->get($page)->body, $page);
-        }
-        // Pages of the front controller (members-only routes) answer 403
-        foreach (['codes', 'ucp'] as $page) {
+        foreach (['codes', 'ucp', 'statistik', 'statistik/detail'] as $page) {
             $response = $this->browser->get($page);
             $this->assertClean($response, $page);
             $this->assertSame(403, $response->status, $page);

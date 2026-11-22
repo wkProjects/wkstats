@@ -1,0 +1,14 @@
+{#- Login numbers of a range with the registered/guest bar. Variable: counts (ChatStats::counts()) -#}
+<table class="stats-counts">
+    <tr><th>Logins:</th><td>{{ counts.all }}</td></tr>
+    <tr><td><img src="/style/images/rot2.png" alt=""> Davon registriert:</td><td>{{ counts.regs }}</td></tr>
+    <tr><td><img src="/style/images/gruen2.png" alt=""> Davon Gäste:</td><td>{{ counts.guests }}</td></tr>
+</table>
+{% if counts.all == 0 %}
+    <div class="login-graph empty"><small>Keine Logins gezählt :(</small></div>
+{% else %}
+    <div class="login-graph" role="img" aria-label="{{ counts.regsPct }} % registriert, {{ counts.guestsPct }} % Gäste">
+        {%- if counts.regs %}<div class="reg_graph" style="width: {{ counts.regsPct }}%"><small>{{ counts.regsPct|round }}%</small></div>{% endif -%}
+        {%- if counts.guests %}<div class="guest_graph" style="width: {{ counts.guestsPct }}%"><small>{{ counts.guestsPct|round }}%</small></div>{% endif -%}
+    </div>
+{% endif %}

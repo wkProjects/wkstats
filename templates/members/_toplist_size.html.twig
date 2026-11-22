@@ -1,0 +1,6 @@
+{#- Form row: length of the toplist. Variables: sizes, size -#}
+<label for="anzahl">Topliste:</label>
+<select name="anzahl" id="anzahl">
+    {% for n in sizes %}<option value="{{ n }}"{{ n == size ? ' selected' }}>{{ n }}</option>{% endfor %}
+</select>
+<small>Wie viele User sollen in der Topliste angezeigt werden?</small>

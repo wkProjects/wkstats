@@ -9,24 +9,6 @@ use IntlDateFormatter;
 /** Small display helpers that return HTML or text. */
 final class Format
 {
-    /** Bar showing the share of registered ($reg) and guest ($guest) logins. */
-    public static function loginGraph($reg, $guest): string
-    {
-        if ($reg == 0 && $guest == 0) {
-            return "<table style='width:320px;' cellspacing='0'><tr><td style='width:100%;border:1px solid #000;text-align:center;'><small style='font-weight: bold;'>Keine Logins gezählt :(</small></td></tr></table>";
-        }
-        if ($reg == 0) {
-            return "<table style='width:320px;' cellspacing='0'><tr><td class='guest_graph' style='width:100%;'><small style='font-weight: bold;'>100%</small></td></tr></table>";
-        }
-        if ($guest == 0) {
-            return "<table style='width:320px;' cellspacing='0'><tr><td class='reg_graph' style='width:100%;'><small style='font-weight: bold;'>100%</small></td></tr></table>";
-        }
-        $total = $reg + $guest;
-        $a = round(($reg / $total) * 100);
-        $b = round(($guest / $total) * 100);
-        return "<table style='width:320px;' cellspacing='0'><tr><td class='reg_graph' style='width:" . $a . "%;'><small style='font-weight: bold;'>" . $a . "%</small></td><td class='guest_graph' style='width:" . $b . "%;'><small style='font-weight: bold;'>" . $b . "%</small></td></tr></table>";
-    }
-
     /**
      * "3. März 2026": date with the German month name, in the site's time zone (ICU via ext-intl;
      * date('F') would give English names). Twig filter: {{ time|date_de }}
@@ -36,7 +18,7 @@ final class Format
         return self::german('d. MMMM y')->format($time);
     }
 
-    /** German name of the month of $date ("März"). web/scripts/stats/detail/stats_special.js still has its own list for the dropdowns. */
+    /** German name of the month of $date ("März"). */
     public static function monthName(DateTimeInterface $date): string
     {
         return self::german('LLLL')->format($date);

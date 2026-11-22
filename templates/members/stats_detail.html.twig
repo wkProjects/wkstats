@@ -1,0 +1,33 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+    {% include 'members/_stats_nav.html.twig' with {current: 'detail'} %}
+
+    {% embed '_post.html.twig' %}{% block body %}
+        <h3>Einstellungen</h3>
+        {% if error %}
+            <p class="error_text">{{ error }}</p>
+        {% endif %}
+        <form method="get" action="/statistik/detail" class="stats-form">
+            <label for="von">Startzeit:</label>
+            <input type="datetime-local" name="von" id="von" value="{{ from }}" required>
+            <small>Ab wann sollen die Logins gezählt werden?</small>
+            <label for="bis">Endzeit:</label>
+            <input type="datetime-local" name="bis" id="bis" value="{{ to }}" required>
+            <small>Bis wann? Die angegebene Minute zählt mit.</small>
+            {% include 'members/_toplist_size.html.twig' %}
+            <p class="center_text"><button type="submit">Zeig mir meine Statistiken!</button></p>
+        </form>
+    {% endblock %}{% endembed %}
+
+    {% if counts %}
+        {% embed '_post.html.twig' %}{% block body %}
+            <h3>Statistiken</h3>
+            {% include 'members/_stats_counts.html.twig' with {counts: counts} only %}
+        {% endblock %}{% endembed %}
+
+        {% embed '_post.html.twig' %}{% block body %}
+            <h3>Topliste</h3>
+            {% include 'members/_stats_top.html.twig' with {top: top} only %}
+        {% endblock %}{% endembed %}
+    {% endif %}
+{% endblock %}

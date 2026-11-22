@@ -1,0 +1,10 @@
+{#- Toplist of registered users. Variable: top (list of place, nick, logins, percent) -#}
+{% if top %}
+    <table class="stats-top">
+        {% for row in top %}
+            <tr><td class="place">{{ row.place }}.</td><td class="nick">{{ row.nick }}</td><td class="logins">{{ row.logins }}&nbsp;({{ row.percent }}%)</td></tr>
+        {% endfor %}
+    </table>
+{% else %}
+    <p>Keine registrierten User eingeloggt.</p>
+{% endif %}

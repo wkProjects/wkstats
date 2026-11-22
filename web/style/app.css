@@ -48,3 +48,19 @@ table.ucp td { vertical-align: top; }
 table.ucp td.confirm-boxes { text-align: center; width: 200px; }
 .form-errors { text-align: left; margin: 5px auto 0; display: inline-block; }
 div.error_text p { margin: 0; }
+/* Statistics pages (/statistik, /statistik/detail) */
+.stats-form { display: grid; grid-template-columns: 170px auto 1fr; gap: 6px 8px; align-items: center; }
+.stats-form small { color: #898989; }
+.stats-form p.center_text { grid-column: 1 / -1; margin-top: 1lh; }
+.stats-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1lh 20px; }
+.stats-columns h4 { font-size: 1em; margin: 0 0 4px; }
+table.stats-counts { width: 100%; max-width: 325px; border-collapse: collapse; }
+table.stats-counts th { text-align: left; }
+table.stats-counts td, table.stats-counts th { padding: 1px; }
+.login-graph { display: flex; width: 320px; max-width: 100%; margin-top: 1lh; }
+.login-graph small { font-weight: bold; }
+.login-graph.empty { border: 1px solid #000; justify-content: center; }
+table.stats-top { border-collapse: collapse; }
+table.stats-top td { padding: 1px 4px 1px 1px; }
+table.stats-top .place { width: 2.5em; }
+table.stats-top .nick { min-width: 12em; }

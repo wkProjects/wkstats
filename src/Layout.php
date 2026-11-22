@@ -78,37 +78,11 @@ final class Layout
      */
     public static function stats(int $userId): array
     {
-        $today = Database::query("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?) GROUP BY l_gast", [$userId, Clock::todayStart(), Clock::tomorrowStart()]);
-        $total = Database::query("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? GROUP BY l_gast", [$userId]);
         $recent = Database::fetch(Database::query("SELECT count(1) as anzahl FROM logins WHERE l_valid=1 AND l_u_id=? AND l_timestamp > NOW() - INTERVAL " . Toplist::DAYS . " Day", [$userId]));
         return [
-            'total' => self::split($total->fetchAll()),
-            'today' => self::split($today->fetchAll()),
+            'total' => ChatStats::counts($userId),
+            'today' => ChatStats::counts($userId, Clock::todayStart(), Clock::tomorrowStart()),
             'perDay' => round((int)$recent['anzahl'] / Toplist::DAYS, 2),
-        ];
-    }
-
-    /**
-     * @param list<array<string, mixed>> $rows count per l_gast
-     * @return array{all: int, regs: int, guests: int, regsPct: float, guestsPct: float}
-     */
-    private static function split(array $rows): array
-    {
-        $regs = $guests = 0;
-        foreach ($rows as $row) {
-            if ($row['l_gast']) {
-                $guests = (int)$row['total'];
-            } else {
-                $regs = (int)$row['total'];
-            }
-        }
-        $all = $regs + $guests;
-        return [
-            'all' => $all,
-            'regs' => $regs,
-            'guests' => $guests,
-            'regsPct' => $all ? round($regs / $all * 100, 1) : 0.0,
-            'guestsPct' => $all ? round($guests / $all * 100, 1) : 0.0,
         ];
     }
 

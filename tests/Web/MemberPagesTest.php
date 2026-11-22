@@ -17,7 +17,7 @@ final class MemberPagesTest extends WebTestCase
 
     public static function pages(): array
     {
-        $pages = ['/', 'stats.php', 'stats_special.php', 'codes', 'ucp', 'mediadaten', 'topliste', 'anmelden.php'];
+        $pages = ['/', 'statistik', 'statistik/detail', 'codes', 'ucp', 'mediadaten', 'topliste', 'anmelden.php'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
     }
 
@@ -62,41 +62,5 @@ final class MemberPagesTest extends WebTestCase
         $body = $this->browser->get('ucp')->body;
         $this->assertStringContainsString('value="Test &amp; Co"', $body);
         $this->assertStringContainsString('Beschreibung &lt;b&gt;fett&lt;/b&gt;', $body);
-    }
-
-    public function testStatsEndpoint(): void
-    {
-        $response = $this->browser->post('scripts/stats/gesamt/getstats.php', ['id' => (string)TestDatabase::OTHER_USER_ID]);
-        $this->assertOk($response);
-        $xml = simplexml_load_string($response->body);
-        // Own chat (5 logins), not the one asked for via "id"
-        $this->assertSame('5', (string)$xml->logins[0]->lg[0]);
-    }
-
-    public function testToplistEndpointEscapesNicknames(): void
-    {
-        $response = $this->browser->post('scripts/stats/gesamt/gettoplist.php', ['tlnum' => '50']);
-        $this->assertOk($response);
-        $this->assertNotFalse(simplexml_load_string($response->body), 'valid XML');
-        $this->assertStringContainsString('&lt;script&gt;', $response->body);
-    }
-
-    public function testToplistSizeIsClamped(): void
-    {
-        $response = $this->browser->post('scripts/stats/gesamt/gettoplist.php', ['tlnum' => '-5']);
-        $this->assertOk($response);
-        $xml = simplexml_load_string($response->body);
-        $this->assertCount(1, $xml->toplist[0]->user);
-    }
-
-    public function testDetailStatsEndpoint(): void
-    {
-        $now = time();
-        $fields = ['f_d' => '1', 'f_m' => '1', 'f_y' => '2009', 'f_h' => '0', 'f_mi' => '0', 'f_s' => '0',
-            't_d' => date('j', $now), 't_m' => date('n', $now), 't_y' => date('Y', $now), 't_h' => '23', 't_mi' => '59', 't_s' => '59', 'tlnum' => '10'];
-        $response = $this->browser->post('scripts/stats/detail/stats_special.php', $fields);
-        $this->assertOk($response);
-        $this->assertStringContainsString('Topliste', $response->body);
-        $this->assertStringContainsString('&lt;script&gt;x&lt;/script&gt;', $response->body);
     }
 }

@@ -3,8 +3,6 @@ RewriteEngine on
 
 #RewriteRule !^sitedown$ sitedown/index.html [NC]
 
-RewriteRule ^statistik/detail/?(.+)?$ stats_special.php [NC]
-RewriteRule ^statistik/?(.+)?$ stats.php [NC]
 RewriteRule ^anmelden/?(.+)?$ anmelden.php [NC]
 RewriteRule ^login/?(.+)?$ _login.php [NC]
 RewriteRule ^logout/?(.+)?$ _logout.php [NC]

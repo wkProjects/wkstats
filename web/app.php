@@ -9,6 +9,7 @@ use WkStats\Controller\MediaController;
 use WkStats\Controller\PasswordController;
 use WkStats\Controller\ProfileController;
 use WkStats\Controller\StartController;
+use WkStats\Controller\StatsController;
 use WkStats\Controller\ToplistController;
 use WkStats\Http\Router;
 use WkStats\Layout;
@@ -40,7 +41,11 @@ $router = (new Router(fn () => Layout::user() === null ? (new ErrorController())
     ->get('/ucp', [ProfileController::class, 'show'], login: true)
     ->post('/ucp', [ProfileController::class, 'save'], login: true)
     ->redirect('/ucp.php', '/ucp')
-    ->get('/konto-geloescht', [ProfileController::class, 'deleted']);
+    ->get('/konto-geloescht', [ProfileController::class, 'deleted'])
+    ->get('/statistik', [StatsController::class, 'overview'], login: true)
+    ->redirect('/stats.php', '/statistik')
+    ->get('/statistik/detail', [StatsController::class, 'detail'], login: true)
+    ->redirect('/stats_special.php', '/statistik/detail');
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? (new ErrorController())->notFound();
