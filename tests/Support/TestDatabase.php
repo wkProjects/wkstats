@@ -44,10 +44,6 @@ final class TestDatabase
     private static function seed(PDO $pdo): void
     {
         $now = time();
-        foreach ([1 => 120, 2 => 80, 3 => 0, 4 => 15] as $server => $chats) {
-            $pdo->prepare("INSERT INTO stats (s_server, s_logins, s_rlogins, s_glogins, s_chats, s_tlogins, s_trlogins, s_tglogins) VALUES (?,?,?,?,?,?,?,?)")
-                ->execute([(string)$server, $chats * 10, $chats * 8, $chats * 2, $chats, 3, 2, 1]);
-        }
         $insertUser = $pdo->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_title, u_name, u_page, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
         $insertUser->execute([self::USER_ID, self::NICK, 1, 'testchat', Password::hash(self::PASSWORD), 'tester@example.org', $now - 400 * 86400, 'Beschreibung <b>fett</b>', 'Test & Co', 'Testchat', 'https://example.org/login?a=1&b=2', Embed::key(self::NICK, 1, 'testchat')]);
         $insertUser->execute([self::OTHER_USER_ID, self::OTHER_NICK, 2, 'anderer', Password::hash('anderes123'), '', $now - 100 * 86400, '', '', '', '', Embed::key(self::OTHER_NICK, 2, 'anderer')]);
@@ -61,12 +57,13 @@ final class TestDatabase
             [self::USER_ID, 1, 'testchat', 'Alice', 0, 3],
             [self::USER_ID, 1, 'testchat', '<script>x</script>', 0, 5],
             [self::OTHER_USER_ID, 2, 'anderer', 'Carol', 0, 1],
+            // Anonymised login of a deleted chat: only in the overall numbers (Mediadaten)
+            [0, 4, '', '', 1, 10],
         ];
         foreach ($logins as [$uid, $server, $chat, $user, $guest, $daysAgo]) {
             $t = $now - $daysAgo * 86400 - 60;
             $insertLogin->execute([$uid, $server, $chat, $user, (string)$guest, $t]);
         }
-        $pdo->prepare("INSERT INTO statsMonth (day, logins) VALUES (?, 10)")->execute([date('Y_m_d', $now)]);
         $pdo->prepare("INSERT INTO cotd (c_u_id, c_time) VALUES (?, ?)")->execute([self::USER_ID, $now - 86400]);
         $pdo->prepare("INSERT INTO news (n_author, n_time, n_title, n_content) VALUES (?,?,?,?)")
             ->execute([self::USER_ID, $now - 3600, 'Testnews', "Erste Zeile :-)\n[url=https://example.org]Link[/url]"]);

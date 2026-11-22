@@ -4,6 +4,7 @@ namespace WkStats\Tests\Web;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use WkStats\Format;
+use WkStats\Tests\Support\TestDatabase;
 use WkStats\Tests\Support\WebTestCase;
 
 /** Every page renders without PHP errors for visitors who are not logged in. */
@@ -66,19 +67,45 @@ final class PublicPagesTest extends WebTestCase
         $data = json_decode(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(Format::monthName(new \DateTimeImmutable()), $data['cur']['label'], 'German month name');
         $this->assertCount(31, $data['cur']['data']);
-        $this->assertSame(10, $data['cur']['data'][(int)date('j') - 1]);
+        // Counted from `logins`: 3 valid logins today (TestDatabase), days after today are empty
+        $this->assertSame(3, $data['cur']['data'][(int)date('j') - 1]);
+        if ((int)date('j') < 31) {
+            $this->assertNull($data['cur']['data'][(int)date('j')]);
+        }
     }
 
     public function testMediadatenTables(): void
     {
-        // Test data (TestDatabase): server 1: 120 chats, 1200 logins (960 registered); server 2: 80 / 800 (640);
-        // server 3: no chats; server 4: 15 / 150 (120); other servers don't exist in the table
+        // Test data (TestDatabase), valid logins: server 1: one chat, 5 logins (4 registered, 1 guest);
+        // server 2: one chat, 1 registered; server 4: no chat, 1 anonymised guest login of a deleted chat
         $text = (string)preg_replace('/\s+/', ' ', strip_tags(str_replace(['<br>', '</td>'], [' ', ' | '], $this->browser->get('mediadaten')->body)));
-        $this->assertStringContainsString('Insgesamt haben wir Logins in 215 Chats gezählt', $text);
-        $this->assertStringContainsString('Insgesamt: | Server 1 | Server 2 | Server 3 | Server 4 | 215 | 120 | 80 | 0 | 15 |', $text, 'chats per server');
-        $this->assertStringContainsString('Insgesamt: | 2150 | 1200 | 800 | 0 | 150 |', $text, 'logins');
-        $this->assertStringContainsString('Registrierte: | 1720 80% | 960 80% | 640 80% | 0 0% | 120 80% |', $text, 'share without division by zero');
-        $this->assertStringContainsString('Insgesamt: | 10 | 10 | 10 | 0 | 10 |', $text, 'logins per chat');
+        $this->assertStringContainsString('Derzeit nutzen 2 Chats wkstats.de', $text);
+        $this->assertStringContainsString('Insgesamt: | Server 1 | Server 2 | Server 3 | Server 4 | 2 | 1 | 1 | 0 | 0 |', $text, 'chats per server');
+        $this->assertStringContainsString('Insgesamt: | 7 | 5 | 1 | 0 | 1 |', $text, 'logins, including deleted chats');
+        $this->assertStringContainsString('Registrierte: | 5 71.4% | 4 80% | 1 100% | 0 0% | 0 0% |', $text, 'share without division by zero');
+        // Per chat: only logins of existing chats, (5 + 1) / 2
+        $this->assertStringContainsString('Insgesamt: | 3 | 5 | 1 | 0 | 0 |', $text, 'logins per chat');
         $this->assertMatchesRegularExpression('/seit \d+ Jahren/', $text);
+    }
+
+    public function testMediadatenRegisteredEver(): void
+    {
+        // The highest account ID, rounded down to tens; deleted accounts (gaps) still count
+        $pdo = TestDatabase::pdo();
+        $pdo->exec("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_embed_key) VALUES (747, 'hoch', 3, 'hochchat', 'x', '', 0, '', 'k-hoch')");
+        $pdo->exec("DELETE FROM userData WHERE u_id = 747");
+        $pdo->exec("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_embed_key) VALUES (746, 'hoch2', 3, 'hochchat2', 'x', '', 0, '', 'k-hoch2')");
+        try {
+            $this->assertStringContainsString('Seit 2009 haben sich insgesamt über <strong>740</strong> Chats', $this->browser->get('mediadaten')->body);
+        } finally {
+            $pdo->exec("DELETE FROM userData WHERE u_id = 746");
+        }
+    }
+
+    public function testMediadatenTotalsAreCountedFromTheIndex(): void
+    {
+        $plan = TestDatabase::row("EXPLAIN SELECT l_server, l_gast, COUNT(*), SUM(l_u_id <> 0) FROM logins WHERE l_valid = 1 GROUP BY l_server, l_gast");
+        $this->assertSame('idx_logins_server', $plan['key']);
+        $this->assertStringContainsString('Using index', (string)$plan['Extra']);
     }
 }

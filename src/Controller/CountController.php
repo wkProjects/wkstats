@@ -1,0 +1,60 @@
+<?php
+
+namespace WkStats\Controller;
+
+use WkStats\Counter;
+use WkStats\Http\Response;
+
+/**
+ * /__count.php: the counting script in the chats' announcements (see /codes). The URL stays as it is, the
+ * chats have it. Called as a script from the chat, it stores the login; called without a chat address
+ * (e.g. the browser sent no full referrer), it answers with a small script or frame (resources/count/)
+ * that calls it again with the address as ?referrer=.
+ */
+final class CountController
+{
+    private const ASSETS = __DIR__ . '/../../resources/count/';
+
+    public function count(): Response
+    {
+        // Own session for counting (separate from the login session). Together with the nickname check,
+        // it stops the same browser from being counted again within 30 minutes. It can't stop other browsers.
+        session_name('wkcount');
+        session_set_cookie_params(['lifetime' => Counter::DELAY, 'secure' => true, 'samesite' => 'None']);
+        session_start();
+
+        $fetchDest = $_SERVER['HTTP_SEC_FETCH_DEST'] ?? '';
+        $headers = ['Access-Control-Allow-Origin' => '*', 'Content-Type' => match ($fetchDest) {
+            'iframe' => 'text/html',
+            'script' => 'text/javascript',
+            default => 'text/html; charset=UTF-8',
+        }];
+
+        $referrer = (string)($_SERVER['HTTP_REFERER'] ?? '');
+        // Only the chat server's root (referrer policy cut it off): use the address the helper script sent
+        if (preg_match('%https?://server([0-4])\.webkicks\.de/$%', $referrer) === 1) {
+            $referrer = (string)base64_decode((string)($_GET['referrer'] ?? ''));
+        }
+        $login = Counter::parse($referrer);
+        if ($login === null || ($_ENV['COUNTING'] ?? '') !== '1') {
+            $file = match ($fetchDest) {
+                'iframe' => 'countscript.html',
+                'script' => 'countscript.js',
+                default => null,
+            };
+            return new Response($file === null ? '' : (string)file_get_contents(self::ASSETS . $file), 200, $headers);
+        }
+
+        $user = (($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1') ? Counter::ANONYMOUS : $login['user'];
+        $sessionKey = 'c_' . $login['server'] . '_' . strtolower($login['chat']);
+        $valid = Counter::record($login['server'], $login['chat'], $login['guest'], $user, $_SESSION[$sessionKey] ?? null);
+        if ($valid === true) {
+            $_SESSION[$sessionKey] = time();
+        }
+        $body = '/*'
+            . 'Login: ' . $user . ' in server' . $login['server'] . '/' . $login['chat'] . PHP_EOL
+            . 'Status: ' . ($valid ? 'Gültig' : 'Ungültig') . PHP_EOL
+            . '*/';
+        return new Response($body, 200, $headers);
+    }
+}

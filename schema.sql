@@ -20,17 +20,6 @@ CREATE TABLE `cotd` (
   PRIMARY KEY (`c_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Chat der Woche';
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `daily`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `daily` (
-  `year` varchar(4) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
-  `month` varchar(2) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
-  `day` varchar(2) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
-  `logins` int(11) NOT NULL,
-  PRIMARY KEY (`year`,`month`,`day`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `logins`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -45,7 +34,8 @@ CREATE TABLE `logins` (
   `l_valid` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`l_id`),
   KEY `idx_logins_timestamp_valid_user` (`l_timestamp`,`l_valid`,`l_u_id`),
-  KEY `chat_stats` (`l_u_id`,`l_valid`,`l_gast`,`l_timestamp`,`l_user`)
+  KEY `chat_stats` (`l_u_id`,`l_valid`,`l_gast`,`l_timestamp`,`l_user`),
+  KEY `idx_logins_server` (`l_valid`,`l_server`,`l_gast`,`l_u_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci PACK_KEYS=1 COMMENT='Logindaten';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `news`;
@@ -69,46 +59,6 @@ CREATE TABLE `resetRequests` (
   `r_time` int(11) NOT NULL,
   PRIMARY KEY (`r_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `stats`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `stats` (
-  `s_server` enum('1','2','3','4') CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
-  `s_logins` int(11) NOT NULL DEFAULT 0,
-  `s_rlogins` int(11) NOT NULL DEFAULT 0,
-  `s_glogins` int(11) NOT NULL DEFAULT 0,
-  `s_chats` int(11) NOT NULL DEFAULT 0,
-  `s_tlogins` int(11) NOT NULL DEFAULT 0,
-  `s_trlogins` int(11) NOT NULL DEFAULT 0,
-  `s_tglogins` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`s_server`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Mediadaten';
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `statsMonth`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `statsMonth` (
-  `day` varchar(10) CHARACTER SET latin1 COLLATE latin1_german1_ci NOT NULL,
-  `logins` int(11) NOT NULL,
-  PRIMARY KEY (`day`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `stats_new`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `stats_new` (
-  `s_server` enum('1','2','3','4') CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
-  `s_logins` int(11) NOT NULL DEFAULT 0,
-  `s_rlogins` int(11) NOT NULL DEFAULT 0,
-  `s_glogins` int(11) NOT NULL DEFAULT 0,
-  `s_chats` int(11) NOT NULL DEFAULT 0,
-  `s_tlogins` int(11) NOT NULL DEFAULT 0,
-  `s_trlogins` int(11) NOT NULL DEFAULT 0,
-  `s_tglogins` int(11) NOT NULL DEFAULT 0,
-  `s_tchats` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`s_server`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Mediadaten';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `userData`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;

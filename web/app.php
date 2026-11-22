@@ -4,6 +4,7 @@
 
 use WkStats\Controller\AuthController;
 use WkStats\Controller\CodesController;
+use WkStats\Controller\CountController;
 use WkStats\Controller\EmbedController;
 use WkStats\Controller\ErrorController;
 use WkStats\Controller\LegalController;
@@ -55,6 +56,8 @@ $router = (new Router(fn () => Layout::user() === null ? (new ErrorController())
     ->post('/login', [AuthController::class, 'login'])
     ->redirect('/login', '/')          // the login form is in the sidebar of every page
     ->get('/logout', [AuthController::class, 'logout'])
+    // Counting script: the chats have exactly this URL in their announcements
+    ->get('/__count.php', [CountController::class, 'count'])
     // Embeds: exactly what the old rewrite rules accepted, because the URLs are in the chats' announcements.
     // Text: any case, "/today" right after the mode, anything after that ignored (".../all/today/", ".../ALL").
     ->getMatching('#^/textausgabe/(?<key>[0-9a-z]{32})/(?<mode>all|reg|guest)(?<today>/today)?#i', [EmbedController::class, 'text'])

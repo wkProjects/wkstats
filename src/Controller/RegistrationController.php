@@ -57,16 +57,14 @@ final class RegistrationController
             return $this->page($form, $errors, 422);
         }
 
-        $account = Database::transaction(function () use ($form): array {
-            Database::query(
-                "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)",
-                [$form->server, $form->chat, Password::hash($form->password), $form->email, time(), $form->nick, Embed::key($form->nick, $form->server, $form->chat)],
-            );
-            $id = (int)Database::connection()->lastInsertId();
-            Database::query("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$form->server]);
-            return ['u_id' => $id, 'u_nick' => $form->nick, 'u_server' => $form->server, 'u_chat' => $form->chat, 'u_lastnews' => 0];
-        });
-        Auth::start($account);
+        Database::query(
+            "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)",
+            [$form->server, $form->chat, Password::hash($form->password), $form->email, time(), $form->nick, Embed::key($form->nick, $form->server, $form->chat)],
+        );
+        Auth::start([
+            'u_id' => (int)Database::connection()->lastInsertId(),
+            'u_nick' => $form->nick, 'u_server' => $form->server, 'u_chat' => $form->chat, 'u_lastnews' => 0,
+        ]);
         return Response::redirect('/', 303);
     }
 

@@ -43,7 +43,6 @@ final class RegistrationTest extends WebTestCase
 
     public function testRegisterLogsIn(): void
     {
-        $chats = (int)TestDatabase::row("SELECT s_chats FROM stats WHERE s_server = '2'")['s_chats'];
         $response = $this->register(['chatserver' => '2', 'chatname' => 'https://server2.webkicks.de/neuerchat/', 'email' => 'neu@example.org']);
         $this->assertClean($response);
         $this->assertSame(303, $response->status);
@@ -51,7 +50,6 @@ final class RegistrationTest extends WebTestCase
 
         $row = TestDatabase::row("SELECT u_server, u_chat, u_mail, u_embed_key <> '' AS has_key FROM userData WHERE u_nick = 'neu'");
         $this->assertSame(['u_server' => 2, 'u_chat' => 'neuerchat', 'u_mail' => 'neu@example.org', 'has_key' => 1], $row);
-        $this->assertSame($chats + 1, (int)TestDatabase::row("SELECT s_chats FROM stats WHERE s_server = '2'")['s_chats']);
 
         // Logged in right away; no logins yet, so the welcome notice shows the way to the counting script
         $start = $this->browser->get('/')->body;

@@ -1,6 +1,6 @@
 <?php
-// Fills the local DDEV database with generated test data: chats, logins over the last months, the running
-// counters in `stats` and `statsMonth`, news and a chat of the week. No real data. Run: ddev seed
+// Fills the local DDEV database with generated test data: chats, logins over the last months, news and a
+// chat of the week. No real data. Run: ddev seed
 // Deletes the existing content of these tables first, so it refuses to run outside DDEV.
 
 use WkStats\Database;
@@ -26,7 +26,7 @@ function insertLogins(PDO $pdo, array &$rows): void
 require_once __DIR__ . '/../bootstrap.php';
 
 if (getenv('IS_DDEV_PROJECT') !== 'true') {
-    fwrite(STDERR, "Nur in DDEV: dieses Script löscht die Tabellen userData, logins, stats, statsMonth, news und cotd.\n");
+    fwrite(STDERR, "Nur in DDEV: dieses Script löscht die Tabellen userData, logins, news und cotd.\n");
     exit(1);
 }
 
@@ -36,7 +36,7 @@ const DAYS = 120;   // logins reach back this far (more than Toplist::DAYS and t
 
 mt_srand(20261122);   // same data on every run
 $pdo = Database::connection();
-foreach (['logins', 'userData', 'stats', 'statsMonth', 'news', 'cotd', 'resetRequests'] as $table) {
+foreach (['logins', 'userData', 'news', 'cotd', 'resetRequests'] as $table) {
     $pdo->exec("TRUNCATE TABLE `$table`");
 }
 
@@ -85,22 +85,6 @@ foreach ($ids as [$id, $server, $chat, $perDay]) {
 }
 insertLogins($pdo, $rows);
 
-// Running counters, derived from the logins so all pages agree
-$pdo->exec("INSERT INTO stats (s_server, s_logins, s_rlogins, s_glogins, s_chats, s_tlogins, s_trlogins, s_tglogins)
-    SELECT s.n, COALESCE(l.total, 0), COALESCE(l.regs, 0), COALESCE(l.guests, 0), COALESCE(c.chats, 0), 0, 0, 0
-    FROM (SELECT 1 AS n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4) s
-    LEFT JOIN (SELECT l_server, COUNT(*) total, SUM(l_gast = '0') regs, SUM(l_gast = '1') guests FROM logins WHERE l_valid = 1 GROUP BY l_server) l ON l.l_server = s.n
-    LEFT JOIN (SELECT u_server, COUNT(*) chats FROM userData GROUP BY u_server) c ON c.u_server = s.n");
-$perDay = [];
-foreach ($pdo->query("SELECT UNIX_TIMESTAMP(l_timestamp) AS t FROM logins WHERE l_valid = 1") as $row) {
-    $key = date('Y_m_d', (int)$row['t']);   // German date, like __count.php
-    $perDay[$key] = ($perDay[$key] ?? 0) + 1;
-}
-$insertDay = $pdo->prepare("INSERT INTO statsMonth (day, logins) VALUES (?, ?)");
-foreach ($perDay as $day => $count) {
-    $insertDay->execute([$day, $count]);
-}
-
 $author = $ids[0][0];
 $insertNews = $pdo->prepare("INSERT INTO news (n_author, n_time, n_title, n_content) VALUES (?,?,?,?)");
 $insertNews->execute([$author, $now - 20 * 86400, 'Willkommen', "Das hier sind Testdaten :-)\nMehr unter [url=https://example.org]example.org[/url]."]);
@@ -108,5 +92,5 @@ $insertNews->execute([$author, $now - 2 * 86400, 'Neue Topliste', "Die Topliste 
 $pdo->prepare("INSERT INTO cotd (c_u_id, c_time) VALUES (?, ?)")->execute([$ids[1][0], $now - 86400]);
 
 $logins = (int)$pdo->query("SELECT COUNT(*) FROM logins")->fetchColumn();
-echo count($chats) . " Chats, $logins Logins, " . count($perDay) . " Tage in statsMonth.\n";
+echo count($chats) . " Chats, $logins Logins.\n";
 echo "Login: " . LOGIN_NICK . " / " . LOGIN_PASSWORD . "\n";

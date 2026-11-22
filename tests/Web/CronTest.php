@@ -11,7 +11,7 @@ final class CronTest extends WebTestCase
 {
     public static function scripts(): array
     {
-        $scripts = ['chatderwoche.php', 'reset_tlogins.php', 'optimize.php', 'password_resets.php'];
+        $scripts = ['chatderwoche.php', 'optimize.php', 'password_resets.php'];
         return array_combine($scripts, array_map(fn ($s) => [$s], $scripts));
     }
 

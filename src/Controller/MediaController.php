@@ -15,6 +15,7 @@ final class MediaController
         return View::page('media/show.html.twig', [
             'age' => Format::existTime(MediaStats::age()),
             'columns' => MediaStats::columns(),
+            'registeredEver' => MediaStats::registeredEver(),
             'chart' => MediaStats::chart(),
         ]);
     }

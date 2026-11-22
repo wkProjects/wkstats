@@ -17,7 +17,8 @@
 
     {% embed '_post.html.twig' %}{% block body %}
         <h3>Chats registriert:</h3>
-        <p>Insgesamt haben wir Logins in <strong>{{ total.chats }}</strong> Chats gezählt. Auf welchen Servern diese Chats sind seht ihr in der Tabelle unten.</p>
+        <p>Derzeit nutzen <strong>{{ total.chats }}</strong> Chats wkstats.de. Auf welchen Servern diese Chats sind, seht ihr in der Tabelle unten.</p>
+        <p>Seit 2009 haben sich insgesamt über <strong>{{ registeredEver }}</strong> Chats bei uns angemeldet.</p>
         <table class="facts_table spaced">
             <tr class="tab1">
                 {% for column in columns %}
@@ -44,6 +45,7 @@
 
     {% embed '_post.html.twig' %}{% block body %}
         <h3>Logins pro Chat (Durchschnittlich):</h3>
+        <p>Gezählt werden die Logins der Chats, die wkstats.de derzeit nutzen.</p>
         {% from 'media/_facts.html.twig' import facts %}
         {{ facts(columns, [
             {label: 'Insgesamt:', key: 'perChat', strong: true},
