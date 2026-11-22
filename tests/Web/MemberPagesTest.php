@@ -33,7 +33,7 @@ final class MemberPagesTest extends WebTestCase
     {
         $body = $this->browser->get('/')->body;
         $this->assertStringContainsString('Testnews', $body);
-        $this->assertStringContainsString('happy.png', $body);
+        $this->assertStringContainsString('Erste Zeile 🙂', $body, 'smiley as emoji');
         $this->assertStringContainsString('<a href="https://example.org" title="Link">Link</a>', $body);
     }
 

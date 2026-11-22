@@ -39,7 +39,7 @@ final class News
         Database::query("UPDATE `userData` SET `u_lastnews`=? WHERE `u_id`=?", [$newestId, $userId]);
     }
 
-    /** Line breaks, smileys and [url=...]/[burl=...] links (new window) in trusted HTML. */
+    /** Line breaks, smileys (as emojis) and [url=...]/[burl=...] links (new window) in trusted HTML. */
     public static function format(string $content): string
     {
         $content = Format::smilies(nl2br($content));

@@ -39,9 +39,8 @@ final class FormatTest extends TestCase
 
     public function testSmilies(): void
     {
-        $html = Format::smilies('Hallo :-) und ;)');
-        $this->assertStringContainsString('happy.png', $html);
-        $this->assertStringContainsString('zwinker.png', $html);
-        $this->assertStringNotContainsString(':-)', strip_tags($html));
+        $this->assertSame('Hallo 🙂 und 😉', Format::smilies('Hallo :-) und ;)'));
+        $this->assertSame('🙁 😄 😄 😛 😛', Format::smilies(':( :-D :d :P :-p'));
+        $this->assertSame(';( und ;D bleiben', Format::smilies(';( und ;D bleiben'), 'only the smileys the images existed for');
     }
 }

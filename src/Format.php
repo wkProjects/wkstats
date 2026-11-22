@@ -49,14 +49,14 @@ final class Format
         return $parts ? implode(', ', $parts) . ' und ' . $last : (string)$last;
     }
 
-    /** Replace text smileys with images. */
+    /** Text smileys (":-)", ";)", ":D" …, with or without nose, any case) and the emoji that replaces them. */
+    private const SMILEYS = [':)' => '🙂', ':(' => '🙁', ':d' => '😄', ':p' => '😛', ';)' => '😉'];
+
+    /** Replace text smileys with emojis. One pass, so an inserted emoji is never matched again. */
     public static function smilies(string $text): string
     {
-        $text = preg_replace("/:-?\)/si", "<img src=\"style/images/smileys/happy.png\" alt=\":-)\" />", $text);
-        $text = preg_replace("/:-?\(/si", "<img src=\"style/images/smileys/unhappy.png\" alt=\":-(\" />", $text);
-        $text = preg_replace("/:-?D/si", "<img src=\"style/images/smileys/lach.png\" alt=\":-D\" />", $text);
-        $text = preg_replace("/:-?P/si", "<img src=\"style/images/smileys/zunge.png\" alt=\":-P\" />", $text);
-        $text = preg_replace("/;-?\)/si", "<img src=\"style/images/smileys/zwinker.png\" alt=\";-)\" />", $text);
-        return $text;
+        return (string)preg_replace_callback('/([:;])-?([)(dp])/i', function (array $m): string {
+            return self::SMILEYS[$m[1] . strtolower($m[2])] ?? $m[0];
+        }, $text);
     }
 }
