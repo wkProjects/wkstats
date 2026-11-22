@@ -7,7 +7,9 @@ use WkStats\Database;
 // Network errors, timeouts and any other status are skipped, never treated as "chat gone".
 // Chats with logins in the last ACTIVE_DAYS days are never deleted: the logins come from the chat itself,
 // so it exists (e.g. stored as "Kaffee" while Webkicks, which is case-sensitive, only knows "kaffee").
-// php web/cron/cleanup_chats.php --dry-run   lists what would happen, deletes nothing.
+// php web/cron/cleanup_chats.php --dry-run    lists what would happen, deletes nothing.
+// php web/cron/cleanup_chats.php --expect=N   after checking a dry run: deletes only if exactly N chats are due,
+//                                             also above MAX_DELETIONS_PER_RUN.
 ignore_user_abort(true);
 
 require_once __DIR__ . '/../../bootstrap.php';
@@ -18,6 +20,12 @@ Cron::requireAccess();
 const MAX_DELETIONS_PER_RUN = 10;
 const ACTIVE_DAYS = 30;
 $dryRun = in_array('--dry-run', $argv ?? [], true);
+$expect = null;
+foreach ($argv ?? [] as $arg) {
+	if (preg_match('/^--expect=(\d+)$/', $arg, $m)) {
+		$expect = (int)$m[1];
+	}
+}
 const LOG_FILE = __DIR__ . "/../../log/cleanup_chats.log";
 
 function logLine(string $message): void {
@@ -69,10 +77,16 @@ while ($data = Database::fetch($users)) {
 	}
 }
 
-if (count($gone) > MAX_DELETIONS_PER_RUN) {
-	logLine("ABGEBROCHEN: " . count($gone) . " Chats wären gelöscht worden (Limit " . MAX_DELETIONS_PER_RUN . "), nichts gelöscht:");
-	foreach ($gone as $reason) {
-		logLine("  " . $reason);
+$count = count($gone);
+$abort = match (true) {
+	$expect !== null && $count !== $expect => "$count Chats wären gelöscht worden, erwartet waren $expect (--expect)",
+	$expect === null && !$dryRun && $count > MAX_DELETIONS_PER_RUN => "$count Chats wären gelöscht worden (Limit " . MAX_DELETIONS_PER_RUN . "); nach Prüfung mit --dry-run: --expect=$count",
+	default => null,
+};
+if ($abort !== null) {
+	logLine("ABGEBROCHEN, nichts gelöscht: $abort");
+	foreach ($gone as $u_id => $reason) {
+		logLine("  $reason (u_id $u_id)");
 	}
 	exit(1);
 }
@@ -82,4 +96,7 @@ foreach ($gone as $u_id => $reason) {
 	if (!$dryRun) {
 		Accounts::delete((int)$u_id);
 	}
+}
+if ($dryRun && $expect === null && $count > MAX_DELETIONS_PER_RUN) {
+	logLine("Mehr als " . MAX_DELETIONS_PER_RUN . " Chats: ein normaler Lauf bricht ab. Wenn die Liste stimmt: php web/cron/cleanup_chats.php --expect=$count");
 }
