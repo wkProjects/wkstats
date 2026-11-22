@@ -108,15 +108,8 @@ ALTER TABLE `daily`
 
 ALTER TABLE `logins`
   ADD PRIMARY KEY (`l_id`),
-  ADD KEY `chat` (`l_server`,`l_cid`),
-  ADD KEY `timestamp` (`l_timestamp`),
-  ADD KEY `u_id` (`l_u_id`),
-  ADD KEY `u_id_valid_gast` (`l_u_id`,`l_valid`,`l_gast`),
-  ADD KEY `valid_timestamp` (`l_valid`,`l_timestamp`),
-  ADD KEY `idx_timestamp_user` (`l_timestamp`,`l_u_id`),
   ADD KEY `idx_logins_timestamp_valid_user` (`l_timestamp`,`l_valid`,`l_u_id`),
-  ADD KEY `idx_logins_user_valid` (`l_u_id`,`l_valid`),
-  ADD KEY `idx_server_gast_timestamp_cid` (`l_server`,`l_gast`,`l_timestamp`,`l_cid`);
+  ADD KEY `chat_stats` (`l_u_id`,`l_valid`,`l_gast`,`l_timestamp`,`l_user`);
 
 ALTER TABLE `news`
   ADD PRIMARY KEY (`n_id`);

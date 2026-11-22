@@ -22,6 +22,14 @@ final class CountingAndEmbedsTest extends WebTestCase
         $this->assertSame('embed_key', $plan['key']);
     }
 
+    public function testChatCountsAreAnsweredFromTheIndex(): void
+    {
+        // Embed::counts() and the other per-chat statistics must not read rows (migrations/2026-11-22-logins-indexes.sql)
+        $plan = TestDatabase::row("EXPLAIN SELECT COUNT(*), SUM(l_gast = 0), SUM(l_timestamp >= FROM_UNIXTIME(?)) FROM logins WHERE l_valid = 1 AND l_u_id = ?", [time(), TestDatabase::USER_ID]);
+        $this->assertSame('chat_stats', $plan['key']);
+        $this->assertStringContainsString('Using index', (string)$plan['Extra']);
+    }
+
     public function testCountsLoginFromChat(): void
     {
         $before = (int)TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID])['n'];
