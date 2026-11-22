@@ -116,7 +116,6 @@ DROP TABLE IF EXISTS `userData`;
 CREATE TABLE `userData` (
   `u_id` int(11) NOT NULL AUTO_INCREMENT,
   `u_nick` varchar(20) NOT NULL,
-  `u_aktiv` tinyint(1) NOT NULL DEFAULT 1,
   `u_banned` tinyint(1) NOT NULL DEFAULT 0,
   `u_server` tinyint(1) NOT NULL,
   `u_chat` varchar(20) NOT NULL,

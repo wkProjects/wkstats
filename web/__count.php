@@ -49,8 +49,8 @@ if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem C
 	}
 	exit();
 }else{
-	$result=Database::query("SELECT `u_id` FROM `userData` WHERE (`u_server` = ?) AND (`u_chat` = ?) AND (`u_aktiv` = 1) AND (`u_banned` = 0)", [$server, $cid]); //User-ID besorgen
-	if (Database::rows($result)==1){  //Gibt es diesen User und ist er aktiv, dann
+	$result=Database::query("SELECT `u_id` FROM `userData` WHERE (`u_server` = ?) AND (`u_chat` = ?) AND (`u_banned` = 0)", [$server, $cid]); //User-ID besorgen
+	if (Database::rows($result)==1){  //Gibt es diesen User und ist er nicht gesperrt, dann
 		$data=Database::fetch($result);
 		$U_ID=$data['u_id'];
 		$valid=1;

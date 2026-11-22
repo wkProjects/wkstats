@@ -5,7 +5,6 @@ RewriteEngine on
 
 RewriteRule ^statistik/detail/?(.+)?$ stats_special.php [NC]
 RewriteRule ^statistik/?(.+)?$ stats.php [NC]
-RewriteRule ^activate/([0-9a-zA-Z]{32})/?(.+)?$ activate.php?c=$1 [NC]
 RewriteRule ^anmelden/?(.+)?$ anmelden.php [NC]
 RewriteRule ^login/?(.+)?$ _login.php [NC]
 RewriteRule ^logout/?(.+)?$ _logout.php [NC]

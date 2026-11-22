@@ -13,7 +13,7 @@ final class PublicPagesTest extends WebTestCase
     {
         $pages = ['/', 'impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten',
             'topliste', 'anmelden.php', 'passwort', 'banned.php', 'error.php',
-            'activate.php', 'stats.php', 'stats_special.php', 'konto-geloescht'];
+            'stats.php', 'stats_special.php', 'konto-geloescht'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
     }
 
