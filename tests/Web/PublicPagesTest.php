@@ -12,7 +12,7 @@ final class PublicPagesTest extends WebTestCase
     public static function pages(): array
     {
         $pages = ['/', 'impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten',
-            'toplist.php', 'anmelden.php', 'passwort.php', 'banned.php', 'error.php',
+            'topliste', 'anmelden.php', 'passwort.php', 'banned.php', 'error.php',
             'activate.php', 'stats.php', 'stats_special.php', 'codes.php', 'ucp.php'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
     }
@@ -42,10 +42,17 @@ final class PublicPagesTest extends WebTestCase
 
     public function testToplist(): void
     {
-        $this->assertOk($toplist = $this->browser->get('toplist.php'));
+        $this->assertOk($toplist = $this->browser->get('topliste'));
         // Profile values from the database are escaped
         $this->assertStringContainsString('Test &amp; Co', $toplist->body);
         $this->assertStringContainsString('https://example.org/login?a=1&amp;b=2', $toplist->body);
+        // Most active first: the test chat has 5 logins in the last 90 days, the other chat 1
+        $text = (string)preg_replace('/\s+/', ' ', strip_tags($toplist->body));
+        $this->assertMatchesRegularExpression('#1\. Testchat Test & Co 0\.06 \(5\) 2\. server2 / anderer server2 / anderer 0\.01 \(1\)#', html_entity_decode($text));
+
+        $old = $this->browser->get('toplist.php');
+        $this->assertSame(301, $old->status);
+        $this->assertSame('/topliste', $old->header('Location'));
     }
 
     public function testMediadatenChartData(): void

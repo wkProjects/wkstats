@@ -6,6 +6,7 @@ use WkStats\Controller\ErrorController;
 use WkStats\Controller\LegalController;
 use WkStats\Controller\MediaController;
 use WkStats\Controller\StartController;
+use WkStats\Controller\ToplistController;
 use WkStats\Http\Router;
 
 require_once __DIR__ . '/../bootstrap.php';
@@ -21,7 +22,9 @@ $router = (new Router())
     ->get('/nutzungsbedingungen', [LegalController::class, 'nutzungsbedingungen'])
     ->redirect('/nutzungsbedingungen.php', '/nutzungsbedingungen')
     ->get('/mediadaten', [MediaController::class, 'show'])
-    ->redirect('/mediadaten.php', '/mediadaten');
+    ->redirect('/mediadaten.php', '/mediadaten')
+    ->get('/topliste', [ToplistController::class, 'show'])
+    ->redirect('/toplist.php', '/topliste');
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? (new ErrorController())->notFound();

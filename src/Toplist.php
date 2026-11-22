@@ -14,7 +14,9 @@ final class Toplist
      * The most active visible chats of the last DAYS days, most logins first.
      * Two plain queries (top chats, then their totals) instead of a subquery per chat.
      *
-     * @return list<array{u_id: int, u_server: string, u_chat: string, u_page: string, u_title: string, u_name: string, logins: int, avg_daily_logins: float, total_logins: int}>
+     * url: the chat's login page; title and name fall back to "serverX / chat". Not escaped (templates escape).
+     *
+     * @return list<array{u_id: int, url: string, title: string, name: string, logins: int, avg_daily_logins: float, total_logins: int}>
      */
     public static function top(int $limit = 10): array
     {
@@ -33,11 +35,9 @@ final class Toplist
             while ($row = Database::fetch($result)) {
                 $entries[(int)$row['u_id']] = [
                     'u_id' => (int)$row['u_id'],
-                    'u_server' => $row['u_server'],
-                    'u_chat' => $row['u_chat'],
-                    'u_page' => $row['u_page'],
-                    'u_title' => $row['u_title'],
-                    'u_name' => $row['u_name'],
+                    'url' => self::chatLink($row['u_server'], $row['u_chat'], $row['u_page']),
+                    'title' => self::label($row['u_server'], $row['u_chat'], $row['u_title']),
+                    'name' => self::label($row['u_server'], $row['u_chat'], $row['u_name']),
                     'logins' => (int)$row['logins'],
                     'avg_daily_logins' => (int)$row['logins'] / self::DAYS,
                     'total_logins' => 0,
@@ -57,28 +57,16 @@ final class Toplist
         });
     }
 
-    /** Link to a chat: its own login page if set and valid, otherwise the Webkicks page. HTML-escaped. */
-    public static function chatUrl($server, $chat, $page = ""): string
-    {
-        return e(self::chatLink($server, $chat, $page));
-    }
-
-    /** Login page of the chat (own URL if valid, otherwise the Webkicks address), not escaped: for templates. */
+    /** Login page of the chat: its own URL if set and valid, otherwise the Webkicks address. Not escaped. */
     public static function chatLink($server, $chat, $page = ""): string
     {
         $page = Url::safe($page);
         return $page !== "" ? $page : "https://server" . (int)$server . ".webkicks.de/" . rawurlencode($chat) . "/";
     }
 
-    /** HTML-escaped. */
-    public static function chatTitle($server, $chat, $title = ""): string
+    /** Title or name the chat owner set in the UCP, otherwise "serverX / chat". Not escaped. */
+    public static function label($server, $chat, $value = ""): string
     {
-        return !empty($title) ? e($title) : e("server$server / $chat");
-    }
-
-    /** HTML-escaped. */
-    public static function chatName($server, $chat, $name = ""): string
-    {
-        return !empty($name) ? e($name) : e("server$server / $chat");
+        return (string)$value !== "" ? (string)$value : "server$server / $chat";
     }
 }

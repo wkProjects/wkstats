@@ -42,7 +42,7 @@
     "sort-packages": true
   },
   "scripts": {
-    "lint": "find bootstrap.php src web tests -name '*.php' -print0 | xargs -0 -n1 php -l -d short_open_tag=0 > /dev/null",
+    "lint": "find bootstrap.php src web tests tools -name '*.php' -print0 | xargs -0 -n1 php -l -d short_open_tag=0 > /dev/null",
     "analyse": "phpstan analyse --memory-limit=512M",
     "test": "php -d apc.enable_cli=1 vendor/bin/phpunit"
   }

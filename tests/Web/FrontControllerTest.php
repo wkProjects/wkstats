@@ -53,7 +53,7 @@ final class FrontControllerTest extends WebTestCase
     public function testFilesAndOldPagesAreNotRouted(): void
     {
         $this->assertSame(200, $this->browser->get('robots.txt')->status);
-        $this->assertOk($this->browser->get('toplist.php'));
+        $this->assertOk($this->browser->get('anmelden.php'));
     }
 
     public function testLoggedInLayoutMatchesOldSidebar(): void
@@ -66,7 +66,7 @@ final class FrontControllerTest extends WebTestCase
         $this->assertStringNotContainsString('Herzlich willkommen', $new->body, 'chat has logins');
 
         // Same numbers as the old _sidebar.inc.php (5 logins: 4 registered, 1 guest)
-        $old = $this->browser->get('toplist.php');
+        $old = $this->browser->get('codes.php');
         $this->assertSame($this->sidebarText($old->body), $this->sidebarText($new->body));
         $this->assertStringContainsString('LoginsindiesemChat:5Davonregistriert:4(80%)DavonGäste:1(20%)', $this->sidebarText($new->body));
     }

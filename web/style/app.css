@@ -24,3 +24,10 @@ ol.terms ol > li::before { content: counters(term, ".") " "; }
 table.facts_table { width: 100%; border: 0; border-collapse: collapse; }
 table.facts_table td { padding: 3px; }
 table.facts_table td.indent { padding-left: 10px; }
+/* Topliste (replaces cellpadding/cellspacing, width/valign attributes and the empty spacer rows) */
+table.toplist { width: 100%; border: 0; border-spacing: 1px 4px; margin-top: 2lh; }
+table.toplist td { padding: 1px; }
+table.toplist th { vertical-align: top; }
+table.toplist .place { width: 15%; }
+table.toplist .link { width: 65%; }
+table.toplist .logins { width: 20%; text-align: center; }

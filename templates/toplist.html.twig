@@ -1,0 +1,21 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+    {% embed '_post.html.twig' %}{% block body %}
+        <p class="center"><strong>Die folgenden Chats waren in den letzten {{ days }} Tagen am aktivsten:</strong></p>
+        <table class="toplist">
+            <tr><th class="place">Platz</th><th class="link">Link</th><th class="logins">Logins pro Tag (Gesamt)</th></tr>
+            {% for entry in entries %}
+                <tr>
+                    <td>{{ loop.index }}.</td>
+                    <td>
+                        <div class="no_banner"><span class="top_no_banner"><a href="{{ entry.url }}" target="_blank">{{ entry.name }}</a></span><br></div>
+                        <a href="{{ entry.url }}" target="_blank">{{ entry.title }}</a>
+                    </td>
+                    <td class="logins">{{ entry.avg_daily_logins|round(2) }} ({{ entry.total_logins }})</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="center">Noch keine Chats mit Logins.</td></tr>
+            {% endfor %}
+        </table>
+    {% endblock %}{% endembed %}
+{% endblock %}
