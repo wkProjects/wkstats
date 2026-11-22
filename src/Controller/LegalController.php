@@ -12,4 +12,14 @@ final class LegalController
     {
         return View::page('legal/impressum.html.twig');
     }
+
+    public function datenschutz(): Response
+    {
+        return View::page('legal/datenschutz.html.twig');
+    }
+
+    public function nutzungsbedingungen(): Response
+    {
+        return View::page('legal/nutzungsbedingungen.html.twig');
+    }
 }

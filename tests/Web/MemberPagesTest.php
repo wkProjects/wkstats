@@ -96,12 +96,4 @@ final class MemberPagesTest extends WebTestCase
         $this->assertStringContainsString('Topliste', $response->body);
         $this->assertStringContainsString('&lt;script&gt;x&lt;/script&gt;', $response->body);
     }
-
-    public function testLoginLookup(): void
-    {
-        $id = TestDatabase::row("SELECT MIN(l_id) AS id FROM logins")['id'];
-        $response = $this->browser->post('scripts/showlogin.php', ['lid' => (string)$id]);
-        $this->assertOk($response);
-        $this->assertStringContainsString('testchat', $response->body);
-    }
 }

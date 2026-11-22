@@ -91,16 +91,13 @@ switch (count($_POST)){
 	if ($in('reset1')==='1' && $in('reset2')==='1' && $in('reset3')==='1'){
 		Database::transaction(function () {
 			Database::query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $_SESSION['u_id']]);
-			Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
+			Accounts::anonymizeLogins((int)$_SESSION['u_id']);
 		});
 	}
 
 	//Löschen?
 	if ($in('del1')==='1' && $in('del2')==='1' && $in('del3')==='1'){
-		Database::transaction(function () {
-			Database::query("DELETE FROM `userData` WHERE `u_id`=?", [$_SESSION['u_id']]);
-			Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_user`='' WHERE `l_u_id`=?", [$_SESSION['u_id']]);
-		});
+		Accounts::delete((int)$_SESSION['u_id']);
 		$_SESSION=[];
 		session_destroy();
 		echo "<!DOCTYPE html><html lang=\"de\"><head><meta charset=\"utf-8\" /><meta http-equiv=\"refresh\" content=\"3;url=".e(URL)."\" /><title>wkstats.de</title></head><body><p>Löschung erfolgreich! Du wirst gleich weitergeleitet.</p></body></html>";

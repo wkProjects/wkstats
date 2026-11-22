@@ -10,7 +10,11 @@ require_once __DIR__ . '/../bootstrap.php';
 
 $router = (new Router())
     ->get('/impressum', [LegalController::class, 'impressum'])
-    ->redirect('/impressum.php', '/impressum');
+    ->redirect('/impressum.php', '/impressum')
+    ->get('/datenschutz', [LegalController::class, 'datenschutz'])
+    ->redirect('/datenschutz.php', '/datenschutz')
+    ->get('/nutzungsbedingungen', [LegalController::class, 'nutzungsbedingungen'])
+    ->redirect('/nutzungsbedingungen.php', '/nutzungsbedingungen');
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? (new ErrorController())->notFound();

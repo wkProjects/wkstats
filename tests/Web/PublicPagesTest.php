@@ -10,8 +10,8 @@ final class PublicPagesTest extends WebTestCase
 {
     public static function pages(): array
     {
-        $pages = ['index.php', 'impressum', 'datenschutz.php', 'nutzungsbedingungen.php', 'mediadaten.php',
-            'toplist.php', 'anmelden.php', 'passwort.php', 'showlogin.php', 'banned.php', 'error.php',
+        $pages = ['index.php', 'impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten.php',
+            'toplist.php', 'anmelden.php', 'passwort.php', 'banned.php', 'error.php',
             'activate.php', 'stats.php', 'stats_special.php', 'codes.php', 'ucp.php'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
     }

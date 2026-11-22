@@ -49,6 +49,7 @@ final class ProfileTest extends WebTestCase
         $response = $this->save(['reset1' => '1', 'reset2' => '1', 'reset3' => '1']);
         $this->assertClean($response);
         $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID]));
+        $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_user = 'Alice'"), 'nicknames removed');
     }
 
     public function testDeleteAccount(): void
@@ -58,5 +59,7 @@ final class ProfileTest extends WebTestCase
         $this->assertStringContainsString('Löschung erfolgreich', $response->body);
         $this->assertNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]));
         $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID]));
+        $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_user = 'Alice' OR l_cid = 'testchat'"), 'logins anonymised');
+        $this->assertNotNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_u_id = 0 AND l_server = 1"), 'kept for overall statistics');
     }
 }

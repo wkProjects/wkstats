@@ -8,3 +8,11 @@
 .legal p, .legal h4 { margin: 1lh 0 0; }
 .legal h4 { font-size: 1em; }
 .legal h4 + p, .legal .post_content > :first-child { margin-top: 0; }
+/* Blank line before a paragraph (instead of a <p>&nbsp;</p> spacer) */
+.post p.gap { margin-top: 1lh; }
+/* Numbered terms that look like the old numbered paragraphs: "7." and "7.1" in the text flow, no indent */
+ol.terms, ol.terms ol { list-style: none; margin: 0; padding: 0; counter-reset: term; }
+ol.terms ol { padding-left: 10px; }
+ol.terms li { counter-increment: term; }
+ol.terms > li::before { content: counter(term) ". "; }
+ol.terms ol > li::before { content: counters(term, ".") " "; }

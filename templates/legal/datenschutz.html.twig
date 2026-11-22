@@ -1,0 +1,129 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <h3>Datenschutz</h3>
+            <p>Verantwortlich für die Verarbeitung personenbezogener Daten auf wkstats.de ist der im <a href="/impressum">Impressum</a> genannte Betreiber, eine Privatperson. Für alle Fragen zum Datenschutz und für die unten genannten Rechte erreicht ihr ihn per Mail an bs@chainbear.de.</p>
+            <p class="gap"><strong>IP-Adressen werden nirgendwo gespeichert.</strong></p>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <h3>Zählung von Logins in Chats</h3>
+            <p>Chat-Betreiber binden unser Zählscript in ihren Webkicks-Chat ein. Loggt ihr euch in einen solchen Chat ein, wird gespeichert:</p>
+            <ul>
+                <li>euer Benutzername, außer euer Browser sendet einen <a href="https://de.wikipedia.org/wiki/Do_Not_Track_(Software)">Do-Not-Track-</a> oder <a href="https://globalprivacycontrol.org/">Global-Privacy-Control</a>-Header; dann wird statt des Namens „- anonym -“ gespeichert</li>
+                <li>Datum und Uhrzeit des Logins</li>
+                <li>Server und Chatname</li>
+                <li>Status (registriert oder Gast)</li>
+                <li>ob der Login gezählt wurde (ein erneuter Login innerhalb von 30 Minuten zählt nicht)</li>
+            </ul>
+            <p class="gap"><strong>Zweck:</strong> Statistiken für den Betreiber des Chats, z. B. wie viele Logins es gibt und welche registrierten Benutzer am häufigsten einloggen.</p>
+            <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist das Interesse der Chat-Betreiber, die Nutzung ihres Chats auszuwerten, und unser Interesse, ihnen diese Auswertung anzubieten. Wir verarbeiten dafür nur den Benutzernamen im Chat, keine IP-Adressen, und respektieren Do-Not-Track und Global Privacy Control.</p>
+            <p><strong>Wer die Daten sieht:</strong> Benutzernamen sieht nur das Konto, das für diesen Chat angemeldet ist. Öffentlich (Topliste, Mediadaten, eingebundene Grafiken und Texte) erscheinen nur Anzahlen, keine Namen.</p>
+            <p><strong>Speicherdauer:</strong> solange das Konto für den Chat besteht. Wird das Konto gelöscht oder die Statistik zurückgesetzt, werden die Logins anonymisiert: Es bleiben nur Server, Status und Zeitpunkt für die Gesamtstatistik übrig.</p>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <h3>Konto auf wkstats.de</h3>
+            <p>Bei der Registrierung und Nutzung eines Kontos wird gespeichert:</p>
+            <ul>
+                <li>Benutzername, Server und Chatname, Zeitpunkt der Registrierung</li>
+                <li>Gehashtes Passwort (BCrypt oder Argon2)</li>
+                <li>Falls angegeben: E-Mail-Adresse zum Zurücksetzen des Passworts</li>
+                <li>Alles, was ihr im Bereich „Daten ändern“ (UCP) hinterlegt: Design, URL der Loginseite, Titel, Name und Beschreibung des Chats, Sichtbarkeit in der Topliste</li>
+                <li>Welche News (erst nach Login sichtbar) ihr zuletzt gelesen habt</li>
+                <li>Anzahl fehlgeschlagener Login-Versuche und gegebenenfalls das Ende einer vorübergehenden Login-Sperre, zum Schutz vor dem Erraten von Passwörtern</li>
+            </ul>
+            <p class="gap"><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO, die Daten sind für die Nutzung von wkstats.de erforderlich. Die Angabe einer E-Mail-Adresse ist freiwillig; ohne sie könnt ihr ein vergessenes Passwort nicht selbst zurücksetzen.</p>
+            <p><strong>Öffentlich sichtbar:</strong> Sofern ihr es im UCP nicht abschaltet, erscheint euer Chat mit Server, Chatname, Titel, Name, Link und Anzahl der Logins in der Topliste und kann als Chat der Woche (mit eurem Benutzernamen, nur für eingeloggte Nutzer sichtbar) ausgewählt werden.</p>
+            <p><strong>Speicherdauer:</strong> bis zur Löschung des Kontos. Konten, deren Chat bei Webkicks nicht mehr existiert oder gesperrt ist, werden automatisch gelöscht.</p>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <h3>E-Mails</h3>
+            <p>Die einzigen von wkstats.de versendeten E-Mails dienen zum Zurücksetzen des Kennworts. Dies wird ausschließlich vom Benutzer angefordert.</p>
+            <p class="gap">Die Anfrage (Benutzername oder E-Mail-Adresse) wird gespeichert, bis sie verarbeitet ist, in der Regel weniger als eine Minute. Der Link in der Mail ist eine Stunde gültig und funktioniert nur einmal; gespeichert wird nur ein Hash davon. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <h3>Cookies</h3>
+            <p>Wenn ihr euch einloggt, setzen wir ein Cookie, um euch für diese Sitzung erkennen zu können. Dieses wird beim Beenden des Browsers gelöscht.</p>
+            <p>Außerdem bekommt jeder in einem Chat einloggende User ein Cookie („wkcount“), um das mehrfache Zählen von Logins zu vermeiden. Es ist 30 Minuten gültig und enthält nur eine zufällige Kennung.</p>
+            <p class="gap">Beide Cookies sind für die jeweilige Funktion technisch erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Wir setzen keine Cookies zu Werbe- oder Analysezwecken.</p>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <h3>Hosting</h3>
+            <p>wkstats.de wird auf einem virtuellen Server der Hetzner Online GmbH in Deutschland gehostet. Zugang zu diesem Server hat der im Impressum genannte Administrator.</p>
+            <p>E-Mails zum Zurücksetzen des Passworts werden über einen virtuellen Server versendet, der bei der Hetzner Online GmbH in Deutschland gehostet wird. Zugang zu diesem Server hat der im Impressum genannte Administrator.</p>
+            <p class="gap">Hetzner verarbeitet die Daten als Auftragsverarbeiter (Art. 28 DSGVO). Es werden keine Daten in Länder außerhalb der EU übermittelt.</p>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <h3>Tracking und Profiling</h3>
+            <p>wkstats.de dient Chat-Administratoren als Plattform, um Statistiken über Logins zu führen. Diese Informationen stehen nur für den bei der Anmeldung angegebenen Chat zur Verfügung und umfassen:</p>
+            <ul>
+                <li>Anzahl der Logins für diesen Chat, unterteilt in registrierte Benutzer und Gäste</li>
+                <li>Topliste der am meisten einloggenden registrierten Benutzer</li>
+            </ul>
+            <p>Diese Informationen können für die Zeiträume "seit Beginn der Zählung für diesen Chat" und "heute" abgerufen werden, außerdem gibt es die Möglichkeit, eigene Zeiträume festzulegen.</p>
+            <p class="gap">Ein weitergehendes Tracking oder Profiling im Sinne von z.B. Erfassung der Verweildauer im Chat, typische Zeitpunkte eines Logins oder dergleichen findet <strong>nicht</strong> statt. Es gibt keine automatisierten Entscheidungen im Sinne von Art. 22 DSGVO.</p>
+            <p class="gap">Chat übergreifende Informationen werden nur insoweit verarbeitet, wie sie für die Darstellung auf der Seite <a href="/mediadaten">Mediadaten</a> erforderlich sind.</p>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <h3>Löschung von Daten</h3>
+            <p>Nutzer können ihre Konten auf wkstats.de selbstständig im UCP löschen oder dort die Statistik zurücksetzen. Die bis dahin erfassten Chat-Logins für diesen Chat werden anonymisiert, sodass nur noch Server, Status und Zeitpunkt erhalten bleiben.</p>
+            <p>Chat-Nutzer können ihre Logins nachträglich anonymisieren lassen. Das ist allerdings ein manueller Vorgang, wendet euch dazu bitte per Mail an bs@chainbear.de und nennt euren Benutzernamen und den Chat.</p>
+            <p>Innerhalb von sieben Tagen werden die Daten auch aus den Backups entfernt.</p>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <h3>Eure Rechte</h3>
+            <p>Ihr habt gegenüber dem Verantwortlichen das Recht auf</p>
+            <ul>
+                <li>Auskunft über die zu euch gespeicherten Daten (Art. 15 DSGVO),</li>
+                <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO),</li>
+                <li>Löschung (Art. 17 DSGVO) und Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+                <li>Datenübertragbarkeit (Art. 20 DSGVO).</li>
+            </ul>
+            <p class="gap"><strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Der Zählung eurer Logins in Chats (Art. 6 Abs. 1 lit. f DSGVO) könnt ihr jederzeit aus Gründen widersprechen, die sich aus eurer besonderen Situation ergeben. Schreibt dazu eine Mail an bs@chainbear.de; eure bisherigen Logins werden dann anonymisiert. Künftige Logins könnt ihr außerdem mit Do-Not-Track oder Global Privacy Control in eurem Browser anonym halten.</p>
+            <p class="gap">Außerdem habt ihr das Recht, euch bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), insbesondere in dem EU-Land, in dem ihr wohnt.</p>
+            <p class="gap"><small>Stand: November 2026</small></p>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+{% endblock %}
