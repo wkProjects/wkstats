@@ -30,11 +30,18 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Es wurden nicht alle notwendigen Felder ausgefüllt!</p>";
 			break;
 		}
-		if (!preg_match('/^[1-4]$/', $in('chatserver')) || !preg_match('/^[a-zA-Z0-9_\-]{2,20}$/', $in('chatname'))){
-			$notice="<p class='error_text'>Der Chat konnte nicht gefunden werden!</p>";
+		// The chat name alone or the chat's address (Accounts::parseChat); only the name is stored
+		$chat=Accounts::parseChat($in('chatname'));
+		if (!preg_match('/^[1-4]$/', $in('chatserver')) || $chat===null){
+			$notice="<p class='error_text'>Der Chat konnte nicht gefunden werden! Gib nur den Namen deines Chats ein, z.B. <em>meinchat</em> für https://server1.webkicks.de/meinchat/.</p>";
 			break;
 		}
-		$lp=file("http://server".$in('chatserver').".webkicks.de/".$in('chatname'));
+		if ($chat['server']!==null && $chat['server']!==(int)$in('chatserver')){
+			$notice="<p class='error_text'>Die Adresse gehört zu Server ".$chat['server'].", ausgewählt ist aber Server ".(int)$in('chatserver')."!</p>";
+			break;
+		}
+		$chatname=$chat['name'];
+		$lp=file("http://server".$in('chatserver').".webkicks.de/".$chatname);
 		if (!$lp){
 			$notice="<p class='error_text'>Der Chat konnte nicht gefunden werden!</p>";
 			break;
@@ -73,7 +80,7 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Diese eMail-Addresse wird bereits verwendet!</p>";
 			break;
 		}
-		if (Accounts::chatExists($in('chatserver'),$in('chatname'))){
+		if (Accounts::chatExists($in('chatserver'),$chatname)){
 			$notice="<p class='error_text'>Für diesen Chat existiert bereits ein Eintrag!</p>";
 			break;
 		}
@@ -81,8 +88,8 @@ switch (count($_POST)){
 			$notice="<p class='error_text'>Du musst die Nutzungsbedingen akzeptieren!</p>";
 			break;
 		}
-		Database::transaction(function () use ($in) {
-			Database::query("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)", [$in('chatserver'), $in('chatname'), Password::hash($in('passwort1')), $in('email'), time(), $in('nickname'), Embed::key($in('nickname'), $in('chatserver'), $in('chatname'))]);
+		Database::transaction(function () use ($in, $chatname) {
+			Database::query("INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)", [$in('chatserver'), $chatname, Password::hash($in('passwort1')), $in('email'), time(), $in('nickname'), Embed::key($in('nickname'), $in('chatserver'), $chatname)]);
 			Database::query("UPDATE `stats` SET `s_chats`=s_chats+1 WHERE `s_server`=?", [$in('chatserver')]);
 		});
 		$notice="<p class='ok_text'>Die Registrierung war erfolgreich!</p>";
@@ -112,7 +119,7 @@ switch (count($_POST)){
                     </tr>
                     <tr class="hover tab1">
                         <td class="names" valign="top"><label for="chatname2">Chatname<span style="color:#F00;">*</span>:</label></td>
-                        <td class="inputs" valign="top"><input type="text" name="chatname" value="" id="chatname2" maxlength="20" /></td>
+                        <td class="inputs" valign="top"><input type="text" name="chatname" value="" id="chatname2" maxlength="100" /></td>
                         <td class="description">Wie heißt dein Chat? (http://serverX.webkicks.de/<b style="color:#F00;">CID</b>)</td>
                     </tr>
                     <tr class="hover tab2">

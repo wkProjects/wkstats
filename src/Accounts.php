@@ -5,6 +5,31 @@ namespace WkStats;
 /** Lookups on registered chats (table userData). */
 final class Accounts
 {
+    /**
+     * A Webkicks chat name, the CID in https://serverX.webkicks.de/CID/. Registration and the counting
+     * script (__count.php) use it; userData has the same rule as a CHECK constraint (chat_name).
+     */
+    public const CHAT_NAME = '[a-zA-Z0-9_\-]{2,20}';
+
+    /**
+     * The chat from what someone entered at registration: the bare name, or the chat's address with or
+     * without "https://", the server, slashes around it and a trailing path ("server1.webkicks.de/kaffee/chat_st/").
+     *
+     * @return array{server: ?int, name: string}|null server: from the address, if it contains one;
+     *         null if no valid chat name can be found
+     */
+    public static function parseChat(string $input): ?array
+    {
+        $input = trim($input);
+        $server = null;
+        if (preg_match('~^(?:https?://)?(?:server([0-9])\.)?webkicks\.de/(.*)$~i', $input, $m)) {
+            $server = $m[1] !== '' ? (int)$m[1] : null;
+            $input = $m[2];
+        }
+        $name = explode('/', trim($input, '/'))[0];
+        return preg_match('/^' . self::CHAT_NAME . '$/D', $name) ? ['server' => $server, 'name' => $name] : null;
+    }
+
     public static function chatExists($server, $chat): bool
     {
         $result = Database::query("SELECT `u_id` FROM `userData` WHERE `u_server`=? AND `u_chat`=? LIMIT 1", [$server, $chat]);

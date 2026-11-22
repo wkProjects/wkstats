@@ -1,4 +1,5 @@
 <?php
+use WkStats\Accounts;
 use WkStats\Database;
 
 // Own session for counting (separate from the login session). Together with the nickname check below,
@@ -31,7 +32,7 @@ if (preg_match('%https?:\/\/server([0-4])\.webkicks\.de\/$%', $referrer) === 1) 
 
 //Daten aus Referrer holen
 
-preg_match_all("%https?:\/\/server([0-4])\.webkicks\.de\/([a-zA-Z0-9_\-]{2,20})\/(?:(guest)|chat)?_?st(?:ream)?\/([0-9A-Za-z_]{2,20})/%", $referrer, $chatdata);
+preg_match_all("%https?:\/\/server([0-4])\.webkicks\.de\/(" . Accounts::CHAT_NAME . ")\/(?:(guest)|chat)?_?st(?:ream)?\/([0-9A-Za-z_]{2,20})/%", $referrer, $chatdata);
 
 $server = $chatdata[1][0] ?? '';
 $cid = $chatdata[2][0] ?? '';
