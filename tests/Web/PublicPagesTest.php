@@ -57,10 +57,6 @@ final class PublicPagesTest extends WebTestCase
         // Most active first: the test chat has 5 logins in the last 90 days, the other chat 1
         $text = (string)preg_replace('/\s+/', ' ', strip_tags($toplist->body));
         $this->assertMatchesRegularExpression('#1\. Testchat Test & Co 0\.06 \(5\) 2\. server2 / anderer server2 / anderer 0\.01 \(1\)#', html_entity_decode($text));
-
-        $old = $this->browser->get('toplist.php');
-        $this->assertSame(301, $old->status);
-        $this->assertSame('/topliste', $old->header('Location'));
     }
 
     public function testMediadatenChartData(): void

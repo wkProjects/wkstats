@@ -18,7 +18,7 @@ final class CodesController
         'weiss' => 'Weiss', 'schwarz' => 'Schwarz',
     ];
 
-    public function show(): Response
+    public static function show(): Response
     {
         $user = Layout::member();
         return View::page('members/codes.html.twig', [

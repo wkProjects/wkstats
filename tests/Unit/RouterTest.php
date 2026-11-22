@@ -14,7 +14,7 @@ final class RouterTest extends TestCase
             ->get('/impressum', fn () => new Response('impressum'))
             ->get('/ucp/{note}', fn (string $note) => new Response("note=$note"))
             ->post('/login', fn () => new Response('login'))
-            ->redirect('/impressum.php', '/impressum');
+            ->redirect('/old', '/impressum');
     }
 
     public function testMatchesPathWithAndWithoutTrailingSlash(): void
@@ -46,15 +46,9 @@ final class RouterTest extends TestCase
 
     public function testRedirect(): void
     {
-        $response = $this->router()->dispatch('GET', '/impressum.php');
+        $response = $this->router()->dispatch('GET', '/old');
         $this->assertSame(301, $response?->status);
         $this->assertSame('/impressum', $response->headers['Location']);
-    }
-
-    public function testControllerClassIsInstantiated(): void
-    {
-        $router = (new Router())->get('/x', [FakeController::class, 'show']);
-        $this->assertSame('shown', $router->dispatch('GET', '/x')?->body);
     }
 
     public function testMembersOnlyRoutes(): void
@@ -82,13 +76,5 @@ final class RouterTest extends TestCase
     {
         $this->expectException(\LogicException::class);
         (new Router())->get('/codes', fn () => new Response('codes'), login: true);
-    }
-}
-
-final class FakeController
-{
-    public function show(): Response
-    {
-        return new Response('shown');
     }
 }

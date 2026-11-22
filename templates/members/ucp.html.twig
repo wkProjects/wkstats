@@ -22,7 +22,7 @@
                 <table class="ucp">
                     <tr class="hover tab2">
                         <td class="names"><label for="email">E-Mail:</label></td>
-                        <td class="inputs"><input type="email" name="email" value="{{ values.email }}" id="email" maxlength="{{ maxLength.email }}" autocomplete="email"></td>
+                        <td class="inputs"><input type="email" name="email" value="{{ form.email }}" id="email" maxlength="{{ maxLength.email }}" autocomplete="email"></td>
                         <td class="description">Wird nur zum Zurücksetzen eines vergessenen Passworts verwendet. Ohne Adresse geht das nicht.</td>
                     </tr>
                     <tr class="hover tab1">
@@ -43,23 +43,23 @@
                 <table class="ucp">
                     <tr class="hover tab2">
                         <td class="names"><label for="custom">Eigene Loginseite:</label></td>
-                        <td class="inputs"><input type="url" name="custom" value="{{ values.custom }}" id="custom" maxlength="{{ maxLength.custom }}"></td>
+                        <td class="inputs"><input type="url" name="custom" value="{{ form.page }}" id="custom" maxlength="{{ maxLength.custom }}"></td>
                         <td class="description">Auf diese Seite leitet dein Link in der Topliste, falls du deinen Chat dort anzeigen lässt. Ansonsten wird die WK-Loginseite genommen.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names"><label for="title">Chat-Titel:</label></td>
-                        <td class="inputs"><input type="text" name="title" value="{{ values.title }}" id="title" maxlength="{{ maxLength.title }}"></td>
+                        <td class="inputs"><input type="text" name="title" value="{{ form.title }}" id="title" maxlength="{{ maxLength.title }}"></td>
                         <td class="description">Der Chat-Titel wird unter deinem Eintrag in der Topliste angezeigt.</td>
                     </tr>
                     <tr class="hover tab2">
                         <td class="names"><label for="cname">Chat-Name:</label></td>
-                        <td class="inputs"><input type="text" name="cname" value="{{ values.cname }}" id="cname" maxlength="{{ maxLength.cname }}"></td>
+                        <td class="inputs"><input type="text" name="cname" value="{{ form.name }}" id="cname" maxlength="{{ maxLength.cname }}"></td>
                         <td class="description">Dein Chatname wird auf den Statistik- und Verlaufsgraphiken für deine Homepage angezeigt.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names"><label for="desc">Beschreibung:</label></td>
-                        <td class="inputs"><textarea name="desc" id="desc" maxlength="{{ maxLength.desc }}" data-counter="desc-counter">{{ values.desc }}</textarea></td>
-                        <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br><br>Noch übrig: <strong id="desc-counter">{{ max(0, maxLength.desc - values.desc|length) }}</strong> Zeichen!</td>
+                        <td class="inputs"><textarea name="desc" id="desc" maxlength="{{ maxLength.desc }}" data-counter="desc-counter">{{ form.desc }}</textarea></td>
+                        <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br><br>Noch übrig: <strong id="desc-counter">{{ max(0, maxLength.desc - form.desc|length) }}</strong> Zeichen!</td>
                     </tr>
                 </table>
             </details>
@@ -69,14 +69,14 @@
                 <table class="ucp">
                     <tr class="hover tab2">
                         <td class="names"><label for="invisible">Unsichtbar:</label></td>
-                        <td class="inputs"><input type="checkbox" name="invisible" value="1" id="invisible"{{ values.invisible ? ' checked' }}></td>
+                        <td class="inputs"><input type="checkbox" name="invisible" value="1" id="invisible"{{ form.invisible ? ' checked' }}></td>
                         <td class="description">Wenn du nicht möchtest, dass dein Chat in der Topliste erscheint, aktiviere diesen Haken.</td>
                     </tr>
                     <tr class="hover tab1">
                         <td class="names"><label for="style">Design:</label></td>
                         <td class="inputs"><select name="style" id="style">
                             {% for value, name in styles %}
-                                <option value="{{ value }}"{{ value == values.style ? ' selected' }}>{{ name }}</option>
+                                <option value="{{ value }}"{{ value == form.style ? ' selected' }}>{{ name }}</option>
                             {% endfor %}
                         </select></td>
                         <td class="description">Wir bieten dir die Möglichkeit, die Seite deinem individuellen Style anzupassen.</td>

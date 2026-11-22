@@ -21,17 +21,17 @@ final class StatsController
     /** Value format of <input type="datetime-local"> */
     private const INPUT_FORMAT = 'Y-m-d\TH:i';
 
-    public function overview(): Response
+    public static function overview(): Response
     {
         $user = Layout::member();
-        $size = $this->toplistSize();
+        $size = self::toplistSize();
         $since = $user['since'];
         $counts = ChatStats::summary($user['id']);
         $columns = [
             'total' => ['label' => 'Insgesamt', 'counts' => $counts['total'],
-                'top' => $this->withPercent(ChatStats::topUsers($user['id'], $size, $since), $counts['total']['all'])],
+                'top' => self::withPercent(ChatStats::topUsers($user['id'], $size, $since), $counts['total']['all'])],
             'today' => ['label' => 'Heute', 'counts' => $counts['today'],
-                'top' => $this->withPercent(ChatStats::topUsers($user['id'], $size, max($since, Clock::todayStart())), $counts['today']['all'])],
+                'top' => self::withPercent(ChatStats::topUsers($user['id'], $size, max($since, Clock::todayStart())), $counts['today']['all'])],
         ];
 
         return View::page('members/stats.html.twig', [
@@ -41,13 +41,13 @@ final class StatsController
         ]);
     }
 
-    public function detail(): Response
+    public static function detail(): Response
     {
         $user = Layout::member();
-        $size = $this->toplistSize();
+        $size = self::toplistSize();
         $now = new DateTimeImmutable();
-        $from = $this->time('von') ?? $now->modify('first day of this month midnight');
-        $to = $this->time('bis') ?? $now;
+        $from = self::time('von') ?? $now->modify('first day of this month midnight');
+        $to = self::time('bis') ?? $now;
         $vars = [
             'from' => $from->format(self::INPUT_FORMAT),
             'to' => $to->format(self::INPUT_FORMAT),
@@ -59,7 +59,7 @@ final class StatsController
         ];
 
         $error = match (true) {
-            (isset($_GET['von']) && $this->time('von') === null) || (isset($_GET['bis']) && $this->time('bis') === null) => 'Bitte gib Start- und Endzeit vollständig an.',
+            (isset($_GET['von']) && self::time('von') === null) || (isset($_GET['bis']) && self::time('bis') === null) => 'Bitte gib Start- und Endzeit vollständig an.',
             $from > $to => 'Die Startzeit liegt nach der Endzeit.',
             default => null,
         };
@@ -73,18 +73,18 @@ final class StatsController
         $counts = ChatStats::counts($user['id'], $start, $end);
         return View::page('members/stats_detail.html.twig', [
             'counts' => $counts,
-            'top' => $this->withPercent(ChatStats::topUsers($user['id'], $size, $start, $end), $counts['all']),
+            'top' => self::withPercent(ChatStats::topUsers($user['id'], $size, $start, $end), $counts['all']),
         ] + $vars);
     }
 
-    private function toplistSize(): int
+    private static function toplistSize(): int
     {
         $size = filter_var($_GET['anzahl'] ?? null, FILTER_VALIDATE_INT);
         return in_array($size, self::TOPLIST_SIZES, true) ? $size : self::TOPLIST_DEFAULT;
     }
 
     /** Time from a datetime-local field of the query string (site time zone), or null if missing/invalid. */
-    private function time(string $key): ?DateTimeImmutable
+    private static function time(string $key): ?DateTimeImmutable
     {
         $value = $_GET[$key] ?? null;
         if (!is_string($value)) {
@@ -99,7 +99,7 @@ final class StatsController
      * @param list<array{place: int, nick: string, logins: int}> $top
      * @return list<array{place: int, nick: string, logins: int, percent: float}> share of all logins in the range
      */
-    private function withPercent(array $top, int $all): array
+    private static function withPercent(array $top, int $all): array
     {
         return array_map(fn (array $row): array => $row + ['percent' => ChatStats::percent($row['logins'], $all)], $top);
     }

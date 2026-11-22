@@ -11,7 +11,7 @@ final class RegistrationFormTest extends TestCase
 
     public function testValid(): void
     {
-        $form = new RegistrationForm(self::VALID + ['email' => ' neu@beispiel.online ']);
+        $form = RegistrationForm::fromPost(self::VALID + ['email' => ' neu@beispiel.online ']);
         $this->assertSame([], $form->errors);
         $this->assertSame(3, $form->server);
         $this->assertSame('meinchat', $form->chat);
@@ -20,20 +20,20 @@ final class RegistrationFormTest extends TestCase
 
     public function testChatAddress(): void
     {
-        $this->assertSame('meinchat', (new RegistrationForm(['chatname' => 'https://server3.webkicks.de/meinchat/'] + self::VALID))->chat);
-        $this->assertArrayHasKey('chatname', (new RegistrationForm(['chatname' => 'https://server1.webkicks.de/meinchat/'] + self::VALID))->errors);
+        $this->assertSame('meinchat', (RegistrationForm::fromPost(['chatname' => 'https://server3.webkicks.de/meinchat/'] + self::VALID))->chat);
+        $this->assertArrayHasKey('chatname', (RegistrationForm::fromPost(['chatname' => 'https://server1.webkicks.de/meinchat/'] + self::VALID))->errors);
     }
 
     public function testEmptyForm(): void
     {
-        $form = new RegistrationForm([]);
+        $form = RegistrationForm::fromPost([]);
         $this->assertSame(['nickname', 'chatname', 'passwort1', 'agb'], array_keys($form->errors));
         $this->assertSame(1, $form->server, 'first server preselected');
     }
 
     public function testUnknownServer(): void
     {
-        $this->assertSame(1, (new RegistrationForm(['chatserver' => '9'] + self::VALID))->server);
-        $this->assertSame(1, (new RegistrationForm(['chatserver' => ['2']] + self::VALID))->server);
+        $this->assertSame(1, (RegistrationForm::fromPost(['chatserver' => '9'] + self::VALID))->server);
+        $this->assertSame(1, (RegistrationForm::fromPost(['chatserver' => ['2']] + self::VALID))->server);
     }
 }

@@ -82,11 +82,4 @@ final class PasswordResetTest extends WebTestCase
             ->execute([hash('sha256', $token), time() - 1, TestDatabase::OTHER_USER_ID]);
         $this->assertSame(404, $this->browser->get("passwort/$token")->status);
     }
-
-    public function testOldUrlRedirects(): void
-    {
-        $response = $this->browser->get('passwort.php');
-        $this->assertSame(301, $response->status);
-        $this->assertSame('/passwort', $response->header('Location'));
-    }
 }

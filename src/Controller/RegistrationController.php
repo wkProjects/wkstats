@@ -20,17 +20,17 @@ use WkStats\Webkicks;
  */
 final class RegistrationController
 {
-    public function show(): Response
+    public static function show(): Response
     {
-        return $this->alreadyLoggedIn() ?? $this->page(null, []);
+        return self::alreadyLoggedIn() ?? self::page(new RegistrationForm());
     }
 
-    public function register(): Response
+    public static function register(): Response
     {
-        if ($response = $this->alreadyLoggedIn()) {
+        if ($response = self::alreadyLoggedIn()) {
             return $response;
         }
-        $form = new RegistrationForm($_POST);
+        $form = RegistrationForm::fromPost($_POST);
         $errors = $form->errors;
         // Database checks only for fields that are otherwise fine; Webkicks only when everything else is
         if (!isset($errors['nickname']) && Accounts::nickExists($form->nick)) {
@@ -54,7 +54,7 @@ final class RegistrationController
             }
         }
         if ($errors !== [] || $form->chat === null) {
-            return $this->page($form, $errors, 422);
+            return self::page($form, $errors, 422);
         }
 
         Database::query(
@@ -65,7 +65,7 @@ final class RegistrationController
         return Response::redirect('/', 303);
     }
 
-    private function alreadyLoggedIn(): ?Response
+    private static function alreadyLoggedIn(): ?Response
     {
         if (Layout::user() === null) {
             return null;
@@ -74,16 +74,10 @@ final class RegistrationController
     }
 
     /** @param array<string, string> $errors */
-    private function page(?RegistrationForm $form, array $errors, int $status = 200): Response
+    private static function page(RegistrationForm $form, array $errors = [], int $status = 200): Response
     {
         return View::page('registration.html.twig', [
-            'values' => [
-                'nickname' => $form === null ? '' : $form->nick,
-                'server' => $form === null ? RegistrationForm::SERVERS[0] : $form->server,
-                'chatname' => $form === null ? '' : $form->chatInput,
-                'email' => $form === null ? '' : $form->email,
-                'agb' => $form !== null && $form->termsAccepted,
-            ],
+            'form' => $form,
             'errors' => $errors,
             'servers' => RegistrationForm::SERVERS,
             'maxNick' => RegistrationForm::MAX_NICK,

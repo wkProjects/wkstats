@@ -15,7 +15,7 @@ use WkStats\Http\Response;
  */
 final class EmbedController
 {
-    public function text(string $key, string $mode, string $today = ''): Response
+    public static function text(string $key, string $mode, string $today = ''): Response
     {
         $headers = ['Content-Type' => 'text/javascript; charset=utf-8'];
         $account = Embed::account($key);
@@ -31,7 +31,7 @@ final class EmbedController
         return new Response("document.write('$logins');", 200, $headers + Embed::cacheHeaders());
     }
 
-    public function graphic(string $key, string $colour = ''): Response
+    public static function graphic(string $key, string $colour = ''): Response
     {
         $account = Embed::account($key);
         $chat = $account === null ? null : [

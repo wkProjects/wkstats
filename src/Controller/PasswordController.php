@@ -21,7 +21,7 @@ final class PasswordController
     /** Variables every render of password.html.twig gets, so the template needs no "is defined" checks. */
     private const DEFAULTS = ['form' => null, 'done' => null, 'error' => null];
 
-    public function request(): Response
+    public static function request(): Response
     {
         $done = match (true) {
             isset($_GET['gesendet']) => 'sent',
@@ -31,7 +31,7 @@ final class PasswordController
         return self::page(['form' => $done === null ? 'request' : null, 'done' => $done]);
     }
 
-    public function sendLink(): Response
+    public static function sendLink(): Response
     {
         $input = trim((string)($_POST['login'] ?? ''));
         if ($input === '') {
@@ -43,28 +43,25 @@ final class PasswordController
         return Response::redirect('/passwort?gesendet', 303);
     }
 
-    public function resetForm(string $token): Response
+    public static function resetForm(string $token): Response
     {
-        $account = $this->account($token);
+        $account = self::account($token);
         if ($account === null) {
-            return $this->invalidLink();
+            return self::invalidLink();
         }
-        return $this->resetPage($token, $account);
+        return self::resetPage($token, $account);
     }
 
-    public function reset(string $token): Response
+    public static function reset(string $token): Response
     {
-        $account = $this->account($token);
+        $account = self::account($token);
         if ($account === null) {
-            return $this->invalidLink();
+            return self::invalidLink();
         }
         $pass1 = (string)($_POST['passwort1'] ?? '');
-        $pass2 = (string)($_POST['passwort2'] ?? '');
-        if (mb_strlen($pass1) < Password::MIN_LENGTH) {
-            return $this->resetPage($token, $account, 'Das neue Passwort muss mindestens ' . Password::MIN_LENGTH . ' Zeichen lang sein.');
-        }
-        if ($pass1 !== $pass2) {
-            return $this->resetPage($token, $account, 'Die beiden Passwörter sind nicht identisch!');
+        $problem = Password::problem($pass1, (string)($_POST['passwort2'] ?? ''));
+        if ($problem !== null) {
+            return self::resetPage($token, $account, $problem);
         }
         // The token condition makes sure the link can only be used once, even with two parallel submits
         $updated = Database::query(
@@ -72,13 +69,13 @@ final class PasswordController
             [Password::hash($pass1), $account['u_id'], hash('sha256', $token)],
         );
         if ($updated->rowCount() !== 1) {
-            return $this->invalidLink();
+            return self::invalidLink();
         }
         return Response::redirect('/passwort?gespeichert', 303);
     }
 
     /** @return array{u_id: int, u_nick: string}|null account for a valid, unexpired token */
-    private function account(string $token): ?array
+    private static function account(string $token): ?array
     {
         if (!preg_match('/^[0-9a-f]{64}$/D', $token)) {
             return null;
@@ -90,7 +87,7 @@ final class PasswordController
     }
 
     /** @param array{u_id: int, u_nick: string} $account */
-    private function resetPage(string $token, array $account, ?string $error = null): Response
+    private static function resetPage(string $token, array $account, ?string $error = null): Response
     {
         return self::page([
             'form' => 'reset',
@@ -107,7 +104,7 @@ final class PasswordController
         return View::page('password.html.twig', $vars + self::DEFAULTS, $status);
     }
 
-    private function invalidLink(): Response
+    private static function invalidLink(): Response
     {
         return self::page(['form' => null, 'done' => 'invalid'], 404);
     }

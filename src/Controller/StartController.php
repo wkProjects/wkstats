@@ -13,7 +13,7 @@ final class StartController
 {
     private const NEWS_COUNT = 10;
 
-    public function show(): Response
+    public static function show(): Response
     {
         $user = Layout::user();
         if ($user === null) {

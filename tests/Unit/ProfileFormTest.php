@@ -10,7 +10,7 @@ final class ProfileFormTest extends TestCase
     /** @param array<string, mixed> $post */
     private function form(array $post, int $style = 0): ProfileForm
     {
-        return new ProfileForm($post, $style);
+        return ProfileForm::fromPost($post, $style);
     }
 
     public function testEmptyFormKeepsPasswordAndChangesNothingElse(): void

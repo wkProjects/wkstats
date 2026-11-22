@@ -10,7 +10,7 @@ use WkStats\View;
 /** Login box in the sidebar (POST /login) and logout link. */
 final class AuthController
 {
-    public function login(): Response
+    public static function login(): Response
     {
         $error = Auth::attempt((string)($_POST['nickname'] ?? ''), (string)($_POST['password'] ?? ''));
         if ($error === null) {
@@ -19,7 +19,7 @@ final class AuthController
         return View::page('error.html.twig', ['heading' => 'Fehler!', 'message' => $error], 422);
     }
 
-    public function logout(): Response
+    public static function logout(): Response
     {
         Session::end();
         return Response::redirect(URL);

@@ -90,11 +90,6 @@ final class RegistrationTest extends WebTestCase
         $this->assertRejected($this->register(['chatname' => 'gesperrt']), 'Dieser Chat ist bei Webkicks gesperrt.');
     }
 
-    public function testOldUrlRedirects(): void
-    {
-        $this->assertSame('/anmelden', $this->browser->get('anmelden.php')->header('Location'));
-    }
-
     public function testDatabaseRejectsInvalidChatNames(): void
     {
         $this->expectException(\PDOException::class);

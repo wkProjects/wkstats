@@ -22,12 +22,10 @@ final class FrontControllerTest extends WebTestCase
         $this->assertOk($this->browser->get('impressum/'));
     }
 
-    public function testOldUrlsRedirect(): void
+    public function testOldPhpUrlsAreGone(): void
     {
-        foreach (['impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten', 'codes', 'ucp', 'anmelden'] as $page) {
-            $response = $this->browser->get("$page.php");
-            $this->assertSame(301, $response->status, $page);
-            $this->assertSame("/$page", $response->header('Location'), $page);
+        foreach (['index', 'impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten', 'toplist', 'passwort', 'codes', 'ucp', 'stats', 'stats_special', 'anmelden'] as $page) {
+            $this->assertSame(404, $this->browser->get("$page.php")->status, $page);
         }
     }
 

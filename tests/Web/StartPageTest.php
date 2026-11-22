@@ -20,9 +20,6 @@ final class StartPageTest extends WebTestCase
     {
         $this->assertOk($this->browser->get('news'));
         $this->assertOk($this->browser->get('news/'));
-        $old = $this->browser->get('index.php');
-        $this->assertSame(301, $old->status);
-        $this->assertSame('/', $old->header('Location'));
     }
 
     public function testNewsForMembers(): void

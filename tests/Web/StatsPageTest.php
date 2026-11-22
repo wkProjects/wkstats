@@ -95,12 +95,6 @@ final class StatsPageTest extends WebTestCase
         }
     }
 
-    public function testOldUrlsRedirect(): void
-    {
-        $this->assertSame('/statistik', $this->browser->get('stats.php')->header('Location'));
-        $this->assertSame('/statistik/detail', $this->browser->get('stats_special.php')->header('Location'));
-    }
-
     public function testOtherChatSeesOnlyItsOwnLogins(): void
     {
         $this->browser->get('logout');

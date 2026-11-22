@@ -20,24 +20,15 @@ use WkStats\View;
  */
 final class ProfileController
 {
-    public function show(): Response
+    public static function show(): Response
     {
-        $account = $this->account();
-        return $this->page([
-            'values' => [
-                // Old rows have u_page entity-encoded (htmlentities); saving stores it decoded (Url::safe)
-                'email' => $account['u_mail'], 'custom' => html_entity_decode($account['u_page'], ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'title' => $account['u_title'],
-                'cname' => $account['u_name'], 'desc' => $account['u_desc'],
-                'style' => $account['u_style'], 'invisible' => $account['u_invisible'] === 1,
-            ],
-            'saved' => isset($_GET['gespeichert']),
-        ]);
+        return self::page(ProfileForm::fromAccount(self::account()), saved: isset($_GET['gespeichert']));
     }
 
-    public function save(): Response
+    public static function save(): Response
     {
-        $account = $this->account();
-        $form = new ProfileForm($_POST, $account['u_style']);
+        $account = self::account();
+        $form = ProfileForm::fromPost($_POST, $account['u_style']);
         $errors = $form->errors;
         if (!password_verify((string)($_POST['verify'] ?? ''), $account['u_pass'])) {
             $errors = ['verify' => 'Das angegebene Passwort ist falsch.'] + $errors;
@@ -52,13 +43,7 @@ final class ProfileController
             $errors['email'] = 'Diese E-Mail-Adresse wird bereits verwendet.';
         }
         if ($errors !== []) {
-            return $this->page([
-                'values' => [
-                    'email' => $form->email, 'custom' => $form->page, 'title' => $form->title,
-                    'cname' => $form->name, 'desc' => $form->desc, 'style' => $form->style, 'invisible' => $form->invisible,
-                ],
-                'errors' => $errors,
-            ], 422);
+            return self::page($form, $errors, status: 422);
         }
 
         $id = $account['u_id'];
@@ -79,7 +64,7 @@ final class ProfileController
     }
 
     /** After deleting the account (public: the session is gone by then). */
-    public function deleted(): Response
+    public static function deleted(): Response
     {
         return View::page('error.html.twig', [
             'heading' => 'Konto gelöscht',
@@ -88,7 +73,7 @@ final class ProfileController
     }
 
     /** @return array<string, mixed> the logged-in account's row */
-    private function account(): array
+    private static function account(): array
     {
         return Database::one(
             "SELECT `u_id`,`u_pass`,`u_mail`,`u_style`,`u_invisible`,`u_page`,`u_title`,`u_name`,`u_desc` FROM `userData` WHERE `u_id`=?",
@@ -96,12 +81,13 @@ final class ProfileController
         ) ?? throw new \LogicException('Logged-in account not found');   // Layout::user() already checked it exists
     }
 
-    /** @param array<string, mixed> $vars */
-    private function page(array $vars, int $status = 200): Response
+    /** @param array<string, string> $errors */
+    private static function page(ProfileForm $form, array $errors = [], bool $saved = false, int $status = 200): Response
     {
-        return View::page('members/ucp.html.twig', $vars + [
-            'errors' => [],
-            'saved' => false,
+        return View::page('members/ucp.html.twig', [
+            'form' => $form,
+            'errors' => $errors,
+            'saved' => $saved,
             'styles' => Style::NAMES,
             'maxLength' => ProfileForm::MAX_LENGTH,
             'minPassword' => Password::MIN_LENGTH,

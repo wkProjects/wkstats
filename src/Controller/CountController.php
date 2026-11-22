@@ -15,7 +15,7 @@ final class CountController
 {
     private const ASSETS = __DIR__ . '/../../resources/count/';
 
-    public function count(): Response
+    public static function count(): Response
     {
         // Own session for counting (separate from the login session). Together with the nickname check,
         // it stops the same browser from being counted again within 30 minutes. It can't stop other browsers.
