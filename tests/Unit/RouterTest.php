@@ -70,6 +70,14 @@ final class RouterTest extends TestCase
         $this->assertSame('codes', $member->dispatch('GET', '/codes')?->body);
     }
 
+    public function testRegexRoutes(): void
+    {
+        $router = (new Router())->getMatching('#^/t/(?<key>[a-z]+)(?<today>/today)?#i', fn (string $key, string $today = '') => new Response("$key|$today"));
+        $this->assertSame('abc|', $router->dispatch('GET', '/t/abc')?->body);
+        $this->assertSame('ABC|/today', $router->dispatch('GET', '/T/ABC/today/more')?->body);
+        $this->assertNull($router->dispatch('GET', '/t/1'));
+    }
+
     public function testMembersOnlyRouteNeedsLoginCheck(): void
     {
         $this->expectException(\LogicException::class);

@@ -32,6 +32,19 @@ final class Router
         return $this->add('POST', $path, $handler, $login);
     }
 
+    /**
+     * GET route with a full regular expression instead of a path, for URLs that are in the wild and must keep
+     * matching exactly what an old rewrite rule matched (e.g. case-insensitive, extra text at the end).
+     * Named groups are passed to the handler as named arguments; groups that didn't match are left out.
+     *
+     * @param callable|array{class-string, string} $handler
+     */
+    public function getMatching(string $regex, callable|array $handler): self
+    {
+        $this->routes[] = ['method' => 'GET', 'pattern' => $regex, 'handler' => $handler, 'login' => false];
+        return $this;
+    }
+
     /** Permanent redirect, e.g. from an old physical URL like /impressum.php. */
     public function redirect(string $from, string $to): self
     {
@@ -71,7 +84,8 @@ final class Router
                     return $denied;
                 }
             }
-            $params = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
+            // Named groups only; a group that didn't match is '' (or missing) and is left to the parameter's default
+            $params = array_filter($m, fn ($value, $key): bool => is_string($key) && $value !== '', ARRAY_FILTER_USE_BOTH);
             $handler = $route['handler'];
             if (is_array($handler) && is_string($handler[0])) {
                 $handler = [new $handler[0](), $handler[1]];

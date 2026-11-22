@@ -3,7 +3,7 @@
 namespace WkStats;
 
 /**
- * Data for the embeds that chats put on their pages (graphic/mystats.php, textausgabe.php).
+ * Data for the embeds that chats put on their pages (Controller\\EmbedController).
  * These URLs are requested on every page view of every chat that uses them, so they must be cheap:
  * lookup by an indexed key, one counting query, short cache.
  */
@@ -64,9 +64,13 @@ final class Embed
         });
     }
 
-    /** Let browsers and proxies keep the response as long as the counts are cached. */
-    public static function sendCacheHeaders(): void
+    /**
+     * Headers that let browsers and proxies keep the response as long as the counts are cached.
+     *
+     * @return array<string, string>
+     */
+    public static function cacheHeaders(): array
     {
-        header("Cache-Control: public, max-age=" . self::TTL);
+        return ['Cache-Control' => 'public, max-age=' . self::TTL];
     }
 }

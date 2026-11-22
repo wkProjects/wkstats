@@ -61,35 +61,76 @@ final class CountingAndEmbedsTest extends WebTestCase
         $sql = "SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?";
         $today = " AND l_timestamp >= CURRENT_DATE()";
         $variants = [
-            'mode=all' => $sql,
-            'mode=reg' => "$sql AND l_gast = 0",
-            'mode=guest' => "$sql AND l_gast = 1",
-            'mode=all&today=today' => $sql . $today,
-            'mode=reg&today=today' => "$sql AND l_gast = 0" . $today,
-            'mode=guest&today=today' => "$sql AND l_gast = 1" . $today,
+            'all' => $sql,
+            'reg' => "$sql AND l_gast = 0",
+            'guest' => "$sql AND l_gast = 1",
+            'all/today/' => $sql . $today,
+            'reg/today' => "$sql AND l_gast = 0" . $today,
+            'guest/today/' => "$sql AND l_gast = 1" . $today,
         ];
-        foreach ($variants as $query => $countSql) {
-            $response = $this->browser->get('textausgabe.php?u=' . self::key() . '&' . $query);
-            $this->assertOk($response, $query);
+        foreach ($variants as $path => $countSql) {
+            $response = $this->browser->get('textausgabe/' . self::key() . '/' . $path);
+            $this->assertOk($response, $path);
             $expected = TestDatabase::row($countSql, [TestDatabase::USER_ID])['n'];
-            $this->assertSame("document.write('$expected');", trim($response->body), $query);
-            $this->assertSame('public, max-age=60', $response->header('Cache-Control'), $query);
+            $this->assertSame("document.write('$expected');", $response->body, $path);
+            $this->assertSame('text/javascript; charset=utf-8', $response->header('Content-Type'), $path);
+            $this->assertSame('public, max-age=60', $response->header('Cache-Control'), $path);
         }
-        $this->assertStringContainsString('Ungültiger Chat', $this->browser->get('textausgabe.php?u=nope&mode=all')->body);
+
+        $unknown = $this->browser->get('textausgabe/' . str_repeat('0', 32) . '/all');
+        $this->assertSame("document.write('Ungültiger Chat!');", $unknown->body);
+        $this->assertNull($unknown->header('Cache-Control'));
+    }
+
+    public function testTextOutputAcceptsWhatTheOldRewriteRulesDid(): void
+    {
+        $key = self::key();
+        $total = TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?", [TestDatabase::USER_ID])['n'];
+        $regs = TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0", [TestDatabase::USER_ID])['n'];
+        $today = TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE()", [TestDatabase::USER_ID])['n'];
+        // [path, expected number]: any case, anything after the mode or "/today" ignored
+        $cases = [
+            ["Textausgabe/$key/ALL", $total],
+            ["textausgabe/$key/Reg/", $regs],
+            ["textausgabe/$key/all/whatever", $total],
+            ["textausgabe/$key/allx", $total],
+            ["textausgabe/$key/all/today/x", $today],
+        ];
+        foreach ($cases as [$path, $expected]) {
+            $response = $this->browser->get($path);
+            $this->assertOk($response, $path);
+            $this->assertSame("document.write('$expected');", $response->body, $path);
+        }
+        $this->assertSame(404, $this->browser->get("textausgabe/$key/foo")->status);
+        $this->assertSame(404, $this->browser->get("textausgabe/$key")->status);
+        $this->assertSame(404, $this->browser->get('textausgabe.php?u=' . $key . '&mode=all')->status, 'old script is gone');
     }
 
     public function testGraphic(): void
     {
-        $response = $this->browser->get('graphic/mystats.php?u=' . self::key() . '&s=blau');
-        $this->assertClean($response);
-        $this->assertSame(200, $response->status);
-        $this->assertSame('image/png', $response->header('Content-Type'));
-        $this->assertNotFalse(@imagecreatefromstring($response->body), 'valid image');
-        $this->assertSame('public, max-age=60', $response->header('Cache-Control'));
+        foreach (['_blau.png', '.png'] as $suffix) {
+            $response = $this->browser->get('graphic/' . self::key() . $suffix);
+            $this->assertClean($response, $suffix);
+            $this->assertSame(200, $response->status, $suffix);
+            $this->assertSame('image/png', $response->header('Content-Type'), $suffix);
+            $image = @imagecreatefromstring($response->body);
+            $this->assertNotFalse($image, "$suffix: valid image");
+            $this->assertSame([250, 100], [imagesx($image), imagesy($image)], $suffix);
+            $this->assertSame('public, max-age=60', $response->header('Cache-Control'), $suffix);
+        }
+        // Different colours give different images; an unknown colour falls back to aqua
+        $aqua = $this->browser->get('graphic/' . self::key() . '_aqua.png')->body;
+        $this->assertNotSame($aqua, $this->browser->get('graphic/' . self::key() . '_schwarz.png')->body);
+        $this->assertSame($aqua, $this->browser->get('graphic/' . self::key() . '_gibtsnicht.png')->body);
 
-        // Unknown key and missing colour still give an image ("Ungültiger Benutzer!")
-        $unknown = $this->browser->get('graphic/mystats.php?u=' . str_repeat('0', 32));
+        // Unknown key still gives an image ("Ungültiger Benutzer!"), not cached
+        $unknown = $this->browser->get('graphic/' . str_repeat('0', 32) . '_blau.png');
         $this->assertClean($unknown);
         $this->assertSame('image/png', $unknown->header('Content-Type'));
+        $this->assertNull($unknown->header('Cache-Control'));
+
+        // Like the old rule: case-sensitive colour, nothing after .png
+        $this->assertSame(404, $this->browser->get('graphic/' . self::key() . '_Blau.png')->status);
+        $this->assertSame(404, $this->browser->get('graphic/' . self::key() . '_blau.png/x')->status);
     }
 }

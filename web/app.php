@@ -4,6 +4,7 @@
 
 use WkStats\Controller\AuthController;
 use WkStats\Controller\CodesController;
+use WkStats\Controller\EmbedController;
 use WkStats\Controller\ErrorController;
 use WkStats\Controller\LegalController;
 use WkStats\Controller\MediaController;
@@ -53,7 +54,12 @@ $router = (new Router(fn () => Layout::user() === null ? (new ErrorController())
     ->redirect('/anmelden.php', '/anmelden')
     ->post('/login', [AuthController::class, 'login'])
     ->redirect('/login', '/')          // the login form is in the sidebar of every page
-    ->get('/logout', [AuthController::class, 'logout']);
+    ->get('/logout', [AuthController::class, 'logout'])
+    // Embeds: exactly what the old rewrite rules accepted, because the URLs are in the chats' announcements.
+    // Text: any case, "/today" right after the mode, anything after that ignored (".../all/today/", ".../ALL").
+    ->getMatching('#^/textausgabe/(?<key>[0-9a-z]{32})/(?<mode>all|reg|guest)(?<today>/today)?#i', [EmbedController::class, 'text'])
+    // Graphic: case-sensitive, nothing after ".png" (the old rule in graphic/.htaccess)
+    ->getMatching('#^/graphic/(?<key>[0-9a-zA-Z]{32})(?:_(?<colour>[a-z]+))?.png$#D', [EmbedController::class, 'graphic']);
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? (new ErrorController())->notFound();
