@@ -1,4 +1,5 @@
 <?php
+use WkStats\Clock;
 use WkStats\Database;
 use WkStats\Session;
 
@@ -13,21 +14,17 @@ if ($U_ID === null) {
 $ur=Database::query("SELECT `u_time` FROM `userData` WHERE `u_id`=?", [$U_ID]);
 $ud=Database::fetch($ur);
 $since=$ud['u_time'];
-$hnm=date("H");
-$mnm=date("i");
-$snm=date("s");
-$zeitheute=$hnm*60*60+$mnm*60+$snm;
-$heute=time()-$zeitheute;
+$heute=Clock::todayStart();
 
 $result_top_total=Database::query("SELECT `l_user`, COUNT(`l_u_id`) as anzahl
 FROM `logins`
-WHERE `l_u_id` = ? AND `l_gast`=0 AND `l_time`>=? AND `l_valid`=1 AND `l_user` != '- anonym -'
+WHERE `l_u_id` = ? AND `l_gast`=0 AND `l_timestamp`>=FROM_UNIXTIME(?) AND `l_valid`=1 AND `l_user` != '- anonym -'
 GROUP BY `l_user`
 ORDER BY COUNT(l_u_id) DESC
 LIMIT 0, $tlnum", [$U_ID, $since]);
 $result_top_heute=Database::query("SELECT `l_user`, COUNT(`l_u_id`) as anzahl
 FROM `logins`
-WHERE `l_u_id` = ? AND `l_gast`=0 AND `l_time`>=? AND `l_time`>=? AND `l_valid`=1 AND `l_user` != '- anonym -'
+WHERE `l_u_id` = ? AND `l_gast`=0 AND `l_timestamp`>=FROM_UNIXTIME(?) AND `l_timestamp`>=FROM_UNIXTIME(?) AND `l_valid`=1 AND `l_user` != '- anonym -'
 GROUP BY `l_user`
 ORDER BY COUNT(l_u_id) DESC
 LIMIT 0, $tlnum", [$U_ID, $since, $heute]);

@@ -28,6 +28,9 @@ final class Database
             PDO::ATTR_EMULATE_PREPARES => false,
             // Keep the mysqli behaviour of returning every column as a string.
             PDO::ATTR_STRINGIFY_FETCHES => true,
+            // TIMESTAMP columns and FROM_UNIXTIME()/NOW() in UTC, independent of the server's setting:
+            // no daylight saving gaps or repeated hours when converting (see Clock)
+            \Pdo\Mysql::ATTR_INIT_COMMAND => "SET time_zone = '+00:00'",
         ];
         if (intval($_ENV["DB_SSL"] ?? 0) === 1 && !in_array($_ENV['DB_HOST'], ["127.0.0.1", "localhost"])) {
             $options[\Pdo\Mysql::ATTR_SSL_CA] = $_ENV["DB_SSL_CA_FILE"];

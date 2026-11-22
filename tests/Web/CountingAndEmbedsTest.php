@@ -2,6 +2,7 @@
 
 namespace WkStats\Tests\Web;
 
+use WkStats\Tests\Support\Browser;
 use WkStats\Tests\Support\TestDatabase;
 use WkStats\Tests\Support\WebTestCase;
 
@@ -33,6 +34,11 @@ final class CountingAndEmbedsTest extends WebTestCase
         // Same nickname again within 30 minutes: stored, but not valid
         $again = $this->browser->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Neuling/', 'Sec-Fetch-Dest' => 'script']);
         $this->assertStringContainsString('Status: Ungültig', $again->body);
+
+        // From another browser (no wkcount cookie) only the time check on l_timestamp catches it
+        $other = (new Browser($this->server))->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Neuling/', 'Sec-Fetch-Dest' => 'script']);
+        $this->assertStringContainsString('Status: Ungültig', $other->body);
+        $this->assertStringContainsString('Status: Gültig', (new Browser($this->server))->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Neuling2/', 'Sec-Fetch-Dest' => 'script'])->body, 'other nickname counts');
     }
 
     public function testWithoutChatRefererServesTheCountScript(): void

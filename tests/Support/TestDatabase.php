@@ -52,7 +52,7 @@ final class TestDatabase
         $insertUser->execute([self::USER_ID, self::NICK, 1, 'testchat', Password::hash(self::PASSWORD), 'tester@example.org', $now - 400 * 86400, 'Beschreibung <b>fett</b>', 'Test & Co', 'Testchat', 'https://example.org/login?a=1&b=2', Embed::key(self::NICK, 1, 'testchat')]);
         $insertUser->execute([self::OTHER_USER_ID, self::OTHER_NICK, 2, 'anderer', Password::hash('anderes123'), '', $now - 100 * 86400, '', '', '', '', Embed::key(self::OTHER_NICK, 2, 'anderer')]);
 
-        $insertLogin = $pdo->prepare("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_time, l_timestamp, l_valid) VALUES (?,?,?,?,?,?,FROM_UNIXTIME(?),1)");
+        $insertLogin = $pdo->prepare("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (?,?,?,?,?,FROM_UNIXTIME(?),1)");
         // [account, server, chat, nickname, guest, days ago]
         $logins = [
             [self::USER_ID, 1, 'testchat', 'Alice', 0, 0],
@@ -64,7 +64,7 @@ final class TestDatabase
         ];
         foreach ($logins as [$uid, $server, $chat, $user, $guest, $daysAgo]) {
             $t = $now - $daysAgo * 86400 - 60;
-            $insertLogin->execute([$uid, $server, $chat, $user, (string)$guest, $t, $t]);
+            $insertLogin->execute([$uid, $server, $chat, $user, (string)$guest, $t]);
         }
         $pdo->prepare("INSERT INTO statsMonth (day, logins) VALUES (?, 10)")->execute([date('Y_m_d', $now)]);
         $pdo->prepare("INSERT INTO cotd (c_u_id, c_time) VALUES (?, ?)")->execute([self::USER_ID, $now - 86400]);

@@ -33,20 +33,20 @@ function refresh_special(int $U_ID,$d,$m,$y,$h,$mi,$s,$d2,$m2,$y2,$h2,$mi2,$s2,$
 	$end=mktime($h2,$mi2,0,$m2,$d2,$y2);
 	$result_users=Database::query("SELECT COUNT(l_user) as anzahl
 	FROM logins
-	WHERE (`l_u_id` = ?) AND (`l_gast` = '0') AND (`l_time` >= ?) AND (`l_time` <= ?) AND (`l_time` >= ?) AND `l_valid`=1", [$U_ID, $start, $end, $since]);
+	WHERE (`l_u_id` = ?) AND (`l_gast` = '0') AND (`l_timestamp` >= FROM_UNIXTIME(?)) AND (`l_timestamp` <= FROM_UNIXTIME(?)) AND (`l_timestamp` >= FROM_UNIXTIME(?)) AND `l_valid`=1", [$U_ID, $start, $end, $since]);
 	$users=Database::fetch($result_users);
 	$logins[1]=$users['anzahl'];
 
 	$result_guests=Database::query("SELECT COUNT(l_u_id) as anzahl
 	FROM logins
-	WHERE (`l_u_id` = ?) AND (`l_gast` = '1') AND (`l_time` >= ?) AND (`l_time` <= ?) AND (`l_time` >= ?) AND `l_valid`=1", [$U_ID, $start, $end, $since]);
+	WHERE (`l_u_id` = ?) AND (`l_gast` = '1') AND (`l_timestamp` >= FROM_UNIXTIME(?)) AND (`l_timestamp` <= FROM_UNIXTIME(?)) AND (`l_timestamp` >= FROM_UNIXTIME(?)) AND `l_valid`=1", [$U_ID, $start, $end, $since]);
 	$guests=Database::fetch($result_guests);
 	$logins[2]=$guests['anzahl'];
 
 	$logins[0]=$logins[1]+$logins[2];
 	$result_top=Database::query("SELECT l_user, COUNT(l_u_id) as anzahl
 	FROM logins
-	WHERE (`l_u_id` = ?) AND (`l_gast` = '0') AND (`l_time` >= ?) AND (`l_time` <= ?) AND (`l_time` >= ?) AND `l_valid`=1 AND `l_user` != '- anonym -'
+	WHERE (`l_u_id` = ?) AND (`l_gast` = '0') AND (`l_timestamp` >= FROM_UNIXTIME(?)) AND (`l_timestamp` <= FROM_UNIXTIME(?)) AND (`l_timestamp` >= FROM_UNIXTIME(?)) AND `l_valid`=1 AND `l_user` != '- anonym -'
 	GROUP BY l_user
 	ORDER BY COUNT(l_u_id) DESC
 	LIMIT 0, $tlnum", [$U_ID, $start, $end, $since]);

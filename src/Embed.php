@@ -42,13 +42,14 @@ final class Embed
     public static function counts(int $userId): array
     {
         return Cache::remember("embed-counts:$userId", self::TTL, function () use ($userId): array {
+            [$dayStart, $dayEnd] = [Clock::todayStart(), Clock::tomorrowStart()];
             $row = Database::fetch(Database::query(
                 "SELECT COUNT(*) AS total,
                         SUM(l_gast = 0) AS total_reg,
-                        SUM(l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY) AS today,
-                        SUM(l_gast = 0 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY) AS today_reg
+                        SUM(l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)) AS today,
+                        SUM(l_gast = 0 AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)) AS today_reg
                  FROM `logins` WHERE l_valid = 1 AND l_u_id = ?",
-                [$userId]
+                [$dayStart, $dayEnd, $dayStart, $dayEnd, $userId]
             ));
             $total = (int)$row['total'];
             $today = (int)$row['today'];

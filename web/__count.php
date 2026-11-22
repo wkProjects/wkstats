@@ -23,7 +23,6 @@ require_once __DIR__ . '/../bootstrap.php';
 $active=(($_ENV["COUNTING"] ?? '') === "1");
 $valid=0;
 $delay=30*60;
-$zeitstunde=time()-$delay;
 $referrer=$_SERVER['HTTP_REFERER'] ?? '';
 // Nur, wenn der Referrer-Header nicht vollständig ist nutzen wir den per GET übertragenen
 if (preg_match('%https?:\/\/server([0-4])\.webkicks\.de\/$%', $referrer) === 1) {
@@ -55,12 +54,12 @@ if ($server=="" || $cid=="" || !$active){ //Kommt die Anfrage wirklich aus dem C
 		$U_ID=$data['u_id'];
 		$valid=1;
 		//Zeitsperren- und Usernamenprüfung
-		$result2=Database::query("SELECT `l_id` FROM `logins` WHERE `l_u_id` = ? AND `l_user` = ? AND `l_user` != '- anonym -' AND `l_time` >= ?", [$U_ID, $user, $zeitstunde]);
+		$result2=Database::query("SELECT `l_id` FROM `logins` WHERE `l_u_id` = ? AND `l_user` = ? AND `l_user` != '- anonym -' AND `l_timestamp` >= NOW() - INTERVAL $delay SECOND", [$U_ID, $user]);
 		if (Database::rows($result2)>=1 || (array_key_exists("c_".$U_ID, $_SESSION) && time() < $_SESSION["c_".$U_ID]+$delay)){
 			$valid=0;
 		}
 
-		Database::query("INSERT INTO `logins` (`l_user`,`l_time`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES (?,?,?,?,?,?,?)", [$user, time(), $gast, $server, $cid, $U_ID, $valid]);
+		Database::query("INSERT INTO `logins` (`l_user`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES (?,?,?,?,?,?)", [$user, $gast, $server, $cid, $U_ID, $valid]);
 		if ($valid==1){
 			$_SESSION["c_".$U_ID]=time();
 			$which_u=($gast==0)?"`u_rlogins`":"`u_glogins`";

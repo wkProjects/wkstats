@@ -52,7 +52,7 @@ final class Layout
      */
     public static function stats(int $userId): array
     {
-        $today = Database::query("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY GROUP BY l_gast", [$userId]);
+        $today = Database::query("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?) GROUP BY l_gast", [$userId, Clock::todayStart(), Clock::tomorrowStart()]);
         $total = Database::query("SELECT count(1) as total, l_gast FROM `logins` WHERE l_valid = 1 AND l_u_id = ? GROUP BY l_gast", [$userId]);
         $recent = Database::fetch(Database::query("SELECT count(1) as anzahl FROM logins WHERE l_valid=1 AND l_u_id=? AND l_timestamp > NOW() - INTERVAL " . Toplist::DAYS . " Day", [$userId]));
         return [

@@ -1,4 +1,5 @@
 <?php
+use WkStats\Clock;
 use WkStats\Database;
 use WkStats\Session;
 
@@ -27,15 +28,15 @@ $result_total_guest=Database::query("SELECT count(1) as anzahl FROM `logins` WHE
 $data_total_guest=Database::fetch($result_total_guest);
 $logins[0][2]=$data_total_guest['anzahl'];
 
-$result_heute=Database::query("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY", [$U_ID]);
+$result_heute=Database::query("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)", [$U_ID, Clock::todayStart(), Clock::tomorrowStart()]);
 $data_heute=Database::fetch($result_heute);
 $logins[1][0]=$data_heute['anzahl'];
 
-$result_heute_reg=Database::query("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY", [$U_ID]);
+$result_heute_reg=Database::query("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0 AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)", [$U_ID, Clock::todayStart(), Clock::tomorrowStart()]);
 $data_heute_reg=Database::fetch($result_heute_reg);
 $logins[1][1]=$data_heute_reg['anzahl'];
 
-$result_heute_guest=Database::query("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 1 AND l_timestamp >= CURRENT_DATE() AND l_timestamp < CURRENT_DATE() + INTERVAL 1 DAY", [$U_ID]);
+$result_heute_guest=Database::query("SELECT count(1) as anzahl FROM `logins` WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 1 AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)", [$U_ID, Clock::todayStart(), Clock::tomorrowStart()]);
 $data_heute_guest=Database::fetch($result_heute_guest);
 $logins[1][2]=$data_heute_guest['anzahl'];
 ?>

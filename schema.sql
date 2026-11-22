@@ -28,7 +28,6 @@ CREATE TABLE `logins` (
   `l_cid` varchar(10) NOT NULL,
   `l_user` varchar(20) NOT NULL,
   `l_gast` varchar(20) NOT NULL,
-  `l_time` int(11) NOT NULL,
   `l_timestamp` timestamp NOT NULL DEFAULT current_timestamp(),
   `l_valid` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Logindaten' PACK_KEYS=1;
