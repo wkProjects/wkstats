@@ -17,7 +17,7 @@ final class MemberPagesTest extends WebTestCase
 
     public static function pages(): array
     {
-        $pages = ['/', 'stats.php', 'stats_special.php', 'codes.php', 'ucp.php', 'mediadaten', 'topliste', 'anmelden.php'];
+        $pages = ['/', 'stats.php', 'stats_special.php', 'codes', 'ucp.php', 'mediadaten', 'topliste', 'anmelden.php'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
     }
 
@@ -50,9 +50,11 @@ final class MemberPagesTest extends WebTestCase
     public function testEmbedCodesUseTheStoredKey(): void
     {
         $key = TestDatabase::row("SELECT u_embed_key FROM userData WHERE u_id = ?", [TestDatabase::USER_ID])['u_embed_key'];
-        $body = $this->browser->get('codes.php')->body;
+        $body = $this->browser->get('codes')->body;
         $this->assertStringContainsString("textausgabe/$key/all", $body);
         $this->assertStringContainsString("graphic/{$key}_aqua.png", $body);
+        $this->assertStringContainsString('__count.php', $body, 'counting script');
+        $this->assertStringContainsString('<option value="dunkelgruen">Dunkelgrün</option>', $body);
     }
 
     public function testProfileValuesAreEscaped(): void

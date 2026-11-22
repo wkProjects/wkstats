@@ -15,4 +15,10 @@ final class ErrorController
             'message' => 'Diese Seite gibt es nicht (mehr). Über die Navigation oben findest du zurück.',
         ], 404);
     }
+
+    /** Members-only page requested without login (login box in the sidebar, link to the registration). */
+    public function notLoggedIn(): Response
+    {
+        return View::page('not_logged_in.html.twig', [], 403);
+    }
 }

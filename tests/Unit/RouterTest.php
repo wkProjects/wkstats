@@ -56,6 +56,25 @@ final class RouterTest extends TestCase
         $router = (new Router())->get('/x', [FakeController::class, 'show']);
         $this->assertSame('shown', $router->dispatch('GET', '/x')?->body);
     }
+
+    public function testMembersOnlyRoutes(): void
+    {
+        $routes = fn (Router $router): Router => $router
+            ->get('/codes', fn () => new Response('codes'), login: true)
+            ->get('/impressum', fn () => new Response('impressum'));
+        $visitor = $routes(new Router(fn () => new Response('login first', 403)));
+        $member = $routes(new Router(fn () => null));
+
+        $this->assertSame('login first', $visitor->dispatch('GET', '/codes')?->body);
+        $this->assertSame('impressum', $visitor->dispatch('GET', '/impressum')?->body, 'public route not checked');
+        $this->assertSame('codes', $member->dispatch('GET', '/codes')?->body);
+    }
+
+    public function testMembersOnlyRouteNeedsLoginCheck(): void
+    {
+        $this->expectException(\LogicException::class);
+        (new Router())->get('/codes', fn () => new Response('codes'), login: true);
+    }
 }
 
 final class FakeController

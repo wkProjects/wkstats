@@ -34,3 +34,10 @@ table.toplist .logins { width: 20%; text-align: center; }
 /* Forms: label column and input column (replaces the old layout tables with width/valign attributes) */
 .form-rows { display: grid; grid-template-columns: 170px 150px; gap: 6px 3px; align-items: center; }
 .form-rows + p.center_text { margin-top: 1lh; }
+/* Members-only pages for visitors */
+.register-link { text-align: center; margin-top: 10px; }
+/* Codes: colour picker and graphic preview (250×100 like the generated image) */
+label.plain { display: block; font-weight: normal; cursor: default; }
+select.graphic-colour { padding: 3px; width: 250px; }
+.graphic-preview { width: 260px; margin: 1lh auto; }
+.graphic-preview img { width: 250px; height: 100px; }

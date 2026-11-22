@@ -23,7 +23,7 @@ final class FrontControllerTest extends WebTestCase
 
     public function testOldUrlsRedirect(): void
     {
-        foreach (['impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten'] as $page) {
+        foreach (['impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten', 'codes'] as $page) {
             $response = $this->browser->get("$page.php");
             $this->assertSame(301, $response->status, $page);
             $this->assertSame("/$page", $response->header('Location'), $page);
@@ -66,7 +66,7 @@ final class FrontControllerTest extends WebTestCase
         $this->assertStringNotContainsString('Herzlich willkommen', $new->body, 'chat has logins');
 
         // Same numbers as the old _sidebar.inc.php (5 logins: 4 registered, 1 guest)
-        $old = $this->browser->get('codes.php');
+        $old = $this->browser->get('stats.php');
         $this->assertSame($this->sidebarText($old->body), $this->sidebarText($new->body));
         $this->assertStringContainsString('LoginsindiesemChat:5Davonregistriert:4(80%)DavonGäste:1(20%)', $this->sidebarText($new->body));
     }

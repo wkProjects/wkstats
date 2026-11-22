@@ -24,6 +24,17 @@ final class Layout
         return self::$user = self::loadUser();
     }
 
+    /**
+     * The logged-in chat on a members-only route (login: true in web/app.php), where the router has
+     * already sent visitors to the "not logged in" page.
+     *
+     * @return array{id: int, nick: string, server: string, chat: string, since: int, style: int}
+     */
+    public static function member(): array
+    {
+        return self::user() ?? throw new \LogicException('Members-only page without login; is the route missing login: true?');
+    }
+
     /** @var array{id: int, nick: string, server: string, chat: string, since: int, style: int}|null */
     private static ?array $user = null;
     private static bool $userLoaded = false;

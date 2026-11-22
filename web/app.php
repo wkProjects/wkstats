@@ -2,6 +2,7 @@
 // Front controller: every URL that is not a file and not handled by an old rewrite rule in .htaccess ends up here.
 // Pages move here one at a time (route + controller in src/Controller + template in templates/).
 
+use WkStats\Controller\CodesController;
 use WkStats\Controller\ErrorController;
 use WkStats\Controller\LegalController;
 use WkStats\Controller\MediaController;
@@ -9,10 +10,12 @@ use WkStats\Controller\PasswordController;
 use WkStats\Controller\StartController;
 use WkStats\Controller\ToplistController;
 use WkStats\Http\Router;
+use WkStats\Layout;
 
 require_once __DIR__ . '/../bootstrap.php';
 
-$router = (new Router())
+// Routes with login: true answer visitors with the "not logged in" page instead of running the controller
+$router = (new Router(fn () => Layout::user() === null ? (new ErrorController())->notLoggedIn() : null))
     ->get('/', [StartController::class, 'show'])
     ->get('/news', [StartController::class, 'show'])
     ->redirect('/index.php', '/')
@@ -30,7 +33,9 @@ $router = (new Router())
     ->post('/passwort', [PasswordController::class, 'sendLink'])
     ->get('/passwort/{token}', [PasswordController::class, 'resetForm'])
     ->post('/passwort/{token}', [PasswordController::class, 'reset'])
-    ->redirect('/passwort.php', '/passwort');
+    ->redirect('/passwort.php', '/passwort')
+    ->get('/codes', [CodesController::class, 'show'], login: true)
+    ->redirect('/codes.php', '/codes');
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? (new ErrorController())->notFound();
