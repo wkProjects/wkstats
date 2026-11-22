@@ -14,8 +14,8 @@ final class FrontControllerTest extends WebTestCase
         $this->assertStringContainsString('text/html; charset=UTF-8', (string)$response->header('Content-Type'));
         $this->assertStringContainsString('<h3>Impressum</h3>', $response->body);
         $this->assertStringContainsString('<meta name="robots" content="noindex">', $response->body);
-        $this->assertStringContainsString('<base href="' . $this->server->url . '">', $response->body);
-        $this->assertStringContainsString('action="login"', $response->body, 'login box');
+        $this->assertStringNotContainsString('<base', $response->body, 'links are root-relative');
+        $this->assertStringContainsString('action="/login"', $response->body, 'login box');
         $this->assertStringContainsString('href="/anmelden"', $response->body, 'visitor navigation');
         $this->assertStringContainsString('<html lang="de" data-theme="blue">', $response->body, 'default design');
         $this->assertMatchesRegularExpression('#<link href="/style/site\.css\?v=[0-9a-f]{8}" rel="stylesheet">#', $response->body, 'versioned stylesheet');

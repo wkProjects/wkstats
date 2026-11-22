@@ -14,7 +14,7 @@ final class AuthController
     {
         $error = Auth::attempt((string)($_POST['nickname'] ?? ''), (string)($_POST['password'] ?? ''));
         if ($error === null) {
-            return Response::redirect(URL);
+            return Response::redirect('/');
         }
         return View::page('error.html.twig', ['heading' => 'Fehler!', 'message' => $error], 422);
     }
@@ -22,6 +22,6 @@ final class AuthController
     public static function logout(): Response
     {
         Session::end();
-        return Response::redirect(URL);
+        return Response::redirect('/');
     }
 }

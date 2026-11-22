@@ -51,7 +51,7 @@ final class MemberPagesTest extends WebTestCase
     {
         $key = TestDatabase::row("SELECT u_embed_key FROM userData WHERE u_id = ?", [TestDatabase::USER_ID])['u_embed_key'];
         $body = $this->browser->get('codes')->body;
-        $this->assertStringContainsString("textausgabe/$key/all", $body);
+        $this->assertStringContainsString($this->server->url . "textausgabe/$key/all", $body, 'absolute: the code goes into the chat');
         $this->assertStringContainsString("graphic/{$key}_aqua.png", $body);
         $this->assertStringContainsString('__count.php', $body, 'counting script');
         $this->assertStringContainsString('<option value="dunkelgruen">Dunkelgrün</option>', $body);

@@ -1,5 +1,5 @@
 <?php
-// Loaded first by every page and cron script: autoloader, configuration, security headers, constants.
+// Loaded first by every page and cron script: autoloader, configuration, security headers, time zone.
 // Lives outside the web root on purpose; classes are in src/ (namespace WkStats, PSR-4 via Composer).
 
 use WkStats\Url;
@@ -34,8 +34,7 @@ date_default_timezone_set('Europe/Berlin');
 setlocale(LC_TIME, 'de_DE.utf8');
 
 // Public address from the environment (COOLIFY_URL / DDEV_PRIMARY_URL, see Url::site()), never from request
-// headers like Host or X-Forwarded-*: those can be forged and would end up in <base href>, redirects and links.
+// headers like Host or X-Forwarded-*: those can be forged and would end up in links.
 if (Url::site() === null && PHP_SAPI !== 'cli') {
-    error_log("Neither COOLIFY_URL nor DDEV_PRIMARY_URL is set; URL falls back to '/' and absolute links (e.g. embed codes) will be wrong");
+    error_log("Neither COOLIFY_URL nor DDEV_PRIMARY_URL is set; absolute links (e.g. embed codes) fall back to '/' and will be wrong");
 }
-define("URL", Url::site() ?? "/");

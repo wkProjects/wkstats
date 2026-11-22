@@ -31,13 +31,6 @@ final class Cache
         return $value;
     }
 
-    public static function forget(string $key): void
-    {
-        if (self::available()) {
-            apcu_delete(self::PREFIX . $key);
-        }
-    }
-
     public static function available(): bool
     {
         return function_exists('apcu_enabled') && apcu_enabled();

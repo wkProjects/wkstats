@@ -10,5 +10,3 @@ parameters:
         - tools
     excludePaths:
         - web/scripts/chart.umd.min.js
-    bootstrapFiles:
-        - tests/phpstan/constants.php

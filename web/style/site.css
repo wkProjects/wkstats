@@ -1,4 +1,4 @@
-/* Site layout and look. One file for all designs: html[data-theme] (userData.u_style, see src/Layout.php)
+/* Site layout and look. One file for all designs: html[data-theme] (the chosen design)
    only sets the colours below. Additions for the Twig templates are in app.css. */
 
 :root,

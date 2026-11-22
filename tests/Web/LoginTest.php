@@ -12,7 +12,7 @@ final class LoginTest extends WebTestCase
         $response = $this->browser->login();
         $this->assertClean($response);
         $this->assertSame(302, $response->status);
-        $this->assertSame($this->server->url, $response->header('Location'));
+        $this->assertSame('/', $response->header('Location'));
         $this->assertNotNull($this->browser->cookie('PHPSESSID'));
 
         $this->assertStringContainsString('Willkommen ' . TestDatabase::NICK, $this->browser->get('/')->body);
@@ -60,6 +60,19 @@ final class LoginTest extends WebTestCase
         try {
             $this->assertStringContainsString('Du bist gebannt!', $this->browser->login()->body);
             $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body);
+        } finally {
+            TestDatabase::pdo()->prepare("UPDATE userData SET u_banned = 0 WHERE u_id = ?")->execute([TestDatabase::USER_ID]);
+        }
+    }
+
+    public function testBannedWhileLoggedInIsLoggedOut(): void
+    {
+        $this->assertSame(302, $this->browser->login()->status);
+        TestDatabase::pdo()->prepare("UPDATE userData SET u_banned = 1 WHERE u_id = ?")->execute([TestDatabase::USER_ID]);
+        try {
+            $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body);
+            TestDatabase::pdo()->prepare("UPDATE userData SET u_banned = 0 WHERE u_id = ?")->execute([TestDatabase::USER_ID]);
+            $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body, 'session ended, not just hidden');
         } finally {
             TestDatabase::pdo()->prepare("UPDATE userData SET u_banned = 0 WHERE u_id = ?")->execute([TestDatabase::USER_ID]);
         }

@@ -2,7 +2,7 @@
 
 namespace WkStats;
 
-/** Site address, URL validation and redirects. */
+/** Site address and URL validation. */
 final class Url
 {
     /**
@@ -35,17 +35,5 @@ final class Url
             return "";
         }
         return $url;
-    }
-
-    /** Redirect and stop. If output has already started, falls back to a meta refresh (no inline script, CSP-safe). */
-    public static function redirect(string $location): never
-    {
-        $location = str_replace("&amp;", "&", $location);
-        if (!headers_sent()) {
-            header("Location: " . $location);
-            exit;
-        }
-        $url = htmlspecialchars($location);
-        die("<meta http-equiv=\"refresh\" content=\"0;url=$url\" /><p><a href=\"$url\">Weiter</a></p>\n");
     }
 }

@@ -26,7 +26,8 @@ final class View
                 'strict_variables' => true,     // a typo in a variable name is an error, not empty output
                 'autoescape' => 'html',
             ]);
-            self::$twig->addGlobal('base_url', URL);
+            // Absolute address for links that leave the site (embed codes on /codes); "/" if not configured
+            self::$twig->addGlobal('site_url', Url::site() ?? '/');
             self::$twig->addFilter(new TwigFilter('date_de', [Format::class, 'longDate']));
             self::$twig->addFunction(new TwigFunction('asset', [self::class, 'asset']));
         }

@@ -15,9 +15,6 @@ final class CacheTest extends TestCase
         $key = 'test-' . bin2hex(random_bytes(4));
         $first = Cache::remember($key, 60, fn () => bin2hex(random_bytes(8)));
         $this->assertSame($first, Cache::remember($key, 60, fn () => bin2hex(random_bytes(8))), 'second call uses the cache');
-
-        Cache::forget($key);
-        $this->assertNotSame($first, Cache::remember($key, 60, fn () => bin2hex(random_bytes(8))), 'computed again after forget()');
     }
 
     public function testWithoutApcuEveryCallComputes(): void

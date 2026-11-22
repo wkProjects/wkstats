@@ -19,22 +19,16 @@
 <head>
     <meta charset="utf-8">
     <title>{% block title %}wkstats.de - Deine kostenlose Chatanalyse!{% endblock %}</title>
-    <base href="{{ base_url }}">
     <meta name="description" content="Mit diesem kostenlosen Tool erfaehrst du was in deinem Webkicks-Chat so los ist, auch wenn du nicht da bist!">
     {% block meta %}{% endblock %}
     <link href="{{ asset('style/site.css') }}" rel="stylesheet">
     <link href="{{ asset('style/app.css') }}" rel="stylesheet">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png?v=rMw5OANEqJ">
-    <link rel="icon" type="image/png" href="/favicon-32x32.png?v=rMw5OANEqJ" sizes="32x32">
-    <link rel="icon" type="image/png" href="/android-chrome-192x192.png?v=rMw5OANEqJ" sizes="192x192">
-    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=rMw5OANEqJ" sizes="96x96">
-    <link rel="icon" type="image/png" href="/favicon-16x16.png?v=rMw5OANEqJ" sizes="16x16">
-    <link rel="manifest" href="/manifest.json?v=rMw5OANEqJ">
-    <link rel="shortcut icon" href="/favicon.ico?v=rMw5OANEqJ">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+    <link rel="icon" type="image/png" href="{{ asset('android-chrome-192x192.png') }}" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
     <meta name="apple-mobile-web-app-title" content="wkStats">
     <meta name="application-name" content="wkStats">
-    <meta name="msapplication-TileColor" content="#2d89ef">
-    <meta name="msapplication-TileImage" content="/mstile-144x144.png?v=rMw5OANEqJ">
     <meta name="theme-color" content="#ffffff">
 </head>
 <body>
@@ -72,7 +66,7 @@
         <div class="warning_content">
             <h3>Herzlich willkommen, {{ user.nick }}!</h3>
             <p>Leider funktioniert wkstats.de erst wenn du unser Grundscript in deine Ankündigung (User + Gast) stellst. Unser Grundscript findest du <a href="/codes">hier</a>. Sobald der erste Login in deinem Chat gezählt wurde, verschwindet diese Meldung ;-)</p>
-            <p class="center spaced"><img src="style/images/pfeil.png" alt=""> <a href="/codes">Zu unseren Scripts</a> | <img src="style/images/pfeil.png" alt=""> <a href="/ucp">Meine Daten anpassen</a></p>
+            <p class="center spaced"><img src="/style/images/pfeil.png" alt=""> <a href="/codes">Zu unseren Scripts</a> | <img src="/style/images/pfeil.png" alt=""> <a href="/ucp">Meine Daten anpassen</a></p>
         </div>
     </div>
 </div>
@@ -102,20 +96,20 @@
                 <tr><td>Logins pro Tag:</td><td>{{ stats.perDay }}</td></tr>
                 <tr><td>&nbsp;</td><td>&nbsp;</td></tr>
             {% endif %}
-            <tr><td>&raquo; <a href="ucp">Daten ändern</a></td><td>&nbsp;</td></tr>
-            <tr><td>&raquo; <a href="logout">Ausloggen</a></td><td>&nbsp;</td></tr>
+            <tr><td>&raquo; <a href="/ucp">Daten ändern</a></td><td>&nbsp;</td></tr>
+            <tr><td>&raquo; <a href="/logout">Ausloggen</a></td><td>&nbsp;</td></tr>
         </table>
     {% else %}
         <h3>Login:</h3>
         <div class="login">
-            <form method="post" action="login">
+            <form method="post" action="/login">
                 <label for="nickname">Nickname:</label><br>
                 <input type="text" value="" name="nickname" id="nickname" class="input_login"><br><br>
                 <label for="password">Passwort:</label><br>
                 <input type="password" value="" name="password" id="password" class="input_login"><br>
                 <p class="right"><input type="submit" value="Login"></p>
             </form>
-            &raquo; <a href="passwort">Passwort vergessen?</a>
+            &raquo; <a href="/passwort">Passwort vergessen?</a>
         </div>
     {% endif %}
     </div>

@@ -11,6 +11,8 @@ final class Embed
 {
     /** Seconds the counts may be old. */
     public const TTL = 60;
+    /** Lets browsers and proxies keep a response as long as the counts are cached. */
+    public const CACHE_HEADERS = ['Cache-Control' => 'public, max-age=' . self::TTL];
 
     /** The public key in embed URLs. Must stay MD5(CONCAT_WS('%', nick, server, chat)) — existing embeds use it. */
     public static function key(string $nick, $server, string $chat): string
@@ -40,15 +42,5 @@ final class Embed
     public static function counts(int $userId): array
     {
         return Cache::remember("chat-summary:$userId", self::TTL, fn (): array => ChatStats::summary($userId));
-    }
-
-    /**
-     * Headers that let browsers and proxies keep the response as long as the counts are cached.
-     *
-     * @return array<string, string>
-     */
-    public static function cacheHeaders(): array
-    {
-        return ['Cache-Control' => 'public, max-age=' . self::TTL];
     }
 }

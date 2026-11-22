@@ -28,7 +28,7 @@ final class EmbedController
             'guest' => 'guests',
             default => 'all',
         }];
-        return new Response("document.write('$logins');", 200, $headers + Embed::cacheHeaders());
+        return new Response("document.write('$logins');", 200, $headers + Embed::CACHE_HEADERS);
     }
 
     public static function graphic(string $key, string $colour = ''): Response
@@ -39,7 +39,7 @@ final class EmbedController
             'since' => $account['u_time'],
             'counts' => Embed::counts($account['u_id']),
         ];
-        $headers = ['Content-Type' => 'image/png'] + ($chat === null ? [] : Embed::cacheHeaders());
+        $headers = ['Content-Type' => 'image/png'] + ($chat === null ? [] : Embed::CACHE_HEADERS);
         return new Response(EmbedImage::render($chat, $colour), 200, $headers);
     }
 }

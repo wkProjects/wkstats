@@ -34,7 +34,7 @@ final class PublicPagesTest extends WebTestCase
         $this->assertStringContainsString("style-src 'self';", $csp);
         $this->assertStringNotContainsString('unsafe-inline', $csp);
         $this->assertSame('nosniff', $response->header('X-Content-Type-Options'));
-        $this->assertStringContainsString('<base href="' . $this->server->url . '"', $response->body);
+        $this->assertStringNotContainsString('<base', $response->body, 'links are root-relative');
     }
 
     public function testMembersOnlyPagesAskForLogin(): void
@@ -44,7 +44,7 @@ final class PublicPagesTest extends WebTestCase
             $this->assertClean($response, $page);
             $this->assertSame(403, $response->status, $page);
             $this->assertStringContainsString('Du bist nicht eingeloggt!', $response->body, $page);
-            $this->assertStringContainsString('action="login"', $response->body, "$page: login box");
+            $this->assertStringContainsString('action="/login"', $response->body, "$page: login box");
         }
     }
 

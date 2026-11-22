@@ -13,7 +13,7 @@ final class Layout
 
     /**
      * Logged-in chat with its frame settings, or null for visitors. A banned account is logged out
-     * (redirect to /logout, ends the request).
+     * and gets the page as a visitor.
      *
      * @return array{id: int, nick: string, server: string, chat: string, since: int, style: int}|null
      */
@@ -51,7 +51,8 @@ final class Layout
             return null;
         }
         if ($row['u_banned'] === 1) {
-            Url::redirect(URL . "logout");
+            Session::end();
+            return null;
         }
         return [
             'id' => $id,
