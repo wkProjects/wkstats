@@ -1,10 +1,8 @@
-{#- Content box with the theme's head/foot images (.post in style/site.css). Usage:
+{#- Content box (.post in style/site.css). Usage:
     {% embed '_post.html.twig' %}{% block body %} … {% endblock %}{% endembed %}
     Extra CSS classes: {% embed '_post.html.twig' with {class: 'legal'} %} -#}
 <section class="post{{ class is defined ? ' ' ~ class }}">
-    <div class="post_head"></div>
     <div class="post_content">
         {% block body %}{% endblock %}
     </div>
-    <div class="post_foot"></div>
 </section>

@@ -58,11 +58,31 @@ th{
     margin-bottom: 10px;
 }
 #header {
-    background: url(images/header.png) no-repeat top left;
+    position: relative;
     height: 100px;
     color: var(--header-color);
     padding-top: 15px;
     font-family: Georgia;
+}
+#header > * {
+    position: relative;     /* above the bar (::before) */
+}
+/* The bar (shared with the navigation, see #navi-wrapper::before) covers the top 100px, as header.png did */
+#header::before {
+    inset: 1px 1px 17px;
+    background: linear-gradient(#fcfcfc, #b1b1b1);
+    /* header.png had no faint outermost ring */
+    box-shadow: 0 0 0 1px rgba(153, 153, 153, .73), inset 0 0 3px 1px #999, inset 0 1px 2px #999;
+}
+/* Speech bubble, cut out of the old header.png */
+#header::after {
+    content: "";
+    position: absolute;
+    left: 814px;
+    top: 7px;
+    width: 138px;
+    height: 80px;
+    background: url(images/bubble.png);
 }
 #header h1 {
     margin-top: 0px;
@@ -80,8 +100,15 @@ th{
     width: 700px;
     float: left;
 }
+/* Content boxes: the soft grey edge with rounded corners and the inner shadow, as the old post_*.png images
+   drew them. Head and foot were 20px images, hence the vertical padding. */
 .post {
-    margin-top: 15px;
+    margin: 15px 2px 0;
+    padding: 18px 6px;
+    background: #fff;
+    border: 2px solid rgba(204, 204, 204, .85);
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px rgba(204, 204, 204, .3), inset 0 0 4px 1px rgba(200, 200, 200, .8);
 }
 .post h3{
     margin-top: 0px;
@@ -90,21 +117,6 @@ th{
 .post p{
     margin-top: 0px;
     margin-bottom: 0px;
-}
-.post_head {
-    background: url(images/post_head.png);
-    height: 20px;
-}
-.post_content {
-    background: url(images/post_content.png);
-    padding-left: 10px;
-    padding-right: 10px;
-    margin: 0px 0px 0px 0px;
-}
-.post_foot {
-    background: url(images/post_foot.png);
-    height: 20px;
-    margin: 0px 0px 0px 0px;
 }
 .warning {
     margin-top: 15px;
@@ -117,11 +129,16 @@ th{
     margin-top: 0px;
     margin-bottom: 0px;
 }
+/* Warning (maintenance, no logins counted yet): translucent hatched box with the warning sign */
 .warning_content {
-    background: url(images/no_logins_counted.png);
-    padding: 10px 10px 10px 120px;
+    margin: 0 2px;
     height: 80px;
-    margin: 0px 0px 0px 0px;
+    padding: 8px 6px 8px 116px;
+    background: url(images/warning.png) no-repeat 12px 15px,
+        repeating-linear-gradient(45deg, rgba(153, 102, 102, .8) 0 2.83px, rgba(168, 125, 125, .8) 2.83px 3.54px);
+    border: 2px solid rgba(102, 102, 102, .65);
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px rgba(102, 102, 102, .17), inset 0 0 3px rgba(102, 102, 102, .8);
 }
 .time {
     font-size: 11px;
@@ -142,30 +159,43 @@ th{
     margin-top: 0px;
     margin-bottom: 0px;
 }
-.sidebar_head {
-    background: url(images/sidebar_head.png) no-repeat top right;
-    height: 19px;
-}
+/* Sidebar box: like .post, but dark; the old images were 290px wide at the right of the 300px column */
 .sidebar_content {
-    background: url(images/sidebar_content.png) repeat-y right;
-    padding-left: 25px;
-    padding-right: 10px;
-}
-.sidebar_footer {
-    background: url(images/sidebar_footer.png) no-repeat top right;
-    height: 20px;
+    margin: 0 2px 0 12px;
+    padding: 17px 6px 17px 11px;
+    background: #333;
+    border: 2px solid rgba(204, 204, 204, .85);
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px rgba(204, 204, 204, .3), inset 0 0 4px 2px rgba(200, 200, 200, .75);
 }
 #navi {
+    position: relative;     /* above the bar drawn by #navi-wrapper::before */
     width: 780px;
     margin: auto;
     margin-top: 0px;
     padding-top: 5px;
 }
 
-#navi-wrapper{
-	background: url(images/navi.png);
-	background-repeat:no-repeat;
-	height: 45px;
+/* Header and navigation bar, as header.png and navi.png drew them: an opaque grey bar (gradient, border, inner
+   shading) that is translucent as a whole, so the theme colour shows through evenly. Hence a pseudo-element
+   with opacity instead of translucent colours, which would add up at the edges and turn them grey. */
+#navi-wrapper {
+    position: relative;
+    height: 45px;
+}
+#header::before,
+#navi-wrapper::before {
+    content: "";
+    position: absolute;
+    border: 1px solid #999;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px rgba(153, 153, 153, .73), 0 0 0 2px rgba(153, 153, 153, .31),
+        inset 0 0 3px 1px #999, inset 0 1px 2px #999;
+    opacity: .51;
+}
+#navi-wrapper::before {
+    inset: 2px 2px 1px;
+    background: linear-gradient(#f7f7f7, #b5b5b5);
 }
 a {
     color: #d8d8d8;

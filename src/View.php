@@ -5,6 +5,7 @@ namespace WkStats;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFilter;
+use Twig\TwigFunction;
 use WkStats\Http\Response;
 
 /**
@@ -27,8 +28,22 @@ final class View
             ]);
             self::$twig->addGlobal('base_url', URL);
             self::$twig->addFilter(new TwigFilter('date_de', [Format::class, 'longDate']));
+            self::$twig->addFunction(new TwigFunction('asset', [self::class, 'asset']));
         }
         return self::$twig;
+    }
+
+    /**
+     * URL of a file in web/ with a version from its content: {{ asset('style/site.css') }} gives
+     * "/style/site.css?v=1a2b3c4d". A changed file gets a new URL, so browsers don't keep using an old copy.
+     */
+    public static function asset(string $path): string
+    {
+        $path = ltrim($path, '/');
+        // The document root: web/ here, /var/www/html in the Docker image
+        $root = ($_SERVER['DOCUMENT_ROOT'] ?? '') !== '' ? $_SERVER['DOCUMENT_ROOT'] : dirname(__DIR__) . '/web';
+        $hash = @hash_file('crc32b', rtrim($root, '/') . '/' . $path);
+        return '/' . $path . ($hash === false ? '' : "?v=$hash");
     }
 
     /** @param array<string, mixed> $vars */

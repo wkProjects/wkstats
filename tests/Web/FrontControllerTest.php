@@ -18,7 +18,7 @@ final class FrontControllerTest extends WebTestCase
         $this->assertStringContainsString('action="login"', $response->body, 'login box');
         $this->assertStringContainsString('href="/anmelden"', $response->body, 'visitor navigation');
         $this->assertStringContainsString('<html lang="de" data-theme="blue">', $response->body, 'default design');
-        $this->assertStringContainsString('<link href="/style/site.css" rel="stylesheet">', $response->body);
+        $this->assertMatchesRegularExpression('#<link href="/style/site\.css\?v=[0-9a-f]{8}" rel="stylesheet">#', $response->body, 'versioned stylesheet');
         $this->assertOk($this->browser->get('impressum/'));
     }
 
@@ -70,7 +70,7 @@ final class FrontControllerTest extends WebTestCase
 
     private function sidebarText(string $html): string
     {
-        $this->assertSame(1, preg_match('#<aside id="sidebar">(.*?)<div class="sidebar_footer">#s', $html, $m), 'sidebar found');
+        $this->assertSame(1, preg_match('#<aside id="sidebar">(.*?)</aside>#s', $html, $m), 'sidebar found');
         return (string)preg_replace('/\s+/u', '', html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 }

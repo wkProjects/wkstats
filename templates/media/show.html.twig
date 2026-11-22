@@ -11,8 +11,8 @@
         <div class="chart">
             <canvas id="loginChart" role="img" aria-label="Tägliche Logins {{ chart.prev.label }} und {{ chart.cur.label }}" data-chart="{{ chart|json_encode }}"></canvas>
         </div>
-        <script src="/scripts/chart.umd.min.js"></script>
-        <script src="/scripts/mediadaten.js"></script>
+        <script src="{{ asset('scripts/chart.umd.min.js') }}"></script>
+        <script src="{{ asset('scripts/mediadaten.js') }}"></script>
     {% endblock %}{% endembed %}
 
     {% embed '_post.html.twig' %}{% block body %}

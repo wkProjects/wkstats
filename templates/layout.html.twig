@@ -22,8 +22,8 @@
     <base href="{{ base_url }}">
     <meta name="description" content="Mit diesem kostenlosen Tool erfaehrst du was in deinem Webkicks-Chat so los ist, auch wenn du nicht da bist!">
     {% block meta %}{% endblock %}
-    <link href="/style/site.css" rel="stylesheet">
-    <link href="/style/app.css" rel="stylesheet">
+    <link href="{{ asset('style/site.css') }}" rel="stylesheet">
+    <link href="{{ asset('style/app.css') }}" rel="stylesheet">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png?v=rMw5OANEqJ">
     <link rel="icon" type="image/png" href="/favicon-32x32.png?v=rMw5OANEqJ" sizes="32x32">
     <link rel="icon" type="image/png" href="/android-chrome-192x192.png?v=rMw5OANEqJ" sizes="192x192">
@@ -83,7 +83,6 @@
 </main>
 
 <aside id="sidebar">
-    <div class="sidebar_head"></div>
     <div class="sidebar_content">
     {% if user %}
         {% set stats = layout.stats %}
@@ -120,7 +119,6 @@
         </div>
     {% endif %}
     </div>
-    <div class="sidebar_footer"></div>
 </aside>
 
 <footer class="footer">
