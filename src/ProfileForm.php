@@ -99,7 +99,7 @@ final class ProfileForm
             title: $title,
             name: $name,
             desc: $desc,
-            style: ctype_digit($style) && array_key_exists((int)$style, Style::DESIGNS) ? (int)$style : $currentStyle,
+            style: ctype_digit($style) && array_key_exists((int)$style, Layout::DESIGNS) ? (int)$style : $currentStyle,
             invisible: $in('invisible') === '1',
             newPassword: $newPassword,
             reset: $boxes('reset') === 3,

@@ -8,6 +8,9 @@ namespace WkStats;
  */
 final class Layout
 {
+    /** Selectable designs; the index is what userData.u_style stores: [html data-theme value (style/site.css), name in the profile form] */
+    public const DESIGNS = [['blue', 'Blau'], ['gray', 'Grau'], ['green', 'Grün'], ['orange', 'Orange'], ['pink', 'Pink'], ['red', 'Rot']];
+
     /**
      * Logged-in chat with its frame settings, or null for visitors. A banned account is logged out
      * (redirect to /logout, ends the request).
@@ -76,7 +79,7 @@ final class Layout
         $user = self::user();
         return [
             'user' => $user,
-            'style' => (Style::DESIGNS[$user['style'] ?? 0] ?? Style::DESIGNS[0])[0],
+            'style' => (self::DESIGNS[$user['style'] ?? 0] ?? self::DESIGNS[0])[0],
             'counting' => ($_ENV['COUNTING'] ?? '') === '1',
             'hasLogins' => $user === null || self::hasLogins($user['id']),
             'stats' => $user === null ? null : ChatStats::summary($user['id']),

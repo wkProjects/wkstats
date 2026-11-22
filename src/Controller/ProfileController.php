@@ -9,7 +9,6 @@ use WkStats\Layout;
 use WkStats\Password;
 use WkStats\ProfileForm;
 use WkStats\Session;
-use WkStats\Style;
 use WkStats\View;
 
 /**
@@ -88,7 +87,7 @@ final class ProfileController
             'form' => $form,
             'errors' => $errors,
             'saved' => $saved,
-            'styles' => array_column(Style::DESIGNS, 1),   // u_style => name
+            'styles' => array_column(Layout::DESIGNS, 1),   // u_style => name
             'maxLength' => ProfileForm::MAX_LENGTH,
             'minPassword' => Password::MIN_LENGTH,
         ], $status);

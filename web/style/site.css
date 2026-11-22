@@ -1,4 +1,4 @@
-/* Site layout and look. One file for all designs: html[data-theme] (userData.u_style, see src/Style.php)
+/* Site layout and look. One file for all designs: html[data-theme] (userData.u_style, see src/Layout.php)
    only sets the colours below. Additions for the Twig templates are in app.css. */
 
 :root,
@@ -345,7 +345,7 @@ a.sites:hover {
 }
 .ucp {
 	width:100%;
-}  
+}
 
 .scripts {
     width: 98%;
