@@ -1,7 +1,9 @@
 (function () {
-	var d = JSON.parse(document.getElementById("loginChartData").textContent);
+	// Data from the data-chart attribute (templates/media/show.html.twig, MediaStats::chart())
+	var canvas = document.getElementById("loginChart");
+	var d = JSON.parse(canvas.dataset.chart);
 	var fmt = new Intl.NumberFormat("de-DE");
-	new Chart(document.getElementById("loginChart"), {
+	new Chart(canvas, {
 		type: "line",
 		data: {
 			labels: d.labels,

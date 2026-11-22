@@ -15,7 +15,6 @@ RewriteRule ^logout/?(.+)?$ _logout.php [NC]
 RewriteRule ^textausgabe/([0-9a-zA-Z]{32})/(all|reg|guest)/today/?(.+)?$ textausgabe.php?u=$1&today=today&mode=$2 [NC]
 RewriteRule ^textausgabe/([0-9a-zA-Z]{32})/(all|reg|guest)/?(.+)?$ textausgabe.php?u=$1&mode=$2 [NC]
 RewriteRule ^codes/?(.+)?$ codes.php [NC]
-RewriteRule ^mediadaten/?(.+)?$ mediadaten.php [NC]
 RewriteRule ^bann/?(.+)?$ banned.php [NC]
 
 #UCP

@@ -4,6 +4,7 @@
 
 use WkStats\Controller\ErrorController;
 use WkStats\Controller\LegalController;
+use WkStats\Controller\MediaController;
 use WkStats\Controller\StartController;
 use WkStats\Http\Router;
 
@@ -18,7 +19,9 @@ $router = (new Router())
     ->get('/datenschutz', [LegalController::class, 'datenschutz'])
     ->redirect('/datenschutz.php', '/datenschutz')
     ->get('/nutzungsbedingungen', [LegalController::class, 'nutzungsbedingungen'])
-    ->redirect('/nutzungsbedingungen.php', '/nutzungsbedingungen');
+    ->redirect('/nutzungsbedingungen.php', '/nutzungsbedingungen')
+    ->get('/mediadaten', [MediaController::class, 'show'])
+    ->redirect('/mediadaten.php', '/mediadaten');
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? (new ErrorController())->notFound();

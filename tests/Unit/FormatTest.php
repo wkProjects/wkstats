@@ -49,7 +49,9 @@ final class FormatTest extends TestCase
 
     public function testExistTime(): void
     {
-        $this->assertSame('15 Jahren, 5 Monaten und 2 Tagen ', Format::existTime(new DateInterval('P15Y5M2D')));
+        $this->assertSame('15 Jahren, 5 Monaten und 2 Tagen', Format::existTime(new DateInterval('P15Y5M2D')));
+        $this->assertSame('17 Jahren und 5 Monaten', Format::existTime(new DateInterval('P17Y5M')), 'no trailing "und" without days');
+        $this->assertSame('1 Jahr und 1 Tag', Format::existTime(new DateInterval('P1Y1D')));
         $this->assertSame('3 Jahren', Format::existTime(new DateInterval('P3Y')));
     }
 

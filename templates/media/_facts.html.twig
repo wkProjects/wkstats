@@ -1,0 +1,24 @@
+{#- Table with one column per server (columns from MediaStats::columns()).
+    rows: list of {label, key, pct (optional: key of the share in percent), strong (optional)} -#}
+{% macro facts(columns, rows) %}
+    <table class="facts_table">
+        <tr class="tab1">
+            <td></td>
+            {% for column in columns %}
+                <td class="facts right"><strong>{{ column.label }}</strong></td>
+            {% endfor %}
+        </tr>
+        {% for row in rows %}
+            <tr class="{{ cycle(['tab2', 'tab1'], loop.index0) }}">
+                {% if row.strong ?? false %}
+                    <td class="facts left"><strong>{{ row.label }}</strong></td>
+                {% else %}
+                    <td class="facts left indent">{{ row.label }}</td>
+                {% endif %}
+                {% for column in columns %}
+                    <td>{{ attribute(column, row.key) }}{% if row.pct ?? false %}<br>{{ attribute(column, row.pct) }}%{% endif %}</td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </table>
+{% endmacro %}

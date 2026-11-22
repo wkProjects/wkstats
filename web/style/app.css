@@ -19,3 +19,8 @@ ol.terms ol > li::before { content: counters(term, ".") " "; }
 /* Chat of the week on the start page: banner box (468px like the banner image), numbers centred below */
 .featured { width: 468px; margin: 1lh auto 0; }
 .featured-stats { margin: 1lh auto 0; }
+/* Mediadaten: chart area and the per-server tables (replace cellpadding/cellspacing and inline styles) */
+.chart { position: relative; width: 100%; height: 260px; margin-top: 1lh; }
+table.facts_table { width: 100%; border: 0; border-collapse: collapse; }
+table.facts_table td { padding: 3px; }
+table.facts_table td.indent { padding-left: 10px; }

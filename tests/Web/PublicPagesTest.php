@@ -11,7 +11,7 @@ final class PublicPagesTest extends WebTestCase
 {
     public static function pages(): array
     {
-        $pages = ['/', 'impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten.php',
+        $pages = ['/', 'impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten',
             'toplist.php', 'anmelden.php', 'passwort.php', 'banned.php', 'error.php',
             'activate.php', 'stats.php', 'stats_special.php', 'codes.php', 'ucp.php'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
@@ -50,12 +50,24 @@ final class PublicPagesTest extends WebTestCase
 
     public function testMediadatenChartData(): void
     {
-        $body = $this->browser->get('mediadaten.php')->body;
-        $this->assertMatchesRegularExpression('#<script type="application/json" id="loginChartData">(.+?)</script>#', $body);
-        preg_match('#id="loginChartData">(.+?)</script>#', $body, $m);
-        $data = json_decode($m[1], true, flags: JSON_THROW_ON_ERROR);
+        $body = $this->browser->get('mediadaten')->body;
+        $this->assertSame(1, preg_match('#<canvas id="loginChart"[^>]* data-chart="([^"]+)"#', $body, $m), 'chart data attribute');
+        $data = json_decode(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(Format::monthName(new \DateTimeImmutable()), $data['cur']['label'], 'German month name');
         $this->assertCount(31, $data['cur']['data']);
         $this->assertSame(10, $data['cur']['data'][(int)date('j') - 1]);
+    }
+
+    public function testMediadatenTables(): void
+    {
+        // Test data (TestDatabase): server 1: 120 chats, 1200 logins (960 registered); server 2: 80 / 800 (640);
+        // server 3: no chats; server 4: 15 / 150 (120); other servers don't exist in the table
+        $text = (string)preg_replace('/\s+/', ' ', strip_tags(str_replace(['<br>', '</td>'], [' ', ' | '], $this->browser->get('mediadaten')->body)));
+        $this->assertStringContainsString('Insgesamt haben wir Logins in 215 Chats gezählt', $text);
+        $this->assertStringContainsString('Insgesamt: | Server 1 | Server 2 | Server 3 | Server 4 | 215 | 120 | 80 | 0 | 15 |', $text, 'chats per server');
+        $this->assertStringContainsString('Insgesamt: | 2150 | 1200 | 800 | 0 | 150 |', $text, 'logins');
+        $this->assertStringContainsString('Registrierte: | 1720 80% | 960 80% | 640 80% | 0 0% | 120 80% |', $text, 'share without division by zero');
+        $this->assertStringContainsString('Insgesamt: | 10 | 10 | 10 | 0 | 10 |', $text, 'logins per chat');
+        $this->assertMatchesRegularExpression('/seit \d+ Jahren/', $text);
     }
 }

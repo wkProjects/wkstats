@@ -54,14 +54,17 @@ final class Format
         );
     }
 
-    /** "15 Jahren, 5 Monaten und 2 Tagen" */
+    /** Duration after "seit": "15 Jahren, 5 Monaten und 2 Tagen", "1 Jahr und 1 Tag"; zero parts are left out. */
     public static function existTime(DateInterval $interval): string
     {
-        $result = "";
-        if ($interval->y) { $result .= $interval->format("%y Jahren"); }
-        if ($interval->m) { $result .= $interval->format(", %m Monaten"); }
-        if ($interval->d) { $result .= $interval->format(" und %d Tagen "); }
-        return $result;
+        $parts = [];
+        foreach ([[$interval->y, 'Jahr', 'Jahren'], [$interval->m, 'Monat', 'Monaten'], [$interval->d, 'Tag', 'Tagen']] as [$n, $one, $many]) {
+            if ($n) {
+                $parts[] = $n . ' ' . ($n === 1 ? $one : $many);
+            }
+        }
+        $last = array_pop($parts);
+        return $parts ? implode(', ', $parts) . ' und ' . $last : (string)$last;
     }
 
     /** Replace text smileys with images. */
