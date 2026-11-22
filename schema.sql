@@ -18,7 +18,7 @@ CREATE TABLE `cotd` (
   `c_u_id` int(11) NOT NULL,
   `c_time` int(11) NOT NULL,
   PRIMARY KEY (`c_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=866 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Chat der Woche';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Chat der Woche';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `daily`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -46,7 +46,7 @@ CREATE TABLE `logins` (
   PRIMARY KEY (`l_id`),
   KEY `idx_logins_timestamp_valid_user` (`l_timestamp`,`l_valid`,`l_u_id`),
   KEY `chat_stats` (`l_u_id`,`l_valid`,`l_gast`,`l_timestamp`,`l_user`)
-) ENGINE=InnoDB AUTO_INCREMENT=4067262 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci PACK_KEYS=1 COMMENT='Logindaten';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci PACK_KEYS=1 COMMENT='Logindaten';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `news`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -58,7 +58,7 @@ CREATE TABLE `news` (
   `n_title` varchar(100) NOT NULL,
   `n_content` text NOT NULL,
   PRIMARY KEY (`n_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=0 COMMENT='News';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=0 COMMENT='News';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `resetRequests`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -142,7 +142,7 @@ CREATE TABLE `userData` (
   KEY `idx_users_invisible` (`u_invisible`,`u_id`),
   KEY `idx_reset_hash` (`u_reset_hash`),
   CONSTRAINT `chat_name` CHECK (`u_chat` regexp '^[a-zA-Z0-9_-]{2,20}$')
-) ENGINE=InnoDB AUTO_INCREMENT=746 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
