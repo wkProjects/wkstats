@@ -1,0 +1,15 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+    {% embed '_post.html.twig' %}{% block body %}
+        <h3>WKstats.de - was ist das?</h3>
+        <p>Hallo! Dieses kostenlose Tool für deinen Webkicks-Chat zeigt dir, was in deinem Chat so los ist, auch, wenn du nicht online bist. Ausserdem werden alle registrierten Chats in der Topliste der besten Chats geführt. Auf diese Art kannst du auch noch Werbung für deinen Chat machen.</p>
+    {% endblock %}{% endembed %}
+    {% embed '_post.html.twig' %}{% block body %}
+        <h3>Was kann dieses Tool?</h3>
+        <p>Dieses Tool zeigt dir, was in deinem Chat, z.B. heute, los war. Zusätzlich zeigt es auch noch an, was in deinem Chat allgemein schon los war und welcher Nutzer am häufigsten einloggt (Insgesamt &amp; Heute). Zusätzlich wird dein Chat in eine Topliste der bestbesuchten Chats aufgenommen.</p>
+    {% endblock %}{% endembed %}
+    {% embed '_post.html.twig' %}{% block body %}
+        <h3>Wieso sollte ich keinen einfachen Counter dafür nehmen?</h3>
+        <p>Das Tool ist kein Ersatz für einen Counter. Es ist dafür gedacht, dass der Admin eines Chats sehen kann welcher Nutzer ziemlich oft in den Chat einloggt und wieviele Nutzer insgesamt einloggen. Das hilft zum Beispiel beim Aussuchen von qualifizierten Moderatoren, da jeder Login nur einmal gezählt wird.</p>
+    {% endblock %}{% endembed %}
+{% endblock %}

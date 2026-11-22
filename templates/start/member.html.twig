@@ -1,0 +1,31 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+    {% if hasNewNews %}
+        {% embed '_post.html.twig' %}{% block body %}
+            <div class="notice">
+                <h3>Neue News</h3>
+                <p>Es gibt neue News seit deinem letzten Besuch, bitte lies sie dir aufmerksam durch!</p>
+            </div>
+        {% endblock %}{% endembed %}
+    {% endif %}
+
+    {% embed '_post.html.twig' %}{% block body %}
+        <h3>Chat der Woche</h3>
+        {% if featured %}
+            {% include 'start/_featured_chat.html.twig' %}
+        {% endif %}
+    {% endblock %}{% endembed %}
+
+    {% for item in news %}
+        {% embed '_post.html.twig' %}{% block body %}
+            {# Title and text are trusted HTML written by the operator (see src/News.php) #}
+            <h3>{{ item.title|raw }}</h3>
+            <p>{{ item.content|raw }}</p>
+            <p class="time gap">{{ item.time|date('d. F Y') }} um {{ item.time|date('H:i') }} Uhr von <span class="nick">{{ item.author }}</span></p>
+        {% endblock %}{% endembed %}
+    {% else %}
+        {% embed '_post.html.twig' %}{% block body %}
+            <p class="center">Keine News vorhanden!</p>
+        {% endblock %}{% endembed %}
+    {% endfor %}
+{% endblock %}

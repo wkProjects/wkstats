@@ -1,0 +1,12 @@
+{#- Chat of the week: banner box, then its numbers. Data: featured (FeaturedChat::current()). -#}
+<div class="featured">
+    <div class="no_banner"><span class="top_no_banner"><a href="{{ featured.url }}" target="_blank">{{ featured.chat }}</a></span><br></div>
+    <a href="{{ featured.url }}" target="_blank">{{ featured.title ?: featured.url }}</a>
+</div>
+<table class="featured-stats">
+    <tr><td>Logins bisher:</td><td>{{ featured.total }}</td></tr>
+    <tr><td>Logins heute:</td><td>{{ featured.today }}</td></tr>
+    {% if featured.online is not null %}
+        <tr><td>Momentan online:</td><td>{{ featured.online }} User</td></tr>
+    {% endif %}
+</table>

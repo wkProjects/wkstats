@@ -4,11 +4,15 @@
 
 use WkStats\Controller\ErrorController;
 use WkStats\Controller\LegalController;
+use WkStats\Controller\StartController;
 use WkStats\Http\Router;
 
 require_once __DIR__ . '/../bootstrap.php';
 
 $router = (new Router())
+    ->get('/', [StartController::class, 'show'])
+    ->get('/news', [StartController::class, 'show'])
+    ->redirect('/index.php', '/')
     ->get('/impressum', [LegalController::class, 'impressum'])
     ->redirect('/impressum.php', '/impressum')
     ->get('/datenschutz', [LegalController::class, 'datenschutz'])

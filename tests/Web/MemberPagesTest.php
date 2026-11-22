@@ -17,7 +17,7 @@ final class MemberPagesTest extends WebTestCase
 
     public static function pages(): array
     {
-        $pages = ['index.php', 'stats.php', 'stats_special.php', 'codes.php', 'ucp.php', 'mediadaten.php', 'toplist.php', 'anmelden.php'];
+        $pages = ['/', 'stats.php', 'stats_special.php', 'codes.php', 'ucp.php', 'mediadaten.php', 'toplist.php', 'anmelden.php'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
     }
 
@@ -31,7 +31,7 @@ final class MemberPagesTest extends WebTestCase
 
     public function testNewsAreShown(): void
     {
-        $body = $this->browser->get('index.php')->body;
+        $body = $this->browser->get('/')->body;
         $this->assertStringContainsString('Testnews', $body);
         $this->assertStringContainsString('happy.png', $body);
         $this->assertStringContainsString('<a href="https://example.org" title="Link">Link</a>', $body);
@@ -40,7 +40,7 @@ final class MemberPagesTest extends WebTestCase
     public function testChatOfTheWeek(): void
     {
         // The test chat doesn't exist at Webkicks, so the online count is unknown and its row is left out
-        $body = $this->browser->get('index.php')->body;
+        $body = $this->browser->get('/')->body;
         $this->assertStringContainsString('Chat der Woche', $body);
         $this->assertStringContainsString('server1/testchat', $body);
         $this->assertStringNotContainsString('Besitzer', $body, 'owner nickname not shown');

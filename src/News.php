@@ -2,97 +2,48 @@
 
 namespace WkStats;
 
-class News
+/**
+ * News on the start page (logged-in users only). They are written by the operator directly in the
+ * database (there is no admin interface), so title and text are trusted HTML.
+ */
+final class News
 {
-    private $id;
-    private $title;
-    private $content;
-    private $author;
-    private $date;
-
-    public function getId()
-    {
-        return $this->id;
-    }
-
-    public function setId($id): static
-    {
-        $this->id = $id;
-        return $this;
-    }
-
-    /** Raw HTML: news are written by admins directly in the database. */
-    public function getTitle()
-    {
-        return $this->title;
-    }
-
-    public function setTitle($title): static
-    {
-        $this->title = $title;
-        return $this;
-    }
-
-    /** Raw HTML with line breaks, smileys and [url=...]/[burl=...] links. */
-    public function getContent(): string
-    {
-        return $this->autoLink(Format::smilies(nl2br((string)$this->content)));
-    }
-
-    public function setContent($content): static
-    {
-        $this->content = $content;
-        return $this;
-    }
-
-    public function getAuthor(): ?string
-    {
-        return Accounts::nickById($this->author);
-    }
-
-    public function setAuthor($author): static
-    {
-        $this->author = $author;
-        return $this;
-    }
-
-    public function getDate(): string
-    {
-        return date("d. F Y \u\m H:i \U\h\r", $this->date);
-    }
-
-    public function setDate($date): static
-    {
-        $this->date = $date;
-        return $this;
-    }
-
     /**
-     * The newest $limit news. For logged-in users, also marks them as read.
-     * @return News[]
+     * The newest $limit news, newest first. title and content are HTML (content formatted with format()).
+     *
+     * @return list<array{id: int, title: string, content: string, time: int, author: ?string}>
      */
-    public static function getNews($limit): array
+    public static function latest(int $limit): array
     {
-        $result = Database::query("SELECT `n_time`,`n_author`,`n_title`,`n_content`,`n_id` FROM `news` ORDER BY `n_id` DESC LIMIT " . intval($limit));
+        $result = Database::query(
+            "SELECT n.`n_id`, n.`n_title`, n.`n_content`, n.`n_time`, u.`u_nick`
+             FROM `news` n LEFT JOIN `userData` u ON u.`u_id` = n.`n_author`
+             ORDER BY n.`n_id` DESC LIMIT " . max(1, $limit)
+        );
         $news = [];
-        while ($d = Database::fetch($result)) {
-            $news[] = (new News())
-                ->setTitle($d['n_title'])
-                ->setContent($d['n_content'])
-                ->setDate($d['n_time'])
-                ->setAuthor($d['n_author'])
-                ->setId($d['n_id']);
-        }
-
-        if (!empty($_SESSION['angemeldet'])) {
-            Database::query("UPDATE `userData` SET `u_lastnews`=(SELECT n_id FROM news ORDER BY n_id DESC LIMIT 1) WHERE `u_id`=?", [$_SESSION['u_id']]);
+        while ($row = Database::fetch($result)) {
+            $news[] = [
+                'id' => (int)$row['n_id'],
+                'title' => (string)$row['n_title'],
+                'content' => self::format((string)$row['n_content']),
+                'time' => (int)$row['n_time'],
+                'author' => $row['u_nick'],   // null if the author's account is gone
+            ];
         }
         return $news;
     }
 
-    private function autoLink(string $content): string
+    /** Remember that the user has seen all news up to $newestId (for the "Neue News" notice at the next login). */
+    public static function markRead(int $userId, int $newestId): void
     {
-        $content = preg_replace("/\[url=(.+)\](.+)\[\/url\]/i", "<a href=\"$1\" title=\"$2\">$2</a>", $content);
-        return preg_replace("/\[burl=(.+)\](.+)\[\/burl\]/i", "<a href=\"$1\" target=\"_blank\" title=\"$2\">$2</a>", $content);
+        Database::query("UPDATE `userData` SET `u_lastnews`=? WHERE `u_id`=?", [$newestId, $userId]);
+    }
+
+    /** Line breaks, smileys and [url=...]/[burl=...] links (new window) in trusted HTML. */
+    public static function format(string $content): string
+    {
+        $content = Format::smilies(nl2br($content));
+        $content = (string)preg_replace("/\[url=(.+)\](.+)\[\/url\]/i", "<a href=\"$1\" title=\"$2\">$2</a>", $content);
+        return (string)preg_replace("/\[burl=(.+)\](.+)\[\/burl\]/i", "<a href=\"$1\" target=\"_blank\" title=\"$2\">$2</a>", $content);
     }
 }

@@ -60,8 +60,14 @@ final class Toplist
     /** Link to a chat: its own login page if set and valid, otherwise the Webkicks page. HTML-escaped. */
     public static function chatUrl($server, $chat, $page = ""): string
     {
+        return e(self::chatLink($server, $chat, $page));
+    }
+
+    /** Login page of the chat (own URL if valid, otherwise the Webkicks address), not escaped: for templates. */
+    public static function chatLink($server, $chat, $page = ""): string
+    {
         $page = Url::safe($page);
-        return e($page !== "" ? $page : "https://server" . (int)$server . ".webkicks.de/" . rawurlencode($chat) . "/");
+        return $page !== "" ? $page : "https://server" . (int)$server . ".webkicks.de/" . rawurlencode($chat) . "/";
     }
 
     /** HTML-escaped. */

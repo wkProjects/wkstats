@@ -16,3 +16,6 @@ ol.terms ol { padding-left: 10px; }
 ol.terms li { counter-increment: term; }
 ol.terms > li::before { content: counter(term) ". "; }
 ol.terms ol > li::before { content: counters(term, ".") " "; }
+/* Chat of the week on the start page: banner box (468px like the banner image), numbers centred below */
+.featured { width: 468px; margin: 1lh auto 0; }
+.featured-stats { margin: 1lh auto 0; }

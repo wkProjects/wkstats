@@ -15,7 +15,7 @@ final class LoginTest extends WebTestCase
         $this->assertSame($this->server->url, $response->header('Location'));
         $this->assertNotNull($this->browser->cookie('PHPSESSID'));
 
-        $this->assertStringContainsString('Willkommen ' . TestDatabase::NICK, $this->browser->get('index.php')->body);
+        $this->assertStringContainsString('Willkommen ' . TestDatabase::NICK, $this->browser->get('/')->body);
 
         $this->assertSame(302, $this->browser->get('_logout.php')->status);
         $this->assertNull($this->browser->cookie('PHPSESSID'));
@@ -49,6 +49,6 @@ final class LoginTest extends WebTestCase
         $response = $this->browser->login(TestDatabase::OTHER_NICK, 'anderes123');
         $this->assertSame(200, $response->status);
         $this->assertStringContainsString('Nickname oder Passwort ist falsch', $response->body);
-        $this->assertStringNotContainsString('Willkommen', $this->browser->get('index.php')->body);
+        $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body);
     }
 }

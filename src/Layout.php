@@ -16,6 +16,21 @@ final class Layout
      */
     public static function user(): ?array
     {
+        // Once per request: controllers and the layout both ask
+        if (self::$userLoaded) {
+            return self::$user;
+        }
+        self::$userLoaded = true;
+        return self::$user = self::loadUser();
+    }
+
+    /** @var array{id: int, nick: string, server: string, chat: string, since: int, style: int}|null */
+    private static ?array $user = null;
+    private static bool $userLoaded = false;
+
+    /** @return array{id: int, nick: string, server: string, chat: string, since: int, style: int}|null */
+    private static function loadUser(): ?array
+    {
         $id = Session::userId();
         if ($id === null) {
             return null;
