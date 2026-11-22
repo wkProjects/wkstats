@@ -17,7 +17,8 @@ final class FrontControllerTest extends WebTestCase
         $this->assertStringContainsString('<base href="' . $this->server->url . '">', $response->body);
         $this->assertStringContainsString('action="login"', $response->body, 'login box');
         $this->assertStringContainsString('href="/anmelden"', $response->body, 'visitor navigation');
-        $this->assertStringContainsString('/style/style.php?anzahl=3', $response->body);
+        $this->assertStringContainsString('<html lang="de" data-theme="blue">', $response->body, 'default design');
+        $this->assertStringContainsString('<link href="/style/site.css" rel="stylesheet">', $response->body);
         $this->assertOk($this->browser->get('impressum/'));
     }
 
@@ -62,7 +63,6 @@ final class FrontControllerTest extends WebTestCase
         $page = $this->browser->get('impressum');
         $this->assertOk($page);
         $this->assertStringContainsString('href="/codes"', $page->body, 'member navigation');
-        $this->assertStringContainsString('/style/style.php?anzahl=5', $page->body);
         $this->assertStringNotContainsString('Herzlich willkommen', $page->body, 'chat has logins');
         // 5 logins: 4 registered, 1 guest
         $this->assertStringContainsString('LoginsindiesemChat:5Davonregistriert:4(80%)DavonGäste:1(20%)', $this->sidebarText($page->body));

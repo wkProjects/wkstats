@@ -31,7 +31,8 @@ final class StatsPageTest extends WebTestCase
         $text = $this->text($response->body);
         $this->assertStringContainsString('Insgesamt: Logins: 5 Davon registriert: 4 Davon Gäste: 1', $text);
         $this->assertStringContainsString('Heute: Logins: 3 Davon registriert: 2 Davon Gäste: 1', $text);
-        $this->assertStringContainsString('style="width: 80%"', $response->body, 'bar: 80 % registered');
+        $this->assertStringContainsString('class="reg_graph share-80"', $response->body, 'bar: 80 % registered');
+        $this->assertStringContainsString('class="guest_graph share-20"', $response->body);
         // Toplists, share of all logins in the column
         $this->assertStringContainsString('Insgesamt: 1. Alice 2 (40%) 2. <script>x</script> 1 (20%) 3. Bob 1 (20%)', $text);
         $this->assertStringContainsString('Heute: 1. Alice 1 (33.3%) 2. Bob 1 (33.3%)', $text);

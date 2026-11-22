@@ -8,7 +8,7 @@
     <div class="login-graph empty"><small>Keine Logins gezählt :(</small></div>
 {% else %}
     <div class="login-graph" role="img" aria-label="{{ counts.regsPct }} % registriert, {{ counts.guestsPct }} % Gäste">
-        {%- if counts.regs %}<div class="reg_graph" style="width: {{ counts.regsPct }}%"><small>{{ counts.regsPct|round }}%</small></div>{% endif -%}
-        {%- if counts.guests %}<div class="guest_graph" style="width: {{ counts.guestsPct }}%"><small>{{ counts.guestsPct|round }}%</small></div>{% endif -%}
+        {%- if counts.regs %}<div class="reg_graph share-{{ (counts.regsPct / 5)|round * 5 }}"><small>{{ counts.regsPct|round }}%</small></div>{% endif -%}
+        {%- if counts.guests %}<div class="guest_graph share-{{ (counts.guestsPct / 5)|round * 5 }}"><small>{{ counts.guestsPct|round }}%</small></div>{% endif -%}
     </div>
 {% endif %}

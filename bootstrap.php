@@ -25,7 +25,7 @@ set_exception_handler(function (Throwable $e): void {
     echo "<!-- uncaught-error --><p><strong>Es ist ein Fehler aufgetreten.</strong> Bitte versuche es später noch einmal.</p>";
 });
 
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data:; object-src 'none'; frame-ancestors https://*.webkicks.de; form-action 'self'; base-uri 'self'; manifest-src 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src * data:; object-src 'none'; frame-ancestors https://*.webkicks.de; form-action 'self'; base-uri 'self'; manifest-src 'self'");
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: no-referrer");
 // German time for date(), mktime() and day boundaries (Clock). Set here because PHP ignores the TZ

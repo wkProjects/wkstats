@@ -50,7 +50,7 @@ final class ProfileTest extends WebTestCase
 
         $page = $this->browser->get('ucp?gespeichert');
         $this->assertStringContainsString('Neue Daten gespeichert!', $page->body);
-        $this->assertStringContainsString('/style/green_style.css', $page->body, 'new design used right away');
+        $this->assertStringContainsString('data-theme="green"', $page->body, 'new design used right away');
     }
 
     public function testChangePassword(): void

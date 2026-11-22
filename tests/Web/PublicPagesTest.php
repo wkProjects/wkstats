@@ -29,7 +29,10 @@ final class PublicPagesTest extends WebTestCase
     public function testSecurityHeaders(): void
     {
         $response = $this->browser->get('impressum');
-        $this->assertStringContainsString("script-src 'self';", (string)$response->header('Content-Security-Policy'));
+        $csp = (string)$response->header('Content-Security-Policy');
+        $this->assertStringContainsString("script-src 'self';", $csp);
+        $this->assertStringContainsString("style-src 'self';", $csp);
+        $this->assertStringNotContainsString('unsafe-inline', $csp);
         $this->assertSame('nosniff', $response->header('X-Content-Type-Options'));
         $this->assertStringContainsString('<base href="' . $this->server->url . '"', $response->body);
     }
@@ -107,5 +110,14 @@ final class PublicPagesTest extends WebTestCase
         $plan = TestDatabase::row("EXPLAIN SELECT l_server, l_gast, COUNT(*), SUM(l_u_id <> 0) FROM logins WHERE l_valid = 1 GROUP BY l_server, l_gast");
         $this->assertSame('idx_logins_server', $plan['key']);
         $this->assertStringContainsString('Using index', (string)$plan['Extra']);
+    }
+
+    public function testNoInlineStylesInTemplates(): void
+    {
+        // The CSP blocks style attributes and <style> elements (style-src 'self')
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/templates', \FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            $this->assertDoesNotMatchRegularExpression('/\sstyle=|<style/i', (string)file_get_contents((string)$file), (string)$file);
+        }
     }
 }

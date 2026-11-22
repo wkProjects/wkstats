@@ -1,5 +1,4 @@
 /* Classes for the Twig templates (templates/), replacing inline styles of the old pages. */
-.clear-left { clear: left; }
 .spaced { margin-top: 10px; }
 #sidebar td.indent { padding-left: 20px; }
 #sidebar small { font-size: x-small; }
@@ -67,3 +66,26 @@ table.stats-top .nick { min-width: 12em; }
 /* Registration: fields that can't be changed later */
 .fixed-mark { color: #F00; font-weight: bold; }
 label.plain-inline { font-weight: normal; }
+/* Width of the registered/guest bars on /statistik in 5 % steps (classes instead of inline styles, so the CSP
+   needs no 'unsafe-inline' for styles; the exact percentage is in the label) */
+.share-0 { width: 0%; }
+.share-5 { width: 5%; }
+.share-10 { width: 10%; }
+.share-15 { width: 15%; }
+.share-20 { width: 20%; }
+.share-25 { width: 25%; }
+.share-30 { width: 30%; }
+.share-35 { width: 35%; }
+.share-40 { width: 40%; }
+.share-45 { width: 45%; }
+.share-50 { width: 50%; }
+.share-55 { width: 55%; }
+.share-60 { width: 60%; }
+.share-65 { width: 65%; }
+.share-70 { width: 70%; }
+.share-75 { width: 75%; }
+.share-80 { width: 80%; }
+.share-85 { width: 85%; }
+.share-90 { width: 90%; }
+.share-95 { width: 95%; }
+.share-100 { width: 100%; }

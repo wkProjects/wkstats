@@ -1,5 +1,44 @@
-<?php header("Content-Type: text/css"); ?>
+/* Site layout and look. One file for all designs: html[data-theme] (userData.u_style, see src/Style.php)
+   only sets the colours below. Additions for the Twig templates are in app.css. */
+
+:root,
+[data-theme="blue"] {
+    --page-bg: #164B6F;
+    --header-color: #fff;
+    --footer-color: #F0F0F0;
+    --footer-link-hover: #fff;
+    --navi-link: #fff;
+    --navi-link-hover: #000;
+}
+[data-theme="gray"] {
+    --page-bg: #2E2E2E;
+    --footer-color: #fff;
+    --footer-link-hover: #DDD;
+}
+[data-theme="green"] {
+    --page-bg: #080;
+    --footer-color: rgb(240, 240, 240);
+}
+[data-theme="orange"] {
+    --page-bg: #F37819;
+    --footer-color: #fff;
+}
+/* Pink and red had no own navigation colours: the general link colours */
+[data-theme="pink"] {
+    --page-bg: #FF4AA5;
+    --footer-color: #C7C7C7;
+    --navi-link: #d8d8d8;
+    --navi-link-hover: #fff;
+}
+[data-theme="red"] {
+    --page-bg: #F33030;
+    --footer-color: #C7C7C7;
+    --navi-link: #d8d8d8;
+    --navi-link-hover: #fff;
+}
+
 body {
+    background: var(--page-bg);
     font-family: Verdana, Arial, Georgia;
     font-size: 12px;
     color: #000;
@@ -21,7 +60,7 @@ th{
 #header {
     background: url(images/header.png) no-repeat top left;
     height: 100px;
-    color: #898989;
+    color: var(--header-color);
     padding-top: 15px;
     font-family: Georgia;
 }
@@ -78,19 +117,10 @@ th{
     margin-top: 0px;
     margin-bottom: 0px;
 }
-.warning_head {
-    background: url(images/post_head.png);
-    height: 20px;
-}
 .warning_content {
     background: url(images/no_logins_counted.png);
     padding: 10px 10px 10px 120px;
     height: 80px;
-    margin: 0px 0px 0px 0px;
-}
-.warning_foot {
-    background: url(images/post_foot.png);
-    height: 20px;
     margin: 0px 0px 0px 0px;
 }
 .time {
@@ -157,31 +187,17 @@ a:hover {
     font-weight: bold;
     text-decoration: underline;
 }
+/* Navigation: items share the width equally, however many there are */
+#navi ul {
+    display: flex;
+}
 li.navi {
-    float: left;
-	width: <?=floor(100/max(1, (int)($_GET['anzahl'] ?? 1)));?>%;
+    flex: 1 1 0;
     list-style-type: none;
 }
 
-/* SERVERCHECK */
 .online{
 	color: #060;
-	font-weight: bold;
-}
-.slow{
-	color: #FD0;
-	font-weight: bold;
-}
-.sslow{
-	color: #F90;
-	font-weight: bold;
-}
-.xslow{
-	color: #F60;
-	font-weight: bold;
-}
-.offline{
-	color: #F00;
 	font-weight: bold;
 }
 /* LOGIN */
@@ -195,11 +211,7 @@ label {
     font-weight: bold;
     cursor: pointer;
 }
-/* GAESTEBUCH */
-.admin {
-    font-weight: bold;
-	color:#2e2e2e;
-}
+
 .error {
     padding-left: 100px;
     padding-right: 5px;
@@ -218,15 +230,6 @@ label {
 }
 .notice h3 {
     border-bottom: 2px solid #d78328;
-}
-.alright{
-    padding-left: 100px;
-    padding-right: 5px;
-    height: 80px;
-    background: url(images/alright.png) no-repeat top left;
-}
-.alright h3 {
-    border-bottom: 2px solid #060;
 }
 .sites {
     text-align: center;
@@ -265,19 +268,6 @@ a.sites:hover {
 }
 .facts_table{
 	text-align:right;
-}
-input.gb {
-    width: 350px;
-}
-textarea.gb {
-    width: 673px;
-    height: 125px;
-    font-family: Verdana;
-    font-size: 12px;
-}
-.gb_picture {
-    position: absolute;
-    margin-left: 520px;
 }
 .tab1 {
     background-color: #fff;
@@ -325,11 +315,6 @@ textarea.gb {
 }
 .ucp {
 	width:100%;
-}
-.trenner {
-    background-color: #D4D4D4;
-    border-top: 5px solid #fff;
-    border-bottom: 5px solid #fff;
 }  
 
 .scripts {
@@ -359,11 +344,6 @@ textarea.gb {
     font-weight: bold;
     color: #999999;
 }
-.beschreibung_no_banner {
-    padding: 35px;
-    color: #999999;
-    font-size: 11px;
-}
 img a {
     border: 0px solid #fff;
     text-decoration: none;
@@ -371,4 +351,26 @@ img a {
 img a:hover {
     border: 0px solid #fff;
     text-decoration: none;
+}
+
+.footer {
+    text-align: center;
+    clear: left;
+    padding-top: 10px;
+    color: var(--footer-color);
+    font-weight: bold;
+}
+.footer a {
+    color: var(--footer-color);
+    text-decoration: none;
+}
+.footer a:hover {
+    color: var(--footer-link-hover);
+    text-decoration: underline;
+}
+.navi a {
+    color: var(--navi-link);
+}
+.navi a:hover {
+    color: var(--navi-link-hover);
 }

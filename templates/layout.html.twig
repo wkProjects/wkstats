@@ -15,15 +15,14 @@
       ]
 -%}
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="{{ layout.style }}">
 <head>
     <meta charset="utf-8">
     <title>{% block title %}wkstats.de - Deine kostenlose Chatanalyse!{% endblock %}</title>
     <base href="{{ base_url }}">
     <meta name="description" content="Mit diesem kostenlosen Tool erfaehrst du was in deinem Webkicks-Chat so los ist, auch wenn du nicht da bist!">
     {% block meta %}{% endblock %}
-    <link href="/style/style.php?anzahl={{ nav|length }}" rel="stylesheet">
-    <link href="/style/{{ layout.style }}_style.css" rel="stylesheet">
+    <link href="/style/site.css" rel="stylesheet">
     <link href="/style/app.css" rel="stylesheet">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png?v=rMw5OANEqJ">
     <link rel="icon" type="image/png" href="/favicon-32x32.png?v=rMw5OANEqJ" sizes="32x32">
@@ -53,7 +52,6 @@
             <li class="navi"><a title="{{ item.title }}" class="navigation" href="{{ item.href }}">{{ item.label }}</a></li>
         {% endfor %}
         </ul>
-        <div class="clear-left"></div>
     </div>
 </nav>
 
