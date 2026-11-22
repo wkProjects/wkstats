@@ -2,7 +2,11 @@
 .clear-left { clear: left; }
 .spaced { margin-top: 10px; }
 #sidebar td.indent { padding-left: 20px; }
-#sidebar small, .source { font-size: x-small; }
+#sidebar small, .source small { font-size: x-small; }
 .source { text-align: center; }
 .source a { color: #000; }
-.legal p { margin-bottom: 1em; }
+/* One blank line before each block, as the old <p>&nbsp;</p> spacers did; none between a heading and its text.
+   Section headings look like bold body text. */
+.legal p, .legal h4 { margin: 1lh 0 0; }
+.legal h4 { font-size: 1em; }
+.legal h4 + p { margin-top: 0; }
