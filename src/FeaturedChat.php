@@ -26,7 +26,7 @@ final class FeaturedChat
         $online = $count === null ? "" : "<tr><td>Momentan online:</td><td>" . $count . " User</td></tr>";
 
         // No owner nickname: it isn't needed to present the chat (data minimisation, see Datenschutz page)
-        return $link . "<br /><div align='center'><table><tr><td>Logins bisher:</td><td>" . $counts['total'] . "</td></tr>"
+        return "<br />" . $link . "<br /><div align='center'><table><tr><td>Logins bisher:</td><td>" . $counts['total'] . "</td></tr>"
             . "<tr><td>Logins heute:</td><td>" . $counts['today'] . "</td></tr>"
             . $online . "</table></div>";
     }
