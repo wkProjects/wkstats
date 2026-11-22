@@ -58,6 +58,10 @@ final class WebServer
             'COUNTING' => '1',
             'CRON_TOKEN' => self::CRON_TOKEN,
             'COOLIFY_URL' => $this->url,
+            // Fake Webkicks in tests/Support/router.php instead of the real servers
+            'WEBKICKS_FETCH_URL' => $this->url . '__webkicks/{server}/',
+            // Several workers: a page that asks the fake Webkicks sends a request to this same server
+            'PHP_CLI_SERVER_WORKERS' => '4',
         ];
 
         $cmd = [PHP_BINARY, ...$this->phpSettings, '-S', "127.0.0.1:$port", '-t', "{$this->root}/web", __DIR__ . '/router.php'];

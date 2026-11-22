@@ -1,0 +1,59 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+    {% embed '_post.html.twig' %}{% block body %}
+        <h3>Anmelden</h3>
+        <p>Du kannst dich bei uns kostenlos registrieren.</p>
+
+        {% if errors %}
+            <div class="error_text">
+                <p>Die Registrierung hat nicht geklappt:</p>
+                <ul class="form-errors">
+                    {% for message in errors %}<li>{{ message }}</li>{% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form action="/anmelden" method="post" class="gap">
+            <table class="ucp">
+                <tr class="hover tab1">
+                    <td class="names"><label for="nick">Nickname<span class="fixed-mark">*</span>:</label></td>
+                    <td class="inputs"><input type="text" name="nickname" value="{{ values.nickname }}" id="nick" maxlength="{{ maxNick }}" autocomplete="username" required></td>
+                    <td class="description">Du brauchst einen Nicknamen, um dich bei uns einloggen zu können.</td>
+                </tr>
+                <tr class="hover tab2">
+                    <td class="names"><label for="chatserver">Chatserver<span class="fixed-mark">*</span>:</label></td>
+                    <td class="inputs">
+                        <select id="chatserver" name="chatserver">
+                            {% for server in servers %}<option value="{{ server }}"{{ server == values.server ? ' selected' }}>Server {{ server }}</option>{% endfor %}
+                        </select>
+                    </td>
+                    <td class="description">Wähle den Server, auf dem dein Chat registriert ist.</td>
+                </tr>
+                <tr class="hover tab1">
+                    <td class="names"><label for="chatname">Chatname<span class="fixed-mark">*</span>:</label></td>
+                    <td class="inputs"><input type="text" name="chatname" value="{{ values.chatname }}" id="chatname" maxlength="100" required></td>
+                    <td class="description">Wie heißt dein Chat? (https://serverX.webkicks.de/<strong class="fixed-mark">CID</strong>/) Die Adresse des Chats geht auch.</td>
+                </tr>
+                <tr class="hover tab2">
+                    <td class="names"><label for="passwort1">Passwort:</label></td>
+                    <td class="inputs"><input type="password" name="passwort1" id="passwort1" minlength="{{ minPassword }}" autocomplete="new-password" required></td>
+                    <td class="description">Wähle ein möglichst sicheres Passwort (mindestens {{ minPassword }} Zeichen), denn du bist für alles verantwortlich, was mit deinem Account passiert.</td>
+                </tr>
+                <tr class="hover tab1">
+                    <td class="names"><label for="passwort2">Passwort bestätigen:</label></td>
+                    <td class="inputs"><input type="password" name="passwort2" id="passwort2" minlength="{{ minPassword }}" autocomplete="new-password" required></td>
+                    <td class="description">Um sicher zu gehen, dass du dich nicht vertippt hast, gib dein Passwort erneut ein.</td>
+                </tr>
+                <tr class="hover tab2">
+                    <td class="names"><label for="email">E-Mail-Adresse (optional):</label></td>
+                    <td class="inputs"><input type="email" name="email" value="{{ values.email }}" id="email" maxlength="{{ maxMail }}" autocomplete="email"></td>
+                    <td class="description">Solltest du dein Passwort vergessen, kannst du damit ein neues anfordern.</td>
+                </tr>
+            </table>
+            <p class="gap"><strong>WICHTIG:</strong> Die mit einem „<span class="fixed-mark">*</span>“ gekennzeichneten Felder kannst du später nicht mehr ändern! Kontrolliere deine Eingaben also sorgfältig.</p>
+            <p>Solltest du keine E-Mail-Adresse angeben und dein Passwort vergessen, ist kein Zugriff auf die Statistiken mehr möglich!</p>
+            <p class="gap"><input value="ack" name="agb" id="agb" type="checkbox"{{ values.agb ? ' checked' }} required> <label for="agb" class="plain-inline">Ich versichere, dass ich die <a href="/nutzungsbedingungen" target="_blank">Nutzungsbedingungen</a> und die <a href="/datenschutz" target="_blank">Angaben zum Datenschutz</a> gelesen, verstanden und akzeptiert habe.</label></p>
+            <p class="center gap"><button type="submit"><img src="/style/images/check.png" alt="">&nbsp;Ja, ich möchte mich anmelden.</button></p>
+        </form>
+    {% endblock %}{% endembed %}
+{% endblock %}

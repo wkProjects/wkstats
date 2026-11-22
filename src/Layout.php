@@ -4,13 +4,13 @@ namespace WkStats;
 
 /**
  * Data for the page frame: navigation, design, warnings and the login box / chat summary in the sidebar.
- * Used by templates/layout.html.twig and, until all pages are migrated, by the old _header/_sidebar includes.
+ * Used by templates/layout.html.twig.
  */
 final class Layout
 {
     /**
      * Logged-in chat with its frame settings, or null for visitors. A banned account is logged out
-     * (redirect, ends the request), as the old header did.
+     * (redirect to /logout, ends the request).
      *
      * @return array{id: int, nick: string, server: string, chat: string, since: int, style: int}|null
      */

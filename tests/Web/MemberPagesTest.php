@@ -17,7 +17,7 @@ final class MemberPagesTest extends WebTestCase
 
     public static function pages(): array
     {
-        $pages = ['/', 'statistik', 'statistik/detail', 'codes', 'ucp', 'mediadaten', 'topliste', 'anmelden.php'];
+        $pages = ['/', 'statistik', 'statistik/detail', 'codes', 'ucp', 'mediadaten', 'topliste', 'anmelden'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
     }
 

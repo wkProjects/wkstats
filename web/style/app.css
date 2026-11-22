@@ -64,3 +64,6 @@ table.stats-top { border-collapse: collapse; }
 table.stats-top td { padding: 1px 4px 1px 1px; }
 table.stats-top .place { width: 2.5em; }
 table.stats-top .nick { min-width: 12em; }
+/* Registration: fields that can't be changed later */
+.fixed-mark { color: #F00; font-weight: bold; }
+label.plain-inline { font-weight: normal; }

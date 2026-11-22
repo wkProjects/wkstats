@@ -23,7 +23,7 @@ final class FrontControllerTest extends WebTestCase
 
     public function testOldUrlsRedirect(): void
     {
-        foreach (['impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten', 'codes', 'ucp'] as $page) {
+        foreach (['impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten', 'codes', 'ucp', 'anmelden'] as $page) {
             $response = $this->browser->get("$page.php");
             $this->assertSame(301, $response->status, $page);
             $this->assertSame("/$page", $response->header('Location'), $page);
@@ -50,31 +50,27 @@ final class FrontControllerTest extends WebTestCase
         $this->assertSame(405, $this->browser->post('impressum', [])->status);
     }
 
-    public function testFilesAndOldPagesAreNotRouted(): void
+    public function testFilesAreServedDirectly(): void
     {
         $this->assertSame(200, $this->browser->get('robots.txt')->status);
-        $this->assertOk($this->browser->get('anmelden.php'));
+        $this->assertSame(404, $this->browser->get('_login.php')->status, 'old scripts are gone');
     }
 
-    public function testLoggedInLayoutMatchesOldSidebar(): void
+    public function testLoggedInLayout(): void
     {
         $this->assertSame(302, $this->browser->login()->status);
-        $new = $this->browser->get('impressum');
-        $this->assertOk($new);
-        $this->assertStringContainsString('href="/codes"', $new->body, 'member navigation');
-        $this->assertStringContainsString('/style/style.php?anzahl=5', $new->body);
-        $this->assertStringNotContainsString('Herzlich willkommen', $new->body, 'chat has logins');
-
-        // Same numbers as the old _sidebar.inc.php (5 logins: 4 registered, 1 guest)
-        $old = $this->browser->get('anmelden.php');
-        $this->assertSame($this->sidebarText($old->body), $this->sidebarText($new->body));
-        $this->assertStringContainsString('LoginsindiesemChat:5Davonregistriert:4(80%)DavonGäste:1(20%)', $this->sidebarText($new->body));
+        $page = $this->browser->get('impressum');
+        $this->assertOk($page);
+        $this->assertStringContainsString('href="/codes"', $page->body, 'member navigation');
+        $this->assertStringContainsString('/style/style.php?anzahl=5', $page->body);
+        $this->assertStringNotContainsString('Herzlich willkommen', $page->body, 'chat has logins');
+        // 5 logins: 4 registered, 1 guest
+        $this->assertStringContainsString('LoginsindiesemChat:5Davonregistriert:4(80%)DavonGäste:1(20%)', $this->sidebarText($page->body));
     }
 
     private function sidebarText(string $html): string
     {
-        $this->assertSame(1, preg_match('#<(?:div|aside) id="sidebar">(.*?)<div class="sidebar_footer">#s', $html, $m), 'sidebar found');
-        // Whitespace removed: the old markup has none between table cells, the template does
+        $this->assertSame(1, preg_match('#<aside id="sidebar">(.*?)<div class="sidebar_footer">#s', $html, $m), 'sidebar found');
         return (string)preg_replace('/\s+/u', '', html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 }

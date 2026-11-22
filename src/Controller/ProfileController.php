@@ -25,7 +25,8 @@ final class ProfileController
         $account = $this->account();
         return $this->page([
             'values' => [
-                'email' => $account['u_mail'], 'custom' => $account['u_page'], 'title' => $account['u_title'],
+                // Old rows have u_page entity-encoded (htmlentities); saving stores it decoded (Url::safe)
+                'email' => $account['u_mail'], 'custom' => html_entity_decode($account['u_page'], ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'title' => $account['u_title'],
                 'cname' => $account['u_name'], 'desc' => $account['u_desc'],
                 'style' => (int)$account['u_style'], 'invisible' => (int)$account['u_invisible'] === 1,
             ],

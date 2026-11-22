@@ -2,12 +2,14 @@
 // Front controller: every URL that is not a file and not handled by an old rewrite rule in .htaccess ends up here.
 // Pages move here one at a time (route + controller in src/Controller + template in templates/).
 
+use WkStats\Controller\AuthController;
 use WkStats\Controller\CodesController;
 use WkStats\Controller\ErrorController;
 use WkStats\Controller\LegalController;
 use WkStats\Controller\MediaController;
 use WkStats\Controller\PasswordController;
 use WkStats\Controller\ProfileController;
+use WkStats\Controller\RegistrationController;
 use WkStats\Controller\StartController;
 use WkStats\Controller\StatsController;
 use WkStats\Controller\ToplistController;
@@ -45,7 +47,13 @@ $router = (new Router(fn () => Layout::user() === null ? (new ErrorController())
     ->get('/statistik', [StatsController::class, 'overview'], login: true)
     ->redirect('/stats.php', '/statistik')
     ->get('/statistik/detail', [StatsController::class, 'detail'], login: true)
-    ->redirect('/stats_special.php', '/statistik/detail');
+    ->redirect('/stats_special.php', '/statistik/detail')
+    ->get('/anmelden', [RegistrationController::class, 'show'])
+    ->post('/anmelden', [RegistrationController::class, 'register'])
+    ->redirect('/anmelden.php', '/anmelden')
+    ->post('/login', [AuthController::class, 'login'])
+    ->redirect('/login', '/')          // the login form is in the sidebar of every page
+    ->get('/logout', [AuthController::class, 'logout']);
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? (new ErrorController())->notFound();

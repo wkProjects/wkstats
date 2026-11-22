@@ -44,7 +44,7 @@ final class StartPageTest extends WebTestCase
         $this->assertSame($newest, (int)TestDatabase::row("SELECT u_lastnews FROM userData WHERE u_id = ?", [TestDatabase::USER_ID])['u_lastnews'], 'marked as read');
         // Still shown during this session, gone after logging in again
         $this->assertStringContainsString('Neue News', $this->browser->get('/')->body);
-        $this->browser->get('_logout.php');
+        $this->browser->get('logout');
         $this->browser->login();
         $this->assertStringNotContainsString('Neue News', $this->browser->get('/')->body);
     }

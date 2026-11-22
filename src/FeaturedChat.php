@@ -42,10 +42,9 @@ final class FeaturedChat
     private static function online(int $server, string $chat): ?int
     {
         return Cache::remember("featured-online:$server:$chat", self::ONLINE_TTL, function () use ($server, $chat): ?int {
-            $context = stream_context_create(['http' => ['timeout' => 2]]);
-            $text = @file_get_contents("https://server$server.webkicks.de/" . rawurlencode($chat) . "/active/text", false, $context);
+            $text = trim(Webkicks::get(Webkicks::fetchUrl($server, $chat, 'active/text'), 2)['body']);
             // Unknown chats answer with status 200 and a text ("Ungültiger Chatname"), not with a number
-            return $text !== false && ctype_digit(trim($text)) ? (int)trim($text) : null;
+            return ctype_digit($text) ? (int)$text : null;
         });
     }
 }

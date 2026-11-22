@@ -33,6 +33,12 @@ final class ProfileTest extends WebTestCase
         $this->assertStringContainsString('<option value="0" selected>Blau</option>', $response->body);
     }
 
+    public function testOldEntityEncodedLoginPageIsShownDecoded(): void
+    {
+        TestDatabase::pdo()->prepare("UPDATE userData SET u_page = ? WHERE u_id = ?")->execute(['https://example.org/?a=1&amp;b=2', TestDatabase::USER_ID]);
+        $this->assertStringContainsString('value="https://example.org/?a=1&amp;b=2"', $this->browser->get('ucp')->body);
+    }
+
     public function testSave(): void
     {
         $response = $this->save(['title' => 'Neuer <b>Titel</b>', 'custom' => 'https://example.org/chat', 'style' => '2', 'invisible' => '1']);
@@ -50,7 +56,7 @@ final class ProfileTest extends WebTestCase
     public function testChangePassword(): void
     {
         $this->assertSame(303, $this->save(['newpass1' => 'neuespasswort', 'newpass2' => 'neuespasswort'])->status);
-        $this->browser->get('_logout.php');
+        $this->browser->get('logout');
         $this->assertSame(302, $this->browser->login(TestDatabase::NICK, 'neuespasswort')->status);
     }
 

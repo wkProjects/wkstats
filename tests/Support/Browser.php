@@ -32,7 +32,7 @@ final class Browser
 
     public function login(string $nick = TestDatabase::NICK, string $password = TestDatabase::PASSWORD): Response
     {
-        return $this->post('_login.php', ['nickname' => $nick, 'password' => $password]);
+        return $this->post('login', ['nickname' => $nick, 'password' => $password]);
     }
 
     public function cookie(string $name): ?string

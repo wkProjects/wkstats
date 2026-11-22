@@ -2,6 +2,7 @@
 use WkStats\Accounts;
 use WkStats\Cron;
 use WkStats\Database;
+use WkStats\Webkicks;
 
 // Deletes chats that no longer exist on Webkicks (HTTP 404) or are blocked ("Chat gesperrt.").
 // Network errors, timeouts and any other status are skipped, never treated as "chat gone".
@@ -41,31 +42,16 @@ function logLine(string $message): void {
 	@file_put_contents(LOG_FILE, $line, FILE_APPEND | LOCK_EX);   // the output above is the record if this fails
 }
 
-/** Returns [HTTP status or 0 on network error, body]. */
-function fetch(string $url): array {
-	$context = stream_context_create(['http' => ['timeout' => 20, 'ignore_errors' => true]]);
-	$body = @file_get_contents($url, false, $context);
-	$headers = http_get_last_response_headers() ?? [];
-	$status = 0;
-	foreach ($headers as $header) {
-		// After redirects there are several status lines; the last one counts
-		if (preg_match('#^HTTP/\S+\s+(\d{3})#', $header, $m)) {
-			$status = (int)$m[1];
-		}
-	}
-	return [$body === false ? 0 : $status, (string)$body];
-}
-
 $gone = [];
 $users = Database::query("SELECT `u_id`,`u_server`,`u_chat`,
 		EXISTS (SELECT 1 FROM `logins` WHERE `l_u_id` = `u_id` AND `l_timestamp` > NOW() - INTERVAL " . ACTIVE_DAYS . " DAY) AS `active`
 	FROM `userData` ORDER BY `u_id`");
 while ($data = Database::fetch($users)) {
-	$url = "https://server" . (int)$data['u_server'] . ".webkicks.de/" . rawurlencode($data['u_chat']);
-	[$status, $body] = fetch($url);
+	$url = Webkicks::fetchUrl((int)$data['u_server'], $data['u_chat']);
+	['status' => $status, 'body' => $body] = Webkicks::get($url, 20);
 	$reason = match (true) {
 		$status === 404 => "404",
-		$status === 200 && preg_match('/Chat gesperrt\./', $body) === 1 => "gesperrt",
+		$status === 200 && str_contains($body, 'Chat gesperrt.') => "gesperrt",
 		default => null,
 	};
 	if ($reason !== null && $data['active']) {
