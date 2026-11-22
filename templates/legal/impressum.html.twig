@@ -1,9 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block content %}
-    <div class="post">
-        <div class="post_head"></div>
-        <div class="post_content">
+    {% embed '_post.html.twig' %}{% block body %}
             <h3>Impressum</h3>
             <br>
             <div id="impressum">
@@ -17,12 +15,8 @@
                     E-Mail: bs@chainbear.de
                 </address>
             </div>
-        </div>
-        <div class="post_foot"></div>
-    </div>
-    <div class="post legal">
-        <div class="post_head"></div>
-        <div class="post_content">
+    {% endblock %}{% endembed %}
+    {% embed '_post.html.twig' with {class: 'legal'} %}{% block body %}
             <h4>Haftung für Inhalte</h4>
             <p>Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt.
                 Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte
@@ -69,7 +63,5 @@
                 Die Betreiber der Seiten behalten sich ausdrücklich rechtliche Schritte
                 im Falle der unverlangten Zusendung von Werbeinformationen, etwa durch Spam-Mails,
                 vor.</p>
-        </div>
-        <div class="post_foot"></div>
-    </div>
+    {% endblock %}{% endembed %}
 {% endblock %}

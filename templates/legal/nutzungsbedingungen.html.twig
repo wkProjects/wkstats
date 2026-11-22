@@ -1,8 +1,6 @@
 {% extends 'layout.html.twig' %}
 {% block content %}
-    <div class="post">
-        <div class="post_head"></div>
-        <div class="post_content">
+    {% embed '_post.html.twig' %}{% block body %}
             <h3>Nutzungsbedingungen</h3>
             <ol class="terms">
                 <li>Der User akzeptiert mit seiner Anmeldung diese Bedingungen.</li>
@@ -20,7 +18,5 @@
                 <li>Es gilt jeweils die aktuell vorliegende Form dieser Nutzungsbedingungen.</li>
                 <li>Die User haben sich regelmäßig über die aktuelle Form der Nutzungsbedingungen zu informieren!</li>
             </ol>
-        </div>
-        <div class="post_foot"></div>
-    </div>
+    {% endblock %}{% endembed %}
 {% endblock %}
