@@ -88,7 +88,7 @@ final class ProfileController
             'form' => $form,
             'errors' => $errors,
             'saved' => $saved,
-            'styles' => Style::NAMES,
+            'styles' => array_column(Style::DESIGNS, 1),   // u_style => name
             'maxLength' => ProfileForm::MAX_LENGTH,
             'minPassword' => Password::MIN_LENGTH,
         ], $status);

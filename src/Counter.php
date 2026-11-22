@@ -19,7 +19,7 @@ final class Counter
      */
     public static function parse(string $referrer): ?array
     {
-        if (!preg_match('%https?://server([0-4])\.webkicks\.de/(' . Accounts::CHAT_NAME . ')/(?:(guest)|chat)?_?st(?:ream)?/([0-9A-Za-z_]{2,20})/%', $referrer, $m)) {
+        if (!preg_match('%https?://server(' . Webkicks::serverPattern() . ')\.webkicks\.de/(' . Accounts::CHAT_NAME . ')/(?:(guest)|chat)?_?st(?:ream)?/([0-9A-Za-z_]{2,20})/%', $referrer, $m)) {
             return null;
         }
         return ['server' => (int)$m[1], 'chat' => $m[2], 'guest' => $m[3] !== '', 'user' => $m[4]];

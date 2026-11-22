@@ -8,6 +8,7 @@ use WkStats\Database;
 use WkStats\Embed;
 use WkStats\Http\Response;
 use WkStats\Layout;
+use WkStats\Mail;
 use WkStats\Password;
 use WkStats\RegistrationForm;
 use WkStats\View;
@@ -81,7 +82,7 @@ final class RegistrationController
             'errors' => $errors,
             'servers' => Webkicks::SERVERS,
             'maxNick' => RegistrationForm::MAX_NICK,
-            'maxMail' => RegistrationForm::MAX_MAIL,
+            'maxMail' => Mail::MAX_LENGTH,
             'minPassword' => Password::MIN_LENGTH,
         ], $status);
     }

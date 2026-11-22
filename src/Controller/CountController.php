@@ -5,6 +5,7 @@ namespace WkStats\Controller;
 use WkStats\ChatStats;
 use WkStats\Counter;
 use WkStats\Http\Response;
+use WkStats\Webkicks;
 
 /**
  * /__count.php: the counting script in the chats' announcements (see /codes). The URL stays as it is, the
@@ -33,7 +34,7 @@ final class CountController
 
         $referrer = (string)($_SERVER['HTTP_REFERER'] ?? '');
         // Only the chat server's root (referrer policy cut it off): use the address the helper script sent
-        if (preg_match('%https?://server([0-4])\.webkicks\.de/$%', $referrer) === 1) {
+        if (preg_match('%https?://server' . Webkicks::serverPattern() . '\.webkicks\.de/$%', $referrer) === 1) {
             $referrer = (string)base64_decode((string)($_GET['referrer'] ?? ''));
         }
         $login = Counter::parse($referrer);

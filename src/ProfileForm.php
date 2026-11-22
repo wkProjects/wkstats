@@ -10,7 +10,7 @@ namespace WkStats;
 final class ProfileForm
 {
     /** Maximum lengths, as in the database (u_mail, u_page, u_title, u_name) and the old form (u_desc) */
-    public const MAX_LENGTH = ['email' => 100, 'custom' => 200, 'title' => 100, 'cname' => 12, 'desc' => 500];
+    public const MAX_LENGTH = ['email' => Mail::MAX_LENGTH, 'custom' => 200, 'title' => 100, 'cname' => 12, 'desc' => 500];
 
     /**
      * @param ?string $newPassword new password in plain text, or null to keep the current one
@@ -54,8 +54,9 @@ final class ProfileForm
         $errors = [];
 
         $email = trim($in('email'));
-        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            $errors['email'] = 'Deine E-Mail-Adresse hat kein gültiges Format.';
+        $problem = Mail::problem($email);
+        if ($problem !== null) {
+            $errors['email'] = $problem;
         }
 
         $newPassword = $in('newpass1') === '' && $in('newpass2') === '' ? null : $in('newpass1');
@@ -75,7 +76,7 @@ final class ProfileForm
         $title = strip_tags($in('title'));
         $name = $in('cname');
         $desc = strip_tags($in('desc'));
-        foreach (['email' => $email, 'custom' => $page, 'title' => $title, 'cname' => $name, 'desc' => $desc] as $field => $value) {
+        foreach (['custom' => $page, 'title' => $title, 'cname' => $name, 'desc' => $desc] as $field => $value) {
             if (!isset($errors[$field]) && mb_strlen($value) > self::MAX_LENGTH[$field]) {
                 $errors[$field] = 'Höchstens ' . self::MAX_LENGTH[$field] . ' Zeichen erlaubt.';
             }
@@ -98,7 +99,7 @@ final class ProfileForm
             title: $title,
             name: $name,
             desc: $desc,
-            style: ctype_digit($style) && array_key_exists((int)$style, Style::NAMES) ? (int)$style : $currentStyle,
+            style: ctype_digit($style) && array_key_exists((int)$style, Style::DESIGNS) ? (int)$style : $currentStyle,
             invisible: $in('invisible') === '1',
             newPassword: $newPassword,
             reset: $boxes('reset') === 3,

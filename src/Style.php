@@ -2,9 +2,9 @@
 
 namespace WkStats;
 
-/** Selectable site designs; the index is what userData.u_style stores. */
+/** Selectable site designs. */
 final class Style
 {
-    public const SHEETS = ["blue", "gray", "green", "orange", "pink", "red"];
-    public const NAMES = ["Blau", "Grau", "Grün", "Orange", "Pink", "Rot"];
+    /** The index is what userData.u_style stores: [html data-theme value (style/site.css), name in the profile form] */
+    public const DESIGNS = [['blue', 'Blau'], ['gray', 'Grau'], ['green', 'Grün'], ['orange', 'Orange'], ['pink', 'Pink'], ['red', 'Rot']];
 }

@@ -76,7 +76,7 @@ final class Layout
         $user = self::user();
         return [
             'user' => $user,
-            'style' => Style::SHEETS[$user['style'] ?? 0] ?? 'blue',
+            'style' => (Style::DESIGNS[$user['style'] ?? 0] ?? Style::DESIGNS[0])[0],
             'counting' => ($_ENV['COUNTING'] ?? '') === '1',
             'hasLogins' => $user === null || self::hasLogins($user['id']),
             'stats' => $user === null ? null : ChatStats::summary($user['id']),

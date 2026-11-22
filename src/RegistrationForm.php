@@ -9,9 +9,9 @@ namespace WkStats;
  */
 final class RegistrationForm
 {
-    /** Maximum lengths, as in the database (u_nick, u_mail) */
+    /** Maximum length, as in the database (u_nick) */
     public const MAX_NICK = 20;
-    public const MAX_MAIL = 100;
+
     /**
      * @param ?string $chat chat name (CID) from the name or the chat's address, or null if it isn't a valid one
      * @param string $chatInput as entered, to show it again
@@ -60,10 +60,9 @@ final class RegistrationForm
         }
 
         $email = trim($in('email'));
-        if (mb_strlen($email) > self::MAX_MAIL) {
-            $errors['email'] = 'Die E-Mail-Adresse darf höchstens ' . self::MAX_MAIL . ' Zeichen lang sein.';
-        } elseif ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            $errors['email'] = 'Die E-Mail-Adresse hat kein gültiges Format.';
+        $problem = Mail::problem($email);
+        if ($problem !== null) {
+            $errors['email'] = $problem;
         }
 
         $termsAccepted = $in('agb') === 'ack';

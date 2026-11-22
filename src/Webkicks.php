@@ -15,6 +15,12 @@ final class Webkicks
 
     private const DEFAULT_URL = 'https://server{server}.webkicks.de/';
 
+    /** Regex character class for the server number in a chat address, e.g. "[1234]" */
+    public static function serverPattern(): string
+    {
+        return '[' . implode('', self::SERVERS) . ']';
+    }
+
     /** Address of a chat (or a page below it, e.g. "active/text") for a request from our server. */
     public static function fetchUrl(int $server, string $chat, string $path = ''): string
     {
