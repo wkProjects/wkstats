@@ -1,0 +1,133 @@
+{#- Page frame for all migrated pages; replaces _header/_sidebar/_footer.inc.php. Data: layout (see src/Layout.php). -#}
+{%- set user = layout.user -%}
+{%- set nav = user
+    ? [
+        {href: '/news', label: 'Start', title: 'Zurück zur Startseite'},
+        {href: '/statistik', label: 'Statistik', title: 'Deine Statistik'},
+        {href: '/topliste', label: 'Topliste', title: 'Die Topliste aller Chats'},
+        {href: '/codes', label: 'Codes', title: 'Codes für deinen Chat'},
+        {href: 'https://www.webkicks.de/forum/viewforum.php?f=30/', label: 'Support', title: 'Unser Unterforum im Webkicks-Supportforum'},
+      ]
+    : [
+        {href: '/news', label: 'Start', title: 'Zurück zur Startseite'},
+        {href: '/anmelden', label: 'Anmelden', title: 'Melde dich bei uns an'},
+        {href: '/topliste', label: 'Topliste', title: 'Die Topliste aller Chats'},
+      ]
+-%}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}wkstats.de - Deine kostenlose Chatanalyse!{% endblock %}</title>
+    <base href="{{ base_url }}">
+    <meta name="description" content="Mit diesem kostenlosen Tool erfaehrst du was in deinem Webkicks-Chat so los ist, auch wenn du nicht da bist!">
+    {% block meta %}{% endblock %}
+    <link href="/style/style.php?anzahl={{ nav|length }}" rel="stylesheet">
+    <link href="/style/{{ layout.style }}_style.css" rel="stylesheet">
+    <link href="/style/app.css" rel="stylesheet">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png?v=rMw5OANEqJ">
+    <link rel="icon" type="image/png" href="/favicon-32x32.png?v=rMw5OANEqJ" sizes="32x32">
+    <link rel="icon" type="image/png" href="/android-chrome-192x192.png?v=rMw5OANEqJ" sizes="192x192">
+    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=rMw5OANEqJ" sizes="96x96">
+    <link rel="icon" type="image/png" href="/favicon-16x16.png?v=rMw5OANEqJ" sizes="16x16">
+    <link rel="manifest" href="/manifest.json?v=rMw5OANEqJ">
+    <link rel="shortcut icon" href="/favicon.ico?v=rMw5OANEqJ">
+    <meta name="apple-mobile-web-app-title" content="wkStats">
+    <meta name="application-name" content="wkStats">
+    <meta name="msapplication-TileColor" content="#2d89ef">
+    <meta name="msapplication-TileImage" content="/mstile-144x144.png?v=rMw5OANEqJ">
+    <meta name="theme-color" content="#ffffff">
+</head>
+<body>
+<div id="main">
+
+<header id="header">
+    <h1>wkstats.de - Was ist los in deinem WK-Chat?</h1>
+    <p class="h1_text">Kostenloses Tool zum Analysieren der Besucher in deinem Webkicks-Chat inklusive Topliste.</p>
+</header>
+
+<nav id="navi-wrapper">
+    <div id="navi">
+        <ul>
+        {% for item in nav %}
+            <li class="navi"><a title="{{ item.title }}" class="navigation" href="{{ item.href }}">{{ item.label }}</a></li>
+        {% endfor %}
+        </ul>
+        <div class="clear-left"></div>
+    </div>
+</nav>
+
+{% if not layout.counting %}
+<div id="no_login_counting">
+    <div class="warning">
+        <div class="warning_content">
+            <h3>Wartungsarbeiten</h3>
+            <p>Aufgrund von Wartungsarbeiten können derzeit keine Logins gezählt werden! Bitte entschuldigt diesen Umstand, er wird schnellstmöglich behoben!</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if user and not layout.hasLogins %}
+<div id="no_login_counted">
+    <div class="warning">
+        <div class="warning_content">
+            <h3>Herzlich willkommen, {{ user.nick }}!</h3>
+            <p>Leider funktioniert wkstats.de erst wenn du unser Grundscript in deine Ankündigung (User + Gast) stellst. Unser Grundscript findest du <a href="/codes">hier</a>. Sobald der erste Login in deinem Chat gezählt wurde, verschwindet diese Meldung ;-)</p>
+            <p class="center spaced"><img src="style/images/pfeil.png" alt=""> <a href="/codes">Zu unseren Scripts</a> | <img src="style/images/pfeil.png" alt=""> <a href="/ucp">Meine Daten anpassen</a></p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<main id="content">
+{% block content %}{% endblock %}
+</main>
+
+<aside id="sidebar">
+    <div class="sidebar_head"></div>
+    <div class="sidebar_content">
+    {% if user %}
+        {% set stats = layout.stats %}
+        <h3>Willkommen {{ user.nick }}:</h3>
+        <table>
+            <tr><td>Dein Chat:</td><td>server{{ user.server }} / {{ user.chat }}</td></tr>
+            <tr><td>Loginzählung seit:</td><td>{{ user.since|date('d.m.Y') }}</td></tr>
+            <tr><td>Logins in diesem Chat:</td><td>{{ stats.total.all }}</td></tr>
+            {% if stats.total.all > 0 %}
+                <tr><td class="indent">Davon registriert:</td><td>{{ stats.total.regs }} <small>({{ stats.total.regsPct }}%)</small></td></tr>
+                <tr><td class="indent">Davon Gäste:</td><td>{{ stats.total.guests }} <small>({{ stats.total.guestsPct }}%)</small></td></tr>
+                <tr><td>Logins heute:</td><td>{{ stats.today.all }}</td></tr>
+                {% if stats.today.all > 0 %}
+                    <tr><td class="indent">Davon registriert:</td><td>{{ stats.today.regs }} <small>({{ stats.today.regsPct }}%)</small></td></tr>
+                    <tr><td class="indent">Davon Gäste:</td><td>{{ stats.today.guests }} <small>({{ stats.today.guestsPct }}%)</small></td></tr>
+                {% endif %}
+                <tr><td>Logins pro Tag:</td><td>{{ stats.perDay }}</td></tr>
+                <tr><td>&nbsp;</td><td>&nbsp;</td></tr>
+            {% endif %}
+            <tr><td>&raquo; <a href="ucp">Daten ändern</a></td><td>&nbsp;</td></tr>
+            <tr><td>&raquo; <a href="logout">Ausloggen</a></td><td>&nbsp;</td></tr>
+        </table>
+    {% else %}
+        <h3>Login:</h3>
+        <div class="login">
+            <form method="post" action="login">
+                <label for="nickname">Nickname:</label><br>
+                <input type="text" value="" name="nickname" id="nickname" class="input_login"><br><br>
+                <label for="password">Passwort:</label><br>
+                <input type="password" value="" name="password" id="password" class="input_login"><br>
+                <p class="right"><input type="submit" value="Login"></p>
+            </form>
+            &raquo; <a href="passwort">Passwort vergessen?</a>
+        </div>
+    {% endif %}
+    </div>
+    <div class="sidebar_footer"></div>
+</aside>
+
+<footer class="footer">
+    <a href="/impressum">Impressum</a> - <a href="/datenschutz">Datenschutz &amp; Cookies</a> - <a href="/nutzungsbedingungen">Nutzungsbedingungen</a> - <a href="/mediadaten">Mediadaten</a>
+</footer>
+</div>
+</body>
+</html>

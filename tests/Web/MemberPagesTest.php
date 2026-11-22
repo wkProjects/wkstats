@@ -42,7 +42,8 @@ final class MemberPagesTest extends WebTestCase
         // The test chat doesn't exist at Webkicks, so the online count is unknown and its row is left out
         $body = $this->browser->get('index.php')->body;
         $this->assertStringContainsString('Chat der Woche', $body);
-        $this->assertStringContainsString('<strong>' . TestDatabase::NICK . '</strong>', $body);
+        $this->assertStringContainsString('server1/testchat', $body);
+        $this->assertStringNotContainsString('Besitzer', $body, 'owner nickname not shown');
         $this->assertStringNotContainsString('Momentan online', $body);
     }
 
@@ -95,13 +96,5 @@ final class MemberPagesTest extends WebTestCase
         $this->assertOk($response);
         $this->assertStringContainsString('Topliste', $response->body);
         $this->assertStringContainsString('&lt;script&gt;x&lt;/script&gt;', $response->body);
-    }
-
-    public function testLoginLookup(): void
-    {
-        $id = TestDatabase::row("SELECT MIN(l_id) AS id FROM logins")['id'];
-        $response = $this->browser->post('scripts/showlogin.php', ['lid' => (string)$id]);
-        $this->assertOk($response);
-        $this->assertStringContainsString('testchat', $response->body);
     }
 }

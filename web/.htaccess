@@ -7,8 +7,6 @@ RewriteRule ^topliste/?(.+)?$ toplist.php [NC]
 RewriteRule ^statistik/detail/?(.+)?$ stats_special.php [NC]
 RewriteRule ^statistik/?(.+)?$ stats.php [NC]
 RewriteRule ^activate/([0-9a-zA-Z]{32})/?(.+)?$ activate.php?c=$1 [NC]
-RewriteRule ^impressum/?(.+)?$ impressum.php [NC]
-RewriteRule ^datenschutz/?.*$ datenschutz.php [NC]
 RewriteRule ^anmelden/?(.+)?$ anmelden.php [NC]
 RewriteRule ^passwort/([0-9a-f]{64})/?$ passwort.php?token=$1 [L]
 RewriteRule ^passwort/?(.+)?$ passwort.php [NC]
@@ -18,7 +16,6 @@ RewriteRule ^textausgabe/([0-9a-zA-Z]{32})/(all|reg|guest)/today/?(.+)?$ textaus
 RewriteRule ^textausgabe/([0-9a-zA-Z]{32})/(all|reg|guest)/?(.+)?$ textausgabe.php?u=$1&mode=$2 [NC]
 RewriteRule ^codes/?(.+)?$ codes.php [NC]
 RewriteRule ^mediadaten/?(.+)?$ mediadaten.php [NC]
-RewriteRule ^nutzungsbedingungen/?(.+)?$ nutzungsbedingungen.php [NC]
 RewriteRule ^news/?(.+)?$ index.php [NC]
 RewriteRule ^bann/?(.+)?$ banned.php [NC]
 
@@ -26,3 +23,9 @@ RewriteRule ^bann/?(.+)?$ banned.php [NC]
 RewriteRule ^ucp/([a-z]+)/?(.+)?$ ucp.php?note=$1 [NC]
 RewriteRule ^ucp/?(.+)?$ ucp.php [NC]
 
+
+# Everything else that is not an existing file or directory goes to the front controller (web/app.php).
+# Old pages above keep their rules until they are migrated; then the rule and the .php file are removed.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ app.php [L]

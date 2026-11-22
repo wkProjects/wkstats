@@ -5,7 +5,8 @@ namespace WkStats\Tests\Support;
 /**
  * PHP's built-in web server on web/, with the test environment. One instance for the whole test run.
  * Also runs scripts with the PHP CLI in the same environment (cron jobs).
- * Note: the built-in server ignores .htaccess, so tests call the .php files directly.
+ * The built-in server ignores .htaccess: old pages are called as .php files, new routes go through
+ * router.php to web/app.php like the fallback rule in .htaccess.
  */
 final class WebServer
 {
@@ -59,7 +60,7 @@ final class WebServer
             'COOLIFY_URL' => $this->url,
         ];
 
-        $cmd = [PHP_BINARY, ...$this->phpSettings, '-S', "127.0.0.1:$port", '-t', "{$this->root}/web"];
+        $cmd = [PHP_BINARY, ...$this->phpSettings, '-S', "127.0.0.1:$port", '-t', "{$this->root}/web", __DIR__ . '/router.php'];
         $this->process = proc_open($cmd, [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, "{$this->root}/web", $this->env);
         for ($i = 0; $i < 50; $i++) {
             if (@fsockopen('127.0.0.1', $port)) {

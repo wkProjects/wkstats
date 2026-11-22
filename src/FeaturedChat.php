@@ -12,7 +12,7 @@ final class FeaturedChat
         if (!$cotd) {
             return "";
         }
-        $chat = Database::fetch(Database::query("SELECT `u_nick`,`u_server`,`u_chat`,`u_page`,`u_title` FROM `userData` WHERE `u_id`=?", [$cotd['c_u_id']]));
+        $chat = Database::fetch(Database::query("SELECT `u_server`,`u_chat`,`u_page`,`u_title` FROM `userData` WHERE `u_id`=?", [$cotd['c_u_id']]));
         if (!$chat) {
             return "";
         }
@@ -25,10 +25,10 @@ final class FeaturedChat
         $count = self::online((int)$chat['u_server'], $chat['u_chat']);
         $online = $count === null ? "" : "<tr><td>Momentan online:</td><td>" . $count . " User</td></tr>";
 
-        return "<div align='center'><table><tr><td>Besitzer:</td><td><strong>" . e($chat['u_nick']) . "</strong></td></tr>"
-            . "<tr><td>Logins bisher:</td><td>" . $counts['total'] . "</td></tr>"
+        // No owner nickname: it isn't needed to present the chat (data minimisation, see Datenschutz page)
+        return "<br />" . $link . "<br /><div align='center'><table><tr><td>Logins bisher:</td><td>" . $counts['total'] . "</td></tr>"
             . "<tr><td>Logins heute:</td><td>" . $counts['today'] . "</td></tr>"
-            . $online . "</table></div><br />" . $link;
+            . $online . "</table></div>";
     }
 
     /** Seconds the online count (or a failed request) is cached. */

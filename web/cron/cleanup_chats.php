@@ -1,4 +1,5 @@
 <?php
+use WkStats\Accounts;
 use WkStats\Cron;
 use WkStats\Database;
 
@@ -59,6 +60,5 @@ if (count($gone) > MAX_DELETIONS_PER_RUN) {
 
 foreach ($gone as $u_id => $reason) {
 	logLine("gelöscht: " . $reason);
-	Database::query("DELETE FROM `userData` WHERE `u_id`=?", [$u_id]);
-	Database::query("UPDATE `logins` SET `l_cid`='' WHERE `l_u_id`=?", [$u_id]);
+	Accounts::delete((int)$u_id);
 }

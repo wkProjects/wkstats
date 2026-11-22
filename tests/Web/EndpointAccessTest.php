@@ -19,8 +19,14 @@ final class EndpointAccessTest extends WebTestCase
 
     public function testEndpointScriptsOnlyAnswerPost(): void
     {
-        $this->assertSame(405, $this->browser->get('scripts/showlogin.php')->status);
         $this->assertSame(405, $this->browser->get('scripts/stats/detail/stats_special.php')->status);
+    }
+
+    public function testLoginLookupIsGone(): void
+    {
+        // It showed any chat user's nickname, chat and login time to anyone (removed for data protection)
+        $this->assertSame(404, $this->browser->get('showlogin.php')->status);
+        $this->assertSame(404, $this->browser->post('scripts/showlogin.php', ['lid' => '1'])->status);
     }
 
     public function testCronNeedsToken(): void
