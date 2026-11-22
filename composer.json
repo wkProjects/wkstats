@@ -10,6 +10,7 @@
     "ext-pdo_mysql": "*",
     "ext-session": "*",
     "symfony/mailer": "^8.0",
+    "twig/twig": "^3",
     "vlucas/phpdotenv": "^5.0"
   },
   "require-dev": {

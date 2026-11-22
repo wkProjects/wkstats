@@ -10,7 +10,7 @@ final class PublicPagesTest extends WebTestCase
 {
     public static function pages(): array
     {
-        $pages = ['index.php', 'impressum.php', 'datenschutz.php', 'nutzungsbedingungen.php', 'mediadaten.php',
+        $pages = ['index.php', 'impressum', 'datenschutz.php', 'nutzungsbedingungen.php', 'mediadaten.php',
             'toplist.php', 'anmelden.php', 'passwort.php', 'showlogin.php', 'banned.php', 'error.php',
             'activate.php', 'stats.php', 'stats_special.php', 'codes.php', 'ucp.php'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
@@ -26,7 +26,7 @@ final class PublicPagesTest extends WebTestCase
 
     public function testSecurityHeaders(): void
     {
-        $response = $this->browser->get('impressum.php');
+        $response = $this->browser->get('impressum');
         $this->assertStringContainsString("script-src 'self';", (string)$response->header('Content-Security-Policy'));
         $this->assertSame('nosniff', $response->header('X-Content-Type-Options'));
         $this->assertStringContainsString('<base href="' . $this->server->url . '"', $response->body);

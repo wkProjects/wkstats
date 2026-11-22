@@ -1,0 +1,8 @@
+/* Classes for the Twig templates (templates/), replacing inline styles of the old pages. */
+.clear-left { clear: left; }
+.spaced { margin-top: 10px; }
+#sidebar td.indent { padding-left: 20px; }
+#sidebar small, .source { font-size: x-small; }
+.source { text-align: center; }
+.source a { color: #000; }
+.legal p { margin-bottom: 1em; }

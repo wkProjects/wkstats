@@ -1,0 +1,14 @@
+{% extends 'layout.html.twig' %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+    <div class="post">
+        <div class="post_head"></div>
+        <div class="post_content">
+            <div class="error notloggedin">
+                <h3>{{ heading }}</h3>
+                <p>{{ message }}</p>
+            </div>
+        </div>
+        <div class="post_foot"></div>
+    </div>
+{% endblock %}
