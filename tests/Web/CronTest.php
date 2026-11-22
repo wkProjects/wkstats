@@ -24,6 +24,15 @@ final class CronTest extends WebTestCase
     public function testChatOfTheWeekIsChosen(): void
     {
         $this->runCron('chatderwoche.php');
-        $this->assertNotNull(TestDatabase::row("SELECT c_u_id FROM cotd"));
+        $this->assertNotNull(TestDatabase::row("SELECT c_u_id FROM cotd WHERE c_time > UNIX_TIMESTAMP() - 60"));
+    }
+
+    public function testNoChatOfTheWeekWithoutRecentLogins(): void
+    {
+        TestDatabase::reset();
+        TestDatabase::pdo()->exec("DELETE FROM logins; DELETE FROM cotd");
+        $this->runCron('chatderwoche.php');
+        $this->assertNull(TestDatabase::row("SELECT c_u_id FROM cotd"));
+        TestDatabase::reset();
     }
 }

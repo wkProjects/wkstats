@@ -10,6 +10,9 @@ namespace WkStats;
  */
 final class Webkicks
 {
+    /** The Webkicks chat servers */
+    public const SERVERS = [1, 2, 3, 4];
+
     private const DEFAULT_URL = 'https://server{server}.webkicks.de/';
 
     /** Address of a chat (or a page below it, e.g. "active/text") for a request from our server. */
@@ -46,7 +49,18 @@ final class Webkicks
      */
     public static function chatState(int $server, string $chat, int $timeout = 5): string
     {
-        ['status' => $status, 'body' => $body] = self::get(self::fetchUrl($server, $chat), $timeout);
+        return self::state(self::get(self::fetchUrl($server, $chat), $timeout));
+    }
+
+    /**
+     * chatState() of a response from get() for a chat's address.
+     *
+     * @param array{status: int, body: string} $response
+     * @return 'ok'|'missing'|'locked'|'unknown'
+     */
+    public static function state(array $response): string
+    {
+        ['status' => $status, 'body' => $body] = $response;
         return match (true) {
             $status === 404 => 'missing',
             $status === 200 && str_contains($body, 'Chat gesperrt.') => 'locked',

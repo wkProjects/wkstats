@@ -2,6 +2,7 @@
 
 namespace WkStats\Controller;
 
+use WkStats\ChatStats;
 use WkStats\Counter;
 use WkStats\Http\Response;
 
@@ -45,7 +46,7 @@ final class CountController
             return new Response($file === null ? '' : (string)file_get_contents(self::ASSETS . $file), 200, $headers);
         }
 
-        $user = (($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1') ? Counter::ANONYMOUS : $login['user'];
+        $user = (($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1') ? ChatStats::ANONYMOUS : $login['user'];
         $sessionKey = 'c_' . $login['server'] . '_' . strtolower($login['chat']);
         $valid = Counter::record($login['server'], $login['chat'], $login['guest'], $user, $_SESSION[$sessionKey] ?? null);
         if ($valid === true) {

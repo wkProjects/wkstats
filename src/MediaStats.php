@@ -11,9 +11,6 @@ final class MediaStats
     /** The first counted login; the start for "exists since" and the per-day averages. */
     private const FIRST_LOGIN = '2009-06-22T14:00:00+0200';
 
-    /** Servers with their own column; logins and accounts of other servers are ignored. */
-    private const SERVERS = [1, 2, 3, 4];
-
     /** How long wkstats has existed. */
     public static function age(?DateTimeImmutable $now = null): DateInterval
     {
@@ -43,8 +40,8 @@ final class MediaStats
                 'logins' => $s['logins'],
                 'regs' => $s['regs'],
                 'guests' => $s['guests'],
-                'regsPct' => round(self::ratio($s['regs'], $s['logins']) * 100, 1),
-                'guestsPct' => round(self::ratio($s['guests'], $s['logins']) * 100, 1),
+                'regsPct' => ChatStats::percent($s['regs'], $s['logins']),
+                'guestsPct' => ChatStats::percent($s['guests'], $s['logins']),
                 'perChat' => round(self::ratio($s['chatRegs'] + $s['chatGuests'], $s['chats'])),
                 'regsPerChat' => round(self::ratio($s['chatRegs'], $s['chats'])),
                 'guestsPerChat' => round(self::ratio($s['chatGuests'], $s['chats'])),
@@ -57,14 +54,15 @@ final class MediaStats
     }
 
     /**
-     * Valid logins and accounts per server, index 0 is the sum. The logins query reads only the index
+     * Valid logins and accounts per server (Webkicks::SERVERS; other servers are ignored), index 0 is the sum.
+     * The logins query reads only the index
      * idx_logins_server (migrations/2026-11-23-counts-from-logins.sql).
      *
      * @return array<int, array{chats: int, logins: int, regs: int, guests: int, chatRegs: int, chatGuests: int}>
      */
     private static function totals(): array
     {
-        $sums = array_fill_keys([0, ...self::SERVERS], ['chats' => 0, 'logins' => 0, 'regs' => 0, 'guests' => 0, 'chatRegs' => 0, 'chatGuests' => 0]);
+        $sums = array_fill_keys([0, ...Webkicks::SERVERS], ['chats' => 0, 'logins' => 0, 'regs' => 0, 'guests' => 0, 'chatRegs' => 0, 'chatGuests' => 0]);
         $add = function (int $server, string $field, int $value) use (&$sums): void {
             if (isset($sums[$server])) {
                 $sums[$server][$field] += $value;

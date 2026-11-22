@@ -48,18 +48,19 @@ $users = Database::all("SELECT `u_id`,`u_server`,`u_chat`,
 	FROM `userData` ORDER BY `u_id`");
 foreach ($users as $data) {
 	$url = Webkicks::fetchUrl($data['u_server'], $data['u_chat']);
-	['status' => $status, 'body' => $body] = Webkicks::get($url, 20);
-	$reason = match (true) {
-		$status === 404 => "404",
-		$status === 200 && str_contains($body, 'Chat gesperrt.') => "gesperrt",
+	$response = Webkicks::get($url, 20);
+	$state = Webkicks::state($response);
+	$reason = match ($state) {
+		'missing' => "404",
+		'locked' => "gesperrt",
 		default => null,
 	};
 	if ($reason !== null && $data['active']) {
 		logLine("übersprungen, $reason, aber Logins in den letzten " . ACTIVE_DAYS . " Tagen: $url (u_id {$data['u_id']})");
 	} elseif ($reason !== null) {
 		$gone[$data['u_id']] = "$url ($reason)";
-	} elseif ($status !== 200) {
-		logLine("übersprungen, Status $status: $url");
+	} elseif ($state === 'unknown') {
+		logLine("übersprungen, Status {$response['status']}: $url");
 	}
 }
 

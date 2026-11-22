@@ -79,7 +79,7 @@ final class RegistrationController
         return View::page('registration.html.twig', [
             'form' => $form,
             'errors' => $errors,
-            'servers' => RegistrationForm::SERVERS,
+            'servers' => Webkicks::SERVERS,
             'maxNick' => RegistrationForm::MAX_NICK,
             'maxMail' => RegistrationForm::MAX_MAIL,
             'minPassword' => Password::MIN_LENGTH,

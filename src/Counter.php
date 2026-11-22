@@ -8,8 +8,6 @@ namespace WkStats;
  */
 final class Counter
 {
-    /** Stored instead of the nickname when the browser sends Do-Not-Track or Global Privacy Control */
-    public const ANONYMOUS = ChatStats::ANONYMOUS;
     /** The same nickname (or browser) within this time is stored, but not counted (l_valid = 0) */
     public const DELAY = 30 * 60;
 
@@ -38,7 +36,7 @@ final class Counter
         if ($id === null) {
             return null;
         }
-        $recent = $user !== self::ANONYMOUS && Database::value(
+        $recent = $user !== ChatStats::ANONYMOUS && Database::value(
             "SELECT 1 FROM `logins` WHERE `l_u_id` = ? AND `l_user` = ? AND `l_timestamp` >= NOW() - INTERVAL " . self::DELAY . " SECOND LIMIT 1",
             [$id, $user],
         ) !== null;

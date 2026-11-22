@@ -8,25 +8,25 @@ namespace WkStats;
  */
 final class EmbedImage
 {
-    /** URL colour => [background image, text colour RGB] */
+    /** URL colour => [background image, text colour RGB, label on /codes], in the order /codes offers them */
     public const COLOURS = [
-        'aqua' => ['aqua.gif', [255, 255, 255]],
-        'braun' => ['braun.gif', [255, 255, 255]],
-        'hellblau' => ['blau-hell.gif', [255, 51, 0]],
-        'blau' => ['blau.gif', [255, 153, 0]],
-        'gelb' => ['gelb.gif', [0, 0, 0]],
-        'dunkelgrau' => ['grau-dunkel.gif', [255, 100, 0]],
-        'hellgrau' => ['grau-hell.gif', [136, 0, 0]],
-        'gruen' => ['gruen.gif', [20, 20, 20]],
-        'dunkelgruen' => ['gruen-dunkel.gif', [170, 170, 170]],
-        'lila' => ['lila.gif', [210, 210, 210]],
-        'oliv' => ['oliv.gif', [210, 210, 210]],
-        'orange' => ['orange.gif', [44, 44, 44]],
-        'pink' => ['pink.gif', [22, 22, 22]],
-        'rose' => ['rose.gif', [0, 0, 0]],
-        'rot' => ['rot.gif', [180, 180, 180]],
-        'weiss' => ['weiss.gif', [0, 0, 0]],
-        'schwarz' => ['schwarz.gif', [240, 0, 0]],
+        'aqua' => ['aqua.gif', [255, 255, 255], 'Aqua'],
+        'braun' => ['braun.gif', [255, 255, 255], 'Braun'],
+        'hellblau' => ['blau-hell.gif', [255, 51, 0], 'Hellblau'],
+        'blau' => ['blau.gif', [255, 153, 0], 'Blau'],
+        'gelb' => ['gelb.gif', [0, 0, 0], 'Gelb'],
+        'hellgrau' => ['grau-hell.gif', [136, 0, 0], 'Hellgrau'],
+        'dunkelgrau' => ['grau-dunkel.gif', [255, 100, 0], 'Dunkelgrau'],
+        'dunkelgruen' => ['gruen-dunkel.gif', [170, 170, 170], 'Dunkelgrün'],
+        'gruen' => ['gruen.gif', [20, 20, 20], 'Grün'],
+        'lila' => ['lila.gif', [210, 210, 210], 'Lila'],
+        'oliv' => ['oliv.gif', [210, 210, 210], 'Oliv'],
+        'orange' => ['orange.gif', [44, 44, 44], 'Orange'],
+        'pink' => ['pink.gif', [22, 22, 22], 'Pink'],
+        'rose' => ['rose.gif', [0, 0, 0], 'Rose'],
+        'rot' => ['rot.gif', [180, 180, 180], 'Rot'],
+        'weiss' => ['weiss.gif', [0, 0, 0], 'Weiss'],
+        'schwarz' => ['schwarz.gif', [240, 0, 0], 'Schwarz'],
     ];
     private const DIR = __DIR__ . '/../resources/embed/';
     // GD resolves font paths itself, not via PHP's working directory, so this must be absolute

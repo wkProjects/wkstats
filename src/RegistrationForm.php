@@ -12,9 +12,6 @@ final class RegistrationForm
     /** Maximum lengths, as in the database (u_nick, u_mail) */
     public const MAX_NICK = 20;
     public const MAX_MAIL = 100;
-    /** Webkicks servers */
-    public const SERVERS = [1, 2, 3, 4];
-
     /**
      * @param ?string $chat chat name (CID) from the name or the chat's address, or null if it isn't a valid one
      * @param string $chatInput as entered, to show it again
@@ -22,7 +19,7 @@ final class RegistrationForm
      */
     public function __construct(
         public readonly string $nick = '',
-        public readonly int $server = self::SERVERS[0],
+        public readonly int $server = Webkicks::SERVERS[0],
         public readonly ?string $chat = null,
         public readonly string $chatInput = '',
         public readonly string $email = '',
@@ -46,7 +43,7 @@ final class RegistrationForm
         }
 
         $server = $in('chatserver');
-        $server = ctype_digit($server) && in_array((int)$server, self::SERVERS, true) ? (int)$server : self::SERVERS[0];
+        $server = ctype_digit($server) && in_array((int)$server, Webkicks::SERVERS, true) ? (int)$server : Webkicks::SERVERS[0];
         $chatInput = trim($in('chatname'));
         $parsed = Accounts::parseChat($chatInput);
         if ($chatInput === '') {
