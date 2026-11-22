@@ -4,6 +4,7 @@
     "ext-ctype": "*",
     "ext-filter": "*",
     "ext-gd": "*",
+    "ext-intl": "*",
     "ext-mbstring": "*",
     "ext-openssl": "*",
     "ext-pdo": "*",

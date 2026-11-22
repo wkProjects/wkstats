@@ -4,6 +4,7 @@ namespace WkStats;
 
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFilter;
 use WkStats\Http\Response;
 
 /**
@@ -25,6 +26,7 @@ final class View
                 'autoescape' => 'html',
             ]);
             self::$twig->addGlobal('base_url', URL);
+            self::$twig->addFilter(new TwigFilter('date_de', [Format::class, 'longDate']));
         }
         return self::$twig;
     }

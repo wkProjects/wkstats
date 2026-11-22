@@ -29,7 +29,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
 header("X-Content-Type-Options: nosniff");
 header("Referrer-Policy: no-referrer");
 // German time for date(), mktime() and day boundaries (Clock). Set here because PHP ignores the TZ
-// environment variable, and the runtime image's php.ini may default to UTC.
+// environment variable, and the runtime image's php.ini sets date.timezone = UTC.
 date_default_timezone_set('Europe/Berlin');
 setlocale(LC_TIME, 'de_DE.utf8');
 

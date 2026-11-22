@@ -46,7 +46,6 @@ for ($i=0;$i<=4;$i++){
 	$quota[$i]=round($div($logins[$i],$chats[$i]));
 }
 
-$monate=["","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 $curMonth=new DateTimeImmutable("first day of this month");
 $prevMonth=$curMonth->modify("-1 month");
 $today=(int)date("j");
@@ -62,8 +61,8 @@ $loginsByMonth=function (DateTimeImmutable $m, int $lastDay) {
 };
 $chartData=[
 	"labels"=>range(1,31),
-	"prev"=>["label"=>$monate[(int)$prevMonth->format("n")], "data"=>$loginsByMonth($prevMonth,(int)$prevMonth->format("t"))],
-	"cur"=>["label"=>$monate[(int)$curMonth->format("n")], "data"=>$loginsByMonth($curMonth,$today)],
+	"prev"=>["label"=>Format::monthName($prevMonth), "data"=>$loginsByMonth($prevMonth,(int)$prevMonth->format("t"))],
+	"cur"=>["label"=>Format::monthName($curMonth), "data"=>$loginsByMonth($curMonth,$today)],
 ];
 ?>
 <div id="content">

@@ -32,7 +32,7 @@ final class StartPageTest extends WebTestCase
         $this->assertStringContainsString('<h3>Testnews</h3>', $body);
         $this->assertStringContainsString('Erste Zeile <img src="style/images/smileys/happy.png"', $body, 'smiley');
         $this->assertStringContainsString('<a href="https://example.org" title="Link">Link</a>', $body);
-        $this->assertMatchesRegularExpression('#\d\d\. \w+ \d{4} um \d\d:\d\d Uhr von <span class="nick">' . TestDatabase::NICK . '</span>#', $body);
+        $this->assertMatchesRegularExpression('#\d{1,2}\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) \d{4} um \d\d:\d\d Uhr von <span class="nick">' . TestDatabase::NICK . '</span>#', $body);
     }
 
     public function testNewNewsNoticeUntilNextLogin(): void

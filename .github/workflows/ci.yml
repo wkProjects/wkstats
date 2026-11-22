@@ -49,7 +49,7 @@ jobs:
         with:
           # Same as production runtime image, DDEV and composer.json
           php-version: '8.5'
-          extensions: gd, pdo_mysql, mbstring, curl, apcu
+          extensions: gd, intl, pdo_mysql, mbstring, curl, apcu
           coverage: none
 
       - name: Install dependencies

@@ -3,6 +3,7 @@
 namespace WkStats\Tests\Web;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use WkStats\Format;
 use WkStats\Tests\Support\WebTestCase;
 
 /** Every page renders without PHP errors for visitors who are not logged in. */
@@ -53,6 +54,7 @@ final class PublicPagesTest extends WebTestCase
         $this->assertMatchesRegularExpression('#<script type="application/json" id="loginChartData">(.+?)</script>#', $body);
         preg_match('#id="loginChartData">(.+?)</script>#', $body, $m);
         $data = json_decode($m[1], true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(Format::monthName(new \DateTimeImmutable()), $data['cur']['label'], 'German month name');
         $this->assertCount(31, $data['cur']['data']);
         $this->assertSame(10, $data['cur']['data'][(int)date('j') - 1]);
     }

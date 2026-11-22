@@ -21,7 +21,7 @@
             {# Title and text are trusted HTML written by the operator (see src/News.php) #}
             <h3>{{ item.title|raw }}</h3>
             <p>{{ item.content|raw }}</p>
-            <p class="time gap">{{ item.time|date('d. F Y') }} um {{ item.time|date('H:i') }} Uhr von <span class="nick">{{ item.author }}</span></p>
+            <p class="time gap">{{ item.time|date_de }} um {{ item.time|date('H:i') }} Uhr von <span class="nick">{{ item.author }}</span></p>
         {% endblock %}{% endembed %}
     {% else %}
         {% embed '_post.html.twig' %}{% block body %}
