@@ -21,7 +21,7 @@ final class Toplist
     public static function top(int $limit = 10): array
     {
         return Cache::remember("toplist:$limit", self::TTL, function () use ($limit): array {
-            $result = Database::query(
+            $rows = Database::all(
                 "SELECT u.u_id, u.u_server, u.u_chat, u.u_page, u.u_title, u.u_name, t.logins
                  FROM (SELECT l_u_id, COUNT(*) AS logins FROM logins
                        WHERE l_timestamp >= NOW() - INTERVAL " . self::DAYS . " DAY AND l_valid = 1
@@ -32,25 +32,25 @@ final class Toplist
                  LIMIT " . (int)$limit
             );
             $entries = [];
-            while ($row = Database::fetch($result)) {
-                $entries[(int)$row['u_id']] = [
-                    'u_id' => (int)$row['u_id'],
+            foreach ($rows as $row) {
+                $entries[$row['u_id']] = [
+                    'u_id' => $row['u_id'],
                     'url' => self::chatLink($row['u_server'], $row['u_chat'], $row['u_page']),
                     'title' => self::label($row['u_server'], $row['u_chat'], $row['u_title']),
                     'name' => self::label($row['u_server'], $row['u_chat'], $row['u_name']),
-                    'logins' => (int)$row['logins'],
-                    'avg_daily_logins' => (int)$row['logins'] / self::DAYS,
+                    'logins' => $row['logins'],
+                    'avg_daily_logins' => $row['logins'] / self::DAYS,
                     'total_logins' => 0,
                 ];
             }
             if ($entries !== []) {
                 $ids = array_keys($entries);
-                $totals = Database::query(
+                $totals = Database::all(
                     "SELECT l_u_id, COUNT(*) AS total FROM logins WHERE l_valid = 1 AND l_u_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ") GROUP BY l_u_id",
                     $ids
                 );
-                while ($row = Database::fetch($totals)) {
-                    $entries[(int)$row['l_u_id']]['total_logins'] = (int)$row['total'];
+                foreach ($totals as $row) {
+                    $entries[$row['l_u_id']]['total_logins'] = $row['total'];
                 }
             }
             return array_values($entries);

@@ -30,32 +30,20 @@ final class Accounts
         return preg_match('/^' . self::CHAT_NAME . '$/D', $name) ? ['server' => $server, 'name' => $name] : null;
     }
 
-    public static function chatExists($server, $chat): bool
+    public static function chatExists(int $server, string $chat): bool
     {
-        $result = Database::query("SELECT `u_id` FROM `userData` WHERE `u_server`=? AND `u_chat`=? LIMIT 1", [$server, $chat]);
-        return Database::rows($result) == 1;
+        return Database::value("SELECT 1 FROM `userData` WHERE `u_server`=? AND `u_chat`=? LIMIT 1", [$server, $chat]) !== null;
     }
 
-    public static function nickExists($nick): bool
+    public static function nickExists(string $nick): bool
     {
-        $result = Database::query("SELECT `u_id` FROM `userData` WHERE `u_nick`=?", [$nick]);
-        return Database::rows($result) > 0;
+        return Database::value("SELECT 1 FROM `userData` WHERE `u_nick`=? LIMIT 1", [$nick]) !== null;
     }
 
-    public static function mailInUse($mail): bool
+    public static function mailInUse(string $mail): bool
     {
         // No address is not "already in use" (the e-mail address is optional)
-        if ((string)$mail === '') {
-            return false;
-        }
-        $result = Database::query("SELECT `u_id` FROM `userData` WHERE `u_mail`=?", [$mail]);
-        return Database::rows($result) > 0;
-    }
-
-    public static function nickById($id): ?string
-    {
-        $data = Database::fetch(Database::query("SELECT `u_nick` FROM `userData` WHERE `u_id`=? LIMIT 1", [$id]));
-        return $data ? $data['u_nick'] : null;
+        return $mail !== '' && Database::value("SELECT 1 FROM `userData` WHERE `u_mail`=? LIMIT 1", [$mail]) !== null;
     }
 
     /**

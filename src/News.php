@@ -15,22 +15,18 @@ final class News
      */
     public static function latest(int $limit): array
     {
-        $result = Database::query(
+        $rows = Database::all(
             "SELECT n.`n_id`, n.`n_title`, n.`n_content`, n.`n_time`, u.`u_nick`
              FROM `news` n LEFT JOIN `userData` u ON u.`u_id` = n.`n_author`
              ORDER BY n.`n_id` DESC LIMIT " . max(1, $limit)
         );
-        $news = [];
-        while ($row = Database::fetch($result)) {
-            $news[] = [
-                'id' => (int)$row['n_id'],
-                'title' => (string)$row['n_title'],
-                'content' => self::format((string)$row['n_content']),
-                'time' => (int)$row['n_time'],
-                'author' => $row['u_nick'],   // null if the author's account is gone
-            ];
-        }
-        return $news;
+        return array_map(fn (array $row): array => [
+            'id' => $row['n_id'],
+            'title' => $row['n_title'],
+            'content' => self::format($row['n_content']),
+            'time' => $row['n_time'],
+            'author' => $row['u_nick'],   // null if the author's account is gone
+        ], $rows);
     }
 
     /** Remember that the user has seen all news up to $newestId (for the "Neue News" notice at the next login). */

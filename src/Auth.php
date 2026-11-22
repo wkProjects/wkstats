@@ -20,15 +20,15 @@ final class Auth
     /** Check nickname and password and log in. Returns null on success, otherwise the message to show. */
     public static function attempt(string $nick, string $password): ?string
     {
-        $account = Database::fetch(Database::query("SELECT * FROM `userData` WHERE `u_nick`=? LIMIT 1", [$nick])) ?: null;
+        $account = Database::one("SELECT * FROM `userData` WHERE `u_nick`=? LIMIT 1", [$nick]);
 
-        if ($account === null || (int)$account['u_login_locked_until'] > time()) {
+        if ($account === null || $account['u_login_locked_until'] > time()) {
             // Unknown or locked: the password is not checked at all (no guessing during the lock), but the time is the same
             password_verify($password, self::DUMMY_HASH);
             return self::ERROR;
         }
         if (!password_verify($password, $account['u_pass'])) {
-            $failures = (int)$account['u_login_failures'] + 1;
+            $failures = $account['u_login_failures'] + 1;
             if ($failures >= self::MAX_FAILURES) {
                 Database::query("UPDATE `userData` SET `u_login_failures`=0, `u_login_locked_until`=? WHERE `u_id`=?", [time() + self::LOCK_SECONDS, $account['u_id']]);
             } else {
@@ -36,38 +36,33 @@ final class Auth
             }
             return self::ERROR;
         }
-        if ((int)$account['u_banned'] === 1) {
+        if ($account['u_banned'] === 1) {
             // Only shown with the correct password, so it reveals nothing to someone guessing
             return self::BANNED;
         }
 
-        if ((int)$account['u_login_failures'] > 0 || $account['u_login_locked_until'] !== null) {
+        if ($account['u_login_failures'] > 0 || $account['u_login_locked_until'] !== null) {
             Database::query("UPDATE `userData` SET `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=?", [$account['u_id']]);
         }
         if (Password::needsRehash($account['u_pass'])) {
             Database::query("UPDATE `userData` SET `u_pass` = ? WHERE `u_id` = ?", [Password::hash($password), $account['u_id']]);
         }
-        self::start($account);
+        self::start($account['u_id'], $account['u_lastnews']);
         return null;
     }
 
     /**
-     * Start the login session for an account row (u_id, u_nick, u_server, u_chat, u_lastnews), e.g. after a
-     * successful attempt() or right after registration.
-     *
-     * @param array<string, mixed> $account
+     * Start the login session for an account, e.g. after a successful attempt() or right after registration.
+     * Only the ID is kept, everything else is read from the database (Layout::user()). $lastNews: the
+     * account's u_lastnews at login, for the "Neue News" notice (StartController).
      */
-    public static function start(array $account): void
+    public static function start(int $id, int $lastNews): void
     {
         Session::start(false);
         // New session ID on login, so a session ID planted before login (session fixation) becomes useless
         session_regenerate_id(true);
         Session::deleteLegacyCookie();
-        $_SESSION['angemeldet'] = true;
-        $_SESSION['u_id'] = $account['u_id'];
-        $_SESSION['u_nick'] = $account['u_nick'];
-        $_SESSION['u_server'] = $account['u_server'];
-        $_SESSION['u_chat'] = $account['u_chat'];
-        $_SESSION['u_lastnews'] = $account['u_lastnews'];
+        $_SESSION['u_id'] = $id;
+        $_SESSION['u_lastnews'] = $lastNews;
     }
 }

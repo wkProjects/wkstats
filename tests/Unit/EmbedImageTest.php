@@ -15,7 +15,7 @@ final class EmbedImageTest extends TestCase
 
     public function testEveryColourRenders(): void
     {
-        $chat = ['name' => 'Testchat', 'since' => 0, 'counts' => ['total' => 5, 'total_reg' => 4, 'today' => 3, 'today_reg' => 2]];
+        $chat = ['name' => 'Testchat', 'since' => 0, 'counts' => ['total' => ['all' => 5, 'regs' => 4], 'today' => ['all' => 3, 'regs' => 2]]];
         foreach (array_keys(EmbedImage::COLOURS) as $colour) {
             $image = imagecreatefromstring(EmbedImage::render($chat, $colour));
             $this->assertNotFalse($image, $colour);

@@ -22,9 +22,9 @@ if ($siteUrl === null) {
 	exit(1);
 }
 
-$requests = Database::query("SELECT `r_id`,`r_login` FROM `resetRequests` ORDER BY `r_id` LIMIT " . BATCH_SIZE);
+$requests = Database::all("SELECT `r_id`,`r_login` FROM `resetRequests` ORDER BY `r_id` LIMIT " . BATCH_SIZE);
 $done = [];
-while ($request = Database::fetch($requests)) {
+foreach ($requests as $request) {
 	// Remove first: a request that fails is not retried forever (the user can simply ask again)
 	Database::query("DELETE FROM `resetRequests` WHERE `r_id`=?", [$request['r_id']]);
 
@@ -35,14 +35,11 @@ while ($request = Database::fetch($requests)) {
 	}
 	$done[$key] = true;
 
-	if (str_contains($login, '@')) {
-		$accounts = Database::query("SELECT `u_id`,`u_nick`,`u_mail`,`u_reset_expires` FROM `userData` WHERE `u_mail`!='' AND `u_mail`=?", [$login]);
-	} else {
-		$accounts = Database::query("SELECT `u_id`,`u_nick`,`u_mail`,`u_reset_expires` FROM `userData` WHERE `u_nick`=? AND `u_mail`!=''", [$login]);
-	}
-	while ($account = Database::fetch($accounts)) {
+	$column = str_contains($login, '@') ? 'u_mail' : 'u_nick';
+	$accounts = Database::all("SELECT `u_id`,`u_nick`,`u_mail`,`u_reset_expires` FROM `userData` WHERE `$column`=? AND `u_mail`!=''", [$login]);
+	foreach ($accounts as $account) {
 		// A link was sent less than RESET_RESEND_AFTER ago: don't send another one
-		if ($account['u_reset_expires'] !== null && (int)$account['u_reset_expires'] - RESET_VALIDITY + RESET_RESEND_AFTER > time()) {
+		if ($account['u_reset_expires'] !== null && $account['u_reset_expires'] - RESET_VALIDITY + RESET_RESEND_AFTER > time()) {
 			continue;
 		}
 		$token = bin2hex(random_bytes(32));

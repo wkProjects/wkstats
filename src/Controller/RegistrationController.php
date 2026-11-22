@@ -61,10 +61,7 @@ final class RegistrationController
             "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)",
             [$form->server, $form->chat, Password::hash($form->password), $form->email, time(), $form->nick, Embed::key($form->nick, $form->server, $form->chat)],
         );
-        Auth::start([
-            'u_id' => (int)Database::connection()->lastInsertId(),
-            'u_nick' => $form->nick, 'u_server' => $form->server, 'u_chat' => $form->chat, 'u_lastnews' => 0,
-        ]);
+        Auth::start((int)Database::connection()->lastInsertId(), 0);
         return Response::redirect('/', 303);
     }
 

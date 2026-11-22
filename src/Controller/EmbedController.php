@@ -22,13 +22,12 @@ final class EmbedController
         if ($account === null) {
             return new Response("document.write('Ungültiger Chat!');", 200, $headers);
         }
-        $counts = Embed::counts($account['u_id']);
-        $period = $today === '' ? 'total' : 'today';
-        $logins = match (strtolower($mode)) {
-            'reg' => $counts["{$period}_reg"],
-            'guest' => $counts["{$period}_guest"],
-            default => $counts[$period],
-        };
+        $counts = Embed::counts($account['u_id'])[$today === '' ? 'total' : 'today'];
+        $logins = $counts[match (strtolower($mode)) {
+            'reg' => 'regs',
+            'guest' => 'guests',
+            default => 'all',
+        }];
         return new Response("document.write('$logins');", 200, $headers + Embed::cacheHeaders());
     }
 

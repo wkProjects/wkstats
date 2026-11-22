@@ -40,10 +40,7 @@ final class Session
     public static function userId(): ?int
     {
         self::start();
-        if (empty($_SESSION['angemeldet']) || empty($_SESSION['u_id'])) {
-            return null;
-        }
-        return (int)$_SESSION['u_id'];
+        return empty($_SESSION['u_id']) ? null : (int)$_SESSION['u_id'];
     }
 
     /** Log out: empty and destroy the session and remove its cookie(s), so the browser doesn't keep sending a dead ID. */

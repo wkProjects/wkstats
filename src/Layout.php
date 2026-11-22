@@ -43,47 +43,27 @@ final class Layout
     private static function loadUser(): ?array
     {
         $id = Session::userId();
-        if ($id === null) {
+        $row = $id === null ? null : Database::one("SELECT `u_nick`, `u_server`, `u_chat`, `u_time`, `u_style`, `u_banned` FROM `userData` WHERE u_id=?", [$id]);
+        if ($row === null) {
             return null;
         }
-        $row = Database::fetch(Database::query("SELECT `u_time`, `u_style`, `u_banned` FROM `userData` WHERE u_id=?", [$id]));
-        if ($row === false) {
-            return null;
-        }
-        if ((int)$row['u_banned'] === 1) {
+        if ($row['u_banned'] === 1) {
             Url::redirect(URL . "logout");
         }
         return [
             'id' => $id,
-            'nick' => (string)$_SESSION['u_nick'],
-            'server' => (string)$_SESSION['u_server'],
-            'chat' => (string)$_SESSION['u_chat'],
-            'since' => (int)$row['u_time'],
-            'style' => (int)$row['u_style'],
+            'nick' => $row['u_nick'],
+            'server' => (string)$row['u_server'],
+            'chat' => $row['u_chat'],
+            'since' => $row['u_time'],
+            'style' => $row['u_style'],
         ];
     }
 
     /** Has the chat's counting script reported at least one login? (Otherwise the welcome hint is shown.) */
     public static function hasLogins(int $userId): bool
     {
-        return Database::fetch(Database::query("SELECT 1 FROM logins WHERE l_u_id=? LIMIT 1", [$userId])) !== false;
-    }
-
-    /**
-     * Login counts for the sidebar.
-     *
-     * @return array{total: array{all: int, regs: int, guests: int, regsPct: float, guestsPct: float},
-     *               today: array{all: int, regs: int, guests: int, regsPct: float, guestsPct: float},
-     *               perDay: float}
-     */
-    public static function stats(int $userId): array
-    {
-        $recent = Database::fetch(Database::query("SELECT count(1) as anzahl FROM logins WHERE l_valid=1 AND l_u_id=? AND l_timestamp > NOW() - INTERVAL " . Toplist::DAYS . " Day", [$userId]));
-        return [
-            'total' => ChatStats::counts($userId),
-            'today' => ChatStats::counts($userId, Clock::todayStart(), Clock::tomorrowStart()),
-            'perDay' => round((int)$recent['anzahl'] / Toplist::DAYS, 2),
-        ];
+        return Database::value("SELECT 1 FROM logins WHERE l_u_id=? LIMIT 1", [$userId]) !== null;
     }
 
     /**
@@ -99,7 +79,7 @@ final class Layout
             'style' => Style::SHEETS[$user['style'] ?? 0] ?? 'blue',
             'counting' => ($_ENV['COUNTING'] ?? '') === '1',
             'hasLogins' => $user === null || self::hasLogins($user['id']),
-            'stats' => $user === null ? null : self::stats($user['id']),
+            'stats' => $user === null ? null : ChatStats::summary($user['id']),
         ];
     }
 }

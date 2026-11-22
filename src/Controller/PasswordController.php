@@ -77,20 +77,19 @@ final class PasswordController
         return Response::redirect('/passwort?gespeichert', 303);
     }
 
-    /** @return array{u_id: int|string, u_nick: string}|null account for a valid, unexpired token */
+    /** @return array{u_id: int, u_nick: string}|null account for a valid, unexpired token */
     private function account(string $token): ?array
     {
         if (!preg_match('/^[0-9a-f]{64}$/D', $token)) {
             return null;
         }
-        $row = Database::fetch(Database::query(
+        return Database::one(
             "SELECT `u_id`,`u_nick` FROM `userData` WHERE `u_reset_hash`=? AND `u_reset_expires`>=? LIMIT 1",
             [hash('sha256', $token), time()],
-        ));
-        return $row ?: null;
+        );
     }
 
-    /** @param array{u_id: int|string, u_nick: string} $account */
+    /** @param array{u_id: int, u_nick: string} $account */
     private function resetPage(string $token, array $account, ?string $error = null): Response
     {
         return self::page([

@@ -34,15 +34,14 @@ final class Counter
      */
     public static function record(int $server, string $chat, bool $guest, string $user, ?int $lastCounted): ?bool
     {
-        $account = Database::fetch(Database::query("SELECT `u_id` FROM `userData` WHERE `u_server` = ? AND `u_chat` = ? AND `u_banned` = 0", [$server, $chat]));
-        if ($account === false) {
+        $id = Database::value("SELECT `u_id` FROM `userData` WHERE `u_server` = ? AND `u_chat` = ? AND `u_banned` = 0", [$server, $chat]);
+        if ($id === null) {
             return null;
         }
-        $id = (int)$account['u_id'];
-        $recent = $user !== self::ANONYMOUS && Database::fetch(Database::query(
+        $recent = $user !== self::ANONYMOUS && Database::value(
             "SELECT 1 FROM `logins` WHERE `l_u_id` = ? AND `l_user` = ? AND `l_timestamp` >= NOW() - INTERVAL " . self::DELAY . " SECOND LIMIT 1",
             [$id, $user],
-        )) !== false;
+        ) !== null;
         $valid = !$recent && ($lastCounted === null || time() >= $lastCounted + self::DELAY);
         Database::query(
             "INSERT INTO `logins` (`l_user`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES (?,?,?,?,?,?)",

@@ -30,7 +30,6 @@ final class ClockTest extends TestCase
         // 23:30 UTC on 21 Nov is already 22 Nov in Germany (CET = UTC+1)
         $now = self::utc('2026-11-21 23:30:00');
         $this->assertSame(self::utc('2026-11-21 23:00:00'), Clock::todayStart($now));
-        $this->assertSame(self::utc('2026-11-22 23:00:00'), Clock::tomorrowStart($now));
     }
 
     public function testSummerTime(): void
@@ -41,10 +40,10 @@ final class ClockTest extends TestCase
 
     public function testDaysWithClockChange(): void
     {
-        // Clocks go forward on 29 March 2026 (23 hours) and back on 25 October 2026 (25 hours)
-        $march = self::utc('2026-03-29 12:00:00');
-        $this->assertSame(23 * 3600, Clock::tomorrowStart($march) - Clock::todayStart($march));
-        $october = self::utc('2026-10-25 12:00:00');
-        $this->assertSame(25 * 3600, Clock::tomorrowStart($october) - Clock::todayStart($october));
+        // Clocks go forward on 29 March 2026 and back on 25 October 2026: that day still starts at the old offset
+        $this->assertSame(self::utc('2026-03-28 23:00:00'), Clock::todayStart(self::utc('2026-03-29 12:00:00')));
+        $this->assertSame(self::utc('2026-03-29 22:00:00'), Clock::todayStart(self::utc('2026-03-30 12:00:00')));
+        $this->assertSame(self::utc('2026-10-24 22:00:00'), Clock::todayStart(self::utc('2026-10-25 12:00:00')));
+        $this->assertSame(self::utc('2026-10-25 23:00:00'), Clock::todayStart(self::utc('2026-10-26 12:00:00')));
     }
 }

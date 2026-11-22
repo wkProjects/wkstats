@@ -24,44 +24,22 @@ final class Embed
         if (!preg_match('/^[0-9a-f]{32}$/i', $key)) {
             return null;
         }
-        $row = Database::fetch(Database::query("SELECT `u_id`,`u_time`,`u_name` FROM `userData` WHERE `u_embed_key` = ?", [$key]));
-        return $row ? ['u_id' => (int)$row['u_id'], 'u_time' => (int)$row['u_time'], 'u_name' => (string)$row['u_name']] : null;
+        return Database::one("SELECT `u_id`,`u_time`,`u_name` FROM `userData` WHERE `u_embed_key` = ?", [$key]);
     }
 
     public static function keyOf(int $userId): ?string
     {
-        $row = Database::fetch(Database::query("SELECT `u_embed_key` FROM `userData` WHERE `u_id` = ?", [$userId]));
-        return $row ? $row['u_embed_key'] : null;
+        return Database::value("SELECT `u_embed_key` FROM `userData` WHERE `u_id` = ?", [$userId]);
     }
 
     /**
-     * Valid logins of a chat, in total and today, each split into registered users and guests.
+     * Valid logins of a chat, in total and today (ChatStats::summary()), cached for TTL seconds.
      *
-     * @return array{total: int, total_reg: int, total_guest: int, today: int, today_reg: int, today_guest: int}
+     * @return array{total: array{all: int, regs: int, guests: int}, today: array{all: int, regs: int, guests: int}}
      */
     public static function counts(int $userId): array
     {
-        return Cache::remember("embed-counts:$userId", self::TTL, function () use ($userId): array {
-            [$dayStart, $dayEnd] = [Clock::todayStart(), Clock::tomorrowStart()];
-            $row = Database::fetch(Database::query(
-                "SELECT COUNT(*) AS total,
-                        SUM(l_gast = 0) AS total_reg,
-                        SUM(l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)) AS today,
-                        SUM(l_gast = 0 AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)) AS today_reg
-                 FROM `logins` WHERE l_valid = 1 AND l_u_id = ?",
-                [$dayStart, $dayEnd, $dayStart, $dayEnd, $userId]
-            ));
-            $total = (int)$row['total'];
-            $today = (int)$row['today'];
-            return [
-                'total' => $total,
-                'total_reg' => (int)$row['total_reg'],
-                'total_guest' => $total - (int)$row['total_reg'],
-                'today' => $today,
-                'today_reg' => (int)$row['today_reg'],
-                'today_guest' => $today - (int)$row['today_reg'],
-            ];
-        });
+        return Cache::remember("chat-summary:$userId", self::TTL, fn (): array => ChatStats::summary($userId));
     }
 
     /**

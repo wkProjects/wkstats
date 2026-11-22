@@ -16,19 +16,9 @@ final class Clock
     /** Midnight at the start of the day of $now (default: now). */
     public static function todayStart(?int $now = null): int
     {
-        return self::day($now)->getTimestamp();
-    }
-
-    /** Midnight at the start of the next day; days with a clock change have 23 or 25 hours. */
-    public static function tomorrowStart(?int $now = null): int
-    {
-        return self::day($now)->modify('+1 day')->getTimestamp();
-    }
-
-    private static function day(?int $now): DateTimeImmutable
-    {
         return (new DateTimeImmutable('@' . ($now ?? time())))
             ->setTimezone(new DateTimeZone(date_default_timezone_get()))
-            ->setTime(0, 0);
+            ->setTime(0, 0)
+            ->getTimestamp();
     }
 }

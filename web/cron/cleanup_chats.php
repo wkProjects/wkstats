@@ -43,11 +43,11 @@ function logLine(string $message): void {
 }
 
 $gone = [];
-$users = Database::query("SELECT `u_id`,`u_server`,`u_chat`,
+$users = Database::all("SELECT `u_id`,`u_server`,`u_chat`,
 		EXISTS (SELECT 1 FROM `logins` WHERE `l_u_id` = `u_id` AND `l_timestamp` > NOW() - INTERVAL " . ACTIVE_DAYS . " DAY) AS `active`
 	FROM `userData` ORDER BY `u_id`");
-while ($data = Database::fetch($users)) {
-	$url = Webkicks::fetchUrl((int)$data['u_server'], $data['u_chat']);
+foreach ($users as $data) {
+	$url = Webkicks::fetchUrl($data['u_server'], $data['u_chat']);
 	['status' => $status, 'body' => $body] = Webkicks::get($url, 20);
 	$reason = match (true) {
 		$status === 404 => "404",
@@ -80,7 +80,7 @@ if ($abort !== null) {
 foreach ($gone as $u_id => $reason) {
 	logLine(($dryRun ? "würde löschen: " : "gelöscht: ") . "$reason (u_id $u_id)");
 	if (!$dryRun) {
-		Accounts::delete((int)$u_id);
+		Accounts::delete($u_id);
 	}
 }
 if ($dryRun && $expect === null && $count > MAX_DELETIONS_PER_RUN) {

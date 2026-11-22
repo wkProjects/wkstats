@@ -4,30 +4,68 @@ namespace WkStats;
 
 /**
  * Login numbers of one chat: valid logins split into registered users and guests, and the registered
- * users who logged in most. Used by the statistics pages and the sidebar. Times are Unix timestamps;
- * a range is [from, to), either end may be open. The queries use the index chat_stats
+ * users who logged in most. Used by the statistics pages, the sidebar, the embeds and the chat of the week.
+ * Times are Unix timestamps; a range is [from, to). The queries use the index chat_stats
  * (l_u_id, l_valid, l_gast, l_timestamp, l_user), so they only read the index.
+ *
+ * @phpstan-type Counts array{all: int, regs: int, guests: int, regsPct: float, guestsPct: float}
  */
 final class ChatStats
 {
-    /** Shown instead of the nickname when the browser sent Do-Not-Track/GPC (web/__count.php) */
+    /** Shown instead of the nickname when the browser sent Do-Not-Track/GPC (Controller\CountController) */
     public const ANONYMOUS = '- anonym -';
 
-    /** @var array<string, array{all: int, regs: int, guests: int, regsPct: float, guestsPct: float}> */
-    private static array $counts = [];
+    /** Open end of a range (2038-01-19; TIMESTAMP columns don't go further) */
+    public const FOREVER = 2147483647;
+    /** Earliest start of a range: FROM_UNIXTIME(0) is NULL in MariaDB, which would match nothing */
+    private const EPOCH = 1;
+
+    /** @var array<int, array{total: Counts, today: Counts, perDay: float}> */
+    private static array $summaries = [];
 
     /**
-     * Valid logins in the range. Same arguments, same request: computed once (the sidebar and the
-     * statistics page both show today's and the overall numbers).
+     * All logins and today's, and the average per day over the last Toplist::DAYS days, in one query.
+     * Same chat, same request: computed once (the sidebar and the statistics page both show it).
      *
-     * @return array{all: int, regs: int, guests: int, regsPct: float, guestsPct: float}
+     * @return array{total: Counts, today: Counts, perDay: float}
      */
-    public static function counts(int $userId, ?int $from = null, ?int $to = null): array
+    public static function summary(int $userId): array
     {
-        return self::$counts["$userId|$from|$to"] ??= self::split(Database::query(
-            "SELECT l_gast, COUNT(*) AS total FROM `logins` WHERE l_valid = 1 AND l_u_id = ?" . self::range($from, $to) . " GROUP BY l_gast",
-            array_merge([$userId], self::rangeParams($from, $to)),
-        )->fetchAll());
+        return self::$summaries[$userId] ??= self::loadSummary($userId);
+    }
+
+    /** @return array{total: Counts, today: Counts, perDay: float} */
+    private static function loadSummary(int $userId): array
+    {
+        $today = Clock::todayStart();
+        $row = Database::one(
+            "SELECT COUNT(*) AS total, SUM(l_gast = 0) AS total_regs,
+                    SUM(l_timestamp >= FROM_UNIXTIME(?)) AS today,
+                    SUM(l_gast = 0 AND l_timestamp >= FROM_UNIXTIME(?)) AS today_regs,
+                    SUM(l_timestamp >= FROM_UNIXTIME(?)) AS recent
+             FROM `logins` WHERE l_valid = 1 AND l_u_id = ?",
+            [$today, $today, time() - Toplist::DAYS * 86400, $userId],
+        );
+        return [
+            'total' => self::split((int)$row['total'], (int)$row['total_regs']),
+            'today' => self::split((int)$row['today'], (int)$row['today_regs']),
+            'perDay' => round((int)$row['recent'] / Toplist::DAYS, 2),
+        ];
+    }
+
+    /**
+     * Valid logins in the range.
+     *
+     * @return Counts
+     */
+    public static function counts(int $userId, int $from, int $to = self::FOREVER): array
+    {
+        $row = Database::one(
+            "SELECT COUNT(*) AS total, SUM(l_gast = 0) AS regs FROM `logins`
+             WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)",
+            [$userId, max(self::EPOCH, $from), $to],
+        );
+        return self::split((int)$row['total'], (int)$row['regs']);
     }
 
     /**
@@ -35,17 +73,18 @@ final class ChatStats
      *
      * @return list<array{place: int, nick: string, logins: int}>
      */
-    public static function topUsers(int $userId, int $limit, ?int $from = null, ?int $to = null): array
+    public static function topUsers(int $userId, int $limit, int $from, int $to = self::FOREVER): array
     {
-        $rows = Database::query(
+        $rows = Database::all(
             "SELECT l_user, COUNT(*) AS total FROM `logins`
-             WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0 AND l_user <> ?" . self::range($from, $to) . "
+             WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0 AND l_user <> ?
+               AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)
              GROUP BY l_user ORDER BY total DESC, l_user LIMIT " . max(1, $limit),
-            array_merge([$userId, self::ANONYMOUS], self::rangeParams($from, $to)),
-        )->fetchAll();
+            [$userId, self::ANONYMOUS, max(self::EPOCH, $from), $to],
+        );
         $top = [];
         foreach ($rows as $i => $row) {
-            $top[] = ['place' => $i + 1, 'nick' => (string)$row['l_user'], 'logins' => (int)$row['total']];
+            $top[] = ['place' => $i + 1, 'nick' => (string)$row['l_user'], 'logins' => $row['total']];
         }
         return $top;
     }
@@ -56,38 +95,15 @@ final class ChatStats
         return $total > 0 ? round($part / $total * 100, $precision) : 0.0;
     }
 
-    private static function range(?int $from, ?int $to): string
+    /** @return Counts */
+    private static function split(int $all, int $regs): array
     {
-        return ($from === null ? '' : ' AND l_timestamp >= FROM_UNIXTIME(?)') . ($to === null ? '' : ' AND l_timestamp < FROM_UNIXTIME(?)');
-    }
-
-    /** @return list<int> */
-    private static function rangeParams(?int $from, ?int $to): array
-    {
-        return array_values(array_filter([$from, $to], fn (?int $t): bool => $t !== null));
-    }
-
-    /**
-     * @param list<array<string, mixed>> $rows count per l_gast
-     * @return array{all: int, regs: int, guests: int, regsPct: float, guestsPct: float}
-     */
-    private static function split(array $rows): array
-    {
-        $regs = $guests = 0;
-        foreach ($rows as $row) {
-            if ($row['l_gast']) {
-                $guests = (int)$row['total'];
-            } else {
-                $regs = (int)$row['total'];
-            }
-        }
-        $all = $regs + $guests;
         return [
             'all' => $all,
             'regs' => $regs,
-            'guests' => $guests,
+            'guests' => $all - $regs,
             'regsPct' => self::percent($regs, $all),
-            'guestsPct' => self::percent($guests, $all),
+            'guestsPct' => self::percent($all - $regs, $all),
         ];
     }
 }

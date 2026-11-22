@@ -71,18 +71,17 @@ final class MediaStats
                 $sums[0][$field] += $value;
             }
         };
-        $logins = Database::query("SELECT `l_server`, `l_gast`, COUNT(*) AS total, SUM(`l_u_id` <> 0) AS of_accounts
+        $logins = Database::all("SELECT `l_server`, `l_gast`, COUNT(*) AS total, SUM(`l_u_id` <> 0) AS of_accounts
             FROM `logins` WHERE `l_valid` = 1 GROUP BY `l_server`, `l_gast`");
-        while ($row = Database::fetch($logins)) {
-            $server = (int)$row['l_server'];
-            $guest = (int)$row['l_gast'] === 1;
-            $add($server, 'logins', (int)$row['total']);
-            $add($server, $guest ? 'guests' : 'regs', (int)$row['total']);
+        foreach ($logins as $row) {
+            $server = $row['l_server'];
+            $guest = (int)$row['l_gast'] === 1;   // l_gast is a VARCHAR
+            $add($server, 'logins', $row['total']);
+            $add($server, $guest ? 'guests' : 'regs', $row['total']);
             $add($server, $guest ? 'chatGuests' : 'chatRegs', (int)$row['of_accounts']);
         }
-        $accounts = Database::query("SELECT `u_server`, COUNT(*) AS chats FROM `userData` GROUP BY `u_server`");
-        while ($row = Database::fetch($accounts)) {
-            $add((int)$row['u_server'], 'chats', (int)$row['chats']);
+        foreach (Database::all("SELECT `u_server`, COUNT(*) AS chats FROM `userData` GROUP BY `u_server`") as $row) {
+            $add($row['u_server'], 'chats', $row['chats']);
         }
         return $sums;
     }
@@ -116,15 +115,15 @@ final class MediaStats
      */
     private static function loginsPerDay(int $from, int $to): array
     {
-        $rows = Database::query(
+        $rows = Database::all(
             "SELECT UNIX_TIMESTAMP(`l_timestamp`) DIV 3600 AS hour, COUNT(*) AS logins FROM `logins`
              WHERE `l_timestamp` >= FROM_UNIXTIME(?) AND `l_timestamp` < FROM_UNIXTIME(?) AND `l_valid` = 1 GROUP BY hour",
             [$from, $to + 1],
         );
         $days = [];
-        while ($row = Database::fetch($rows)) {
-            $day = date('Y-m-d', (int)$row['hour'] * 3600);
-            $days[$day] = ($days[$day] ?? 0) + (int)$row['logins'];
+        foreach ($rows as $row) {
+            $day = date('Y-m-d', $row['hour'] * 3600);
+            $days[$day] = ($days[$day] ?? 0) + $row['logins'];
         }
         return $days;
     }
@@ -149,7 +148,7 @@ final class MediaStats
      */
     public static function registeredEver(): int
     {
-        $max = (int)Database::fetch(Database::query("SELECT MAX(`u_id`) AS max_id FROM `userData`"))['max_id'];
+        $max = (int)Database::value("SELECT MAX(`u_id`) FROM `userData`");
         return $max >= 10 ? intdiv($max, 10) * 10 : $max;
     }
 

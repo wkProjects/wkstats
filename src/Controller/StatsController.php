@@ -5,7 +5,6 @@ namespace WkStats\Controller;
 use DateTimeImmutable;
 use WkStats\ChatStats;
 use WkStats\Clock;
-use WkStats\Database;
 use WkStats\Http\Response;
 use WkStats\Layout;
 use WkStats\View;
@@ -26,14 +25,14 @@ final class StatsController
     {
         $user = Layout::member();
         $size = $this->toplistSize();
-        $since = $this->countingSince($user['id']);
-        $today = Clock::todayStart();
+        $since = $user['since'];
+        $counts = ChatStats::summary($user['id']);
         $columns = [
-            'total' => ['label' => 'Insgesamt', 'counts' => ChatStats::counts($user['id'])],
-            'today' => ['label' => 'Heute', 'counts' => ChatStats::counts($user['id'], $today, Clock::tomorrowStart())],
+            'total' => ['label' => 'Insgesamt', 'counts' => $counts['total'],
+                'top' => $this->withPercent(ChatStats::topUsers($user['id'], $size, $since), $counts['total']['all'])],
+            'today' => ['label' => 'Heute', 'counts' => $counts['today'],
+                'top' => $this->withPercent(ChatStats::topUsers($user['id'], $size, max($since, Clock::todayStart())), $counts['today']['all'])],
         ];
-        $columns['total']['top'] = $this->withPercent(ChatStats::topUsers($user['id'], $size, $since), $columns['total']['counts']['all']);
-        $columns['today']['top'] = $this->withPercent(ChatStats::topUsers($user['id'], $size, max($since, $today)), $columns['today']['counts']['all']);
 
         return View::page('members/stats.html.twig', [
             'columns' => $columns,
@@ -69,7 +68,7 @@ final class StatsController
         }
 
         // The end minute counts completely (bis=12:30 includes 12:30:59); logins from before a reset don't count
-        $start = max($from->getTimestamp(), $this->countingSince($user['id']));
+        $start = max($from->getTimestamp(), $user['since']);
         $end = $to->getTimestamp() + 60;
         $counts = ChatStats::counts($user['id'], $start, $end);
         return View::page('members/stats_detail.html.twig', [
@@ -94,13 +93,6 @@ final class StatsController
         $time = DateTimeImmutable::createFromFormat('!' . self::INPUT_FORMAT, $value);
         // createFromFormat rolls over impossible dates (31.02.) instead of failing; the round trip catches that
         return $time !== false && $time->format(self::INPUT_FORMAT) === $value ? $time : null;
-    }
-
-    /** Start of counting (registration or last reset of the statistics) */
-    private function countingSince(int $userId): int
-    {
-        $row = Database::fetch(Database::query("SELECT `u_time` FROM `userData` WHERE `u_id` = ?", [$userId]));
-        return $row === false ? 0 : (int)$row['u_time'];
     }
 
     /**

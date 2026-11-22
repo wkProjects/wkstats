@@ -36,7 +36,7 @@ final class EmbedImage
     /**
      * PNG data. $chat null means unknown chat.
      *
-     * @param array{name: string, since: int, counts: array{total: int, total_reg: int, today: int, today_reg: int}}|null $chat
+     * @param array{name: string, since: int, counts: array{total: array{all: int, regs: int}, today: array{all: int, regs: int}}}|null $chat
      */
     public static function render(?array $chat, string $colour): string
     {
@@ -52,17 +52,17 @@ final class EmbedImage
         if ($chat === null) {
             $text(8, 15, 'Ungültiger Benutzer!');
         } else {
-            $counts = $chat['counts'];
+            ['total' => $total, 'today' => $today] = $chat['counts'];
             $text(8, 15, 'Statistik für:');
             $text(8, 27, $chat['name']);
             $text(8, 39, date('d.m.Y', $chat['since']));
             $text(94, 15, 'Insgesamt');
-            $text(94, 37, (string)$counts['total']);
+            $text(94, 37, (string)$total['all']);
             $text(186, 15, 'Heute');
-            $text(175, 37, (string)$counts['today']);
+            $text(175, 37, (string)$today['all']);
             $text(118, 55, 'Davon registriert');
-            $text(94, 74, (string)$counts['total_reg']);
-            $text(175, 74, (string)$counts['today_reg']);
+            $text(94, 74, (string)$total['regs']);
+            $text(175, 74, (string)$today['regs']);
         }
         $text(164, 92, '© wkstats.de');
 

@@ -13,22 +13,19 @@ final class FeaturedChat
      */
     public static function current(): ?array
     {
-        $cotd = Database::fetch(Database::query("SELECT `c_u_id` FROM `cotd` ORDER BY `c_time` DESC LIMIT 1"));
-        if (!$cotd) {
+        $id = Database::value("SELECT `c_u_id` FROM `cotd` ORDER BY `c_time` DESC LIMIT 1");
+        $chat = $id === null ? null : Database::one("SELECT `u_server`,`u_chat`,`u_page`,`u_title` FROM `userData` WHERE `u_id`=?", [$id]);
+        if ($chat === null) {
             return null;
         }
-        $chat = Database::fetch(Database::query("SELECT `u_server`,`u_chat`,`u_page`,`u_title` FROM `userData` WHERE `u_id`=?", [$cotd['c_u_id']]));
-        if (!$chat) {
-            return null;
-        }
-        $counts = Embed::counts((int)$cotd['c_u_id']);
+        $counts = Embed::counts($id);
         return [
             'url' => Toplist::chatLink($chat['u_server'], $chat['u_chat'], $chat['u_page']),
             'chat' => "server" . $chat['u_server'] . "/" . $chat['u_chat'],
             'title' => (string)$chat['u_title'],
-            'total' => $counts['total'],
-            'today' => $counts['today'],
-            'online' => self::online((int)$chat['u_server'], $chat['u_chat']),
+            'total' => $counts['total']['all'],
+            'today' => $counts['today']['all'],
+            'online' => self::online($chat['u_server'], $chat['u_chat']),
         ];
     }
 
