@@ -17,7 +17,7 @@ final class MemberPagesTest extends WebTestCase
 
     public static function pages(): array
     {
-        $pages = ['/', 'stats.php', 'stats_special.php', 'codes', 'ucp.php', 'mediadaten', 'topliste', 'anmelden.php'];
+        $pages = ['/', 'stats.php', 'stats_special.php', 'codes', 'ucp', 'mediadaten', 'topliste', 'anmelden.php'];
         return array_combine($pages, array_map(fn ($p) => [$p], $pages));
     }
 
@@ -59,7 +59,7 @@ final class MemberPagesTest extends WebTestCase
 
     public function testProfileValuesAreEscaped(): void
     {
-        $body = $this->browser->get('ucp.php')->body;
+        $body = $this->browser->get('ucp')->body;
         $this->assertStringContainsString('value="Test &amp; Co"', $body);
         $this->assertStringContainsString('Beschreibung &lt;b&gt;fett&lt;/b&gt;', $body);
     }

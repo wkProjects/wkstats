@@ -23,7 +23,7 @@ final class FrontControllerTest extends WebTestCase
 
     public function testOldUrlsRedirect(): void
     {
-        foreach (['impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten', 'codes'] as $page) {
+        foreach (['impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten', 'codes', 'ucp'] as $page) {
             $response = $this->browser->get("$page.php");
             $this->assertSame(301, $response->status, $page);
             $this->assertSame("/$page", $response->header('Location'), $page);

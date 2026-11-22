@@ -45,4 +45,16 @@ final class Session
         }
         return (int)$_SESSION['u_id'];
     }
+
+    /** Log out: empty and destroy the session and remove its cookie(s), so the browser doesn't keep sending a dead ID. */
+    public static function end(): void
+    {
+        self::start();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION = [];
+            session_destroy();
+        }
+        setcookie(session_name(), '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true]);
+        self::deleteLegacyCookie();
+    }
 }

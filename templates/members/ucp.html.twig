@@ -1,0 +1,118 @@
+{% extends 'layout.html.twig' %}
+{% block content %}
+    {% embed '_post.html.twig' %}{% block body %}
+        <h3>Meine Daten bearbeiten</h3>
+        <p>Passe wkstats.de deinen persönlichen Bedürfnissen an, ändere die Details deines Chats oder setze deine Statistik zurück. Klick dazu einfach die entsprechenden Abschnitte an!</p>
+
+        {% if saved %}
+            <p class="ok_text">Neue Daten gespeichert!</p>
+        {% endif %}
+        {% if errors %}
+            <div class="error_text">
+                <p>Deine Änderungen wurden nicht gespeichert:</p>
+                <ul class="form-errors">
+                    {% for message in errors %}<li>{{ message }}</li>{% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form method="post" action="/ucp" class="ucp-form">
+            <details{{ errors.email is defined or errors.newpass1 is defined ? ' open' }}>
+                <summary>Daten</summary>
+                <table class="ucp">
+                    <tr class="hover tab2">
+                        <td class="names"><label for="email">E-Mail:</label></td>
+                        <td class="inputs"><input type="email" name="email" value="{{ values.email }}" id="email" maxlength="{{ maxLength.email }}" autocomplete="email"></td>
+                        <td class="description">Wird nur zum Zurücksetzen eines vergessenen Passworts verwendet. Ohne Adresse geht das nicht.</td>
+                    </tr>
+                    <tr class="hover tab1">
+                        <td class="names"><label for="newpass1">Neues Passwort:</label></td>
+                        <td class="inputs"><input type="password" name="newpass1" id="newpass1" minlength="{{ minPassword }}" autocomplete="new-password"></td>
+                        <td class="description">Wenn du dein Passwort ändern möchtest, gib hier bitte dein neues ein.</td>
+                    </tr>
+                    <tr class="hover tab2">
+                        <td class="names"><label for="newpass2">Passwort bestätigen:</label></td>
+                        <td class="inputs"><input type="password" name="newpass2" id="newpass2" minlength="{{ minPassword }}" autocomplete="new-password"></td>
+                        <td class="description">Um sicher zu sein, dass du dich nicht vertippt hast, bestätige dein Passwort bitte erneut.</td>
+                    </tr>
+                </table>
+            </details>
+
+            <details{{ errors.custom is defined or errors.title is defined or errors.cname is defined or errors.desc is defined ? ' open' }}>
+                <summary>Profileinstellungen</summary>
+                <table class="ucp">
+                    <tr class="hover tab2">
+                        <td class="names"><label for="custom">Eigene Loginseite:</label></td>
+                        <td class="inputs"><input type="url" name="custom" value="{{ values.custom }}" id="custom" maxlength="{{ maxLength.custom }}"></td>
+                        <td class="description">Auf diese Seite leitet dein Link in der Topliste, falls du deinen Chat dort anzeigen lässt. Ansonsten wird die WK-Loginseite genommen.</td>
+                    </tr>
+                    <tr class="hover tab1">
+                        <td class="names"><label for="title">Chat-Titel:</label></td>
+                        <td class="inputs"><input type="text" name="title" value="{{ values.title }}" id="title" maxlength="{{ maxLength.title }}"></td>
+                        <td class="description">Der Chat-Titel wird unter deinem Eintrag in der Topliste angezeigt.</td>
+                    </tr>
+                    <tr class="hover tab2">
+                        <td class="names"><label for="cname">Chat-Name:</label></td>
+                        <td class="inputs"><input type="text" name="cname" value="{{ values.cname }}" id="cname" maxlength="{{ maxLength.cname }}"></td>
+                        <td class="description">Dein Chatname wird auf den Statistik- und Verlaufsgraphiken für deine Homepage angezeigt.</td>
+                    </tr>
+                    <tr class="hover tab1">
+                        <td class="names"><label for="desc">Beschreibung:</label></td>
+                        <td class="inputs"><textarea name="desc" id="desc" maxlength="{{ maxLength.desc }}" data-counter="desc-counter">{{ values.desc }}</textarea></td>
+                        <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br><br>Noch übrig: <strong id="desc-counter">{{ max(0, maxLength.desc - values.desc|length) }}</strong> Zeichen!</td>
+                    </tr>
+                </table>
+            </details>
+
+            <details>
+                <summary>Persönliche Einstellungen</summary>
+                <table class="ucp">
+                    <tr class="hover tab2">
+                        <td class="names"><label for="invisible">Unsichtbar:</label></td>
+                        <td class="inputs"><input type="checkbox" name="invisible" value="1" id="invisible"{{ values.invisible ? ' checked' }}></td>
+                        <td class="description">Wenn du nicht möchtest, dass dein Chat in der Topliste erscheint, aktiviere diesen Haken.</td>
+                    </tr>
+                    <tr class="hover tab1">
+                        <td class="names"><label for="style">Design:</label></td>
+                        <td class="inputs"><select name="style" id="style">
+                            {% for value, name in styles %}
+                                <option value="{{ value }}"{{ value == values.style ? ' selected' }}>{{ name }}</option>
+                            {% endfor %}
+                        </select></td>
+                        <td class="description">Wir bieten dir die Möglichkeit, die Seite deinem individuellen Style anzupassen.</td>
+                    </tr>
+                </table>
+            </details>
+
+            <details{{ errors.reset is defined or errors.del is defined ? ' open' }}>
+                <summary>Mitgliedschaft</summary>
+                <table class="ucp">
+                    <tr class="hover tab2">
+                        <td class="names"><label for="reset1">Statistiken zurücksetzen:</label></td>
+                        <td class="confirm-boxes">
+                            {% for i in 1..3 %}<input type="checkbox" class="cb" name="reset{{ i }}" value="1" id="reset{{ i }}" aria-label="Zurücksetzen bestätigen ({{ i }} von 3)">{% endfor %}
+                        </td>
+                        <td class="description">Wenn du deine Statistik zurücksetzen möchtest, aktiviere die drei Boxen. Wir können dies nicht mehr rückgängig machen!</td>
+                    </tr>
+                    <tr class="hover tab1">
+                        <td class="names"><label for="del1">Mitgliedschaft beenden:</label></td>
+                        <td class="confirm-boxes">
+                            {% for i in 1..3 %}<input type="checkbox" class="cb" name="del{{ i }}" value="1" id="del{{ i }}" aria-label="Löschen bestätigen ({{ i }} von 3)">{% endfor %}
+                        </td>
+                        <td class="description">Um dein Konto zu löschen, aktiviere die drei Boxen. Auch dies können wir nicht rückgängig machen!</td>
+                    </tr>
+                </table>
+            </details>
+
+            <table class="ucp">
+                <tr class="hover tab1 pflicht">
+                        <td class="names"><label for="verify">Altes Passwort:</label></td>
+                        <td class="inputs"><input type="password" name="verify" id="verify" autocomplete="current-password" required></td>
+                        <td class="description">Damit deine Einstellungen wirksam werden, musst du sie mit deinem Passwort bestätigen.</td>
+                    </tr>
+            </table>
+            <p class="center gap"><button type="submit"><img src="/style/images/check.png" alt="">&nbsp;Ja, ich möchte meine Daten ändern.</button></p>
+        </form>
+        <script src="/scripts/ucp.js"></script>
+    {% endblock %}{% endembed %}
+{% endblock %}

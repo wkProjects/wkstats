@@ -41,3 +41,10 @@ label.plain { display: block; font-weight: normal; cursor: default; }
 select.graphic-colour { padding: 3px; width: 250px; }
 .graphic-preview { width: 260px; margin: 1lh auto; }
 .graphic-preview img { width: 250px; height: 100px; }
+/* Profile page (/ucp): collapsible sections instead of the old JS toggles, same grey/black link look */
+.ucp-form summary { cursor: pointer; color: #898989; margin-top: 3px; }
+.ucp-form details[open] > summary { color: #000; }
+table.ucp td { vertical-align: top; }
+table.ucp td.confirm-boxes { text-align: center; width: 200px; }
+.form-errors { text-align: left; margin: 5px auto 0; display: inline-block; }
+div.error_text p { margin: 0; }

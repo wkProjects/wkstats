@@ -7,6 +7,7 @@ use WkStats\Controller\ErrorController;
 use WkStats\Controller\LegalController;
 use WkStats\Controller\MediaController;
 use WkStats\Controller\PasswordController;
+use WkStats\Controller\ProfileController;
 use WkStats\Controller\StartController;
 use WkStats\Controller\ToplistController;
 use WkStats\Http\Router;
@@ -35,7 +36,11 @@ $router = (new Router(fn () => Layout::user() === null ? (new ErrorController())
     ->post('/passwort/{token}', [PasswordController::class, 'reset'])
     ->redirect('/passwort.php', '/passwort')
     ->get('/codes', [CodesController::class, 'show'], login: true)
-    ->redirect('/codes.php', '/codes');
+    ->redirect('/codes.php', '/codes')
+    ->get('/ucp', [ProfileController::class, 'show'], login: true)
+    ->post('/ucp', [ProfileController::class, 'save'], login: true)
+    ->redirect('/ucp.php', '/ucp')
+    ->get('/konto-geloescht', [ProfileController::class, 'deleted']);
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? (new ErrorController())->notFound();

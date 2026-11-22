@@ -2,64 +2,122 @@
 
 namespace WkStats\Tests\Web;
 
+use WkStats\Tests\Support\Response;
 use WkStats\Tests\Support\TestDatabase;
 use WkStats\Tests\Support\WebTestCase;
 
-/** Saving the profile page (ucp.php). */
+/** The profile page (/ucp). */
 final class ProfileTest extends WebTestCase
 {
     protected function setUp(): void
     {
+        TestDatabase::reset();   // the tests change the password, reset the statistics and delete the account
         parent::setUp();
-        $this->browser->login();
+        $this->assertSame(302, $this->browser->login()->status);
     }
 
     /** @param array<string, string> $changes */
-    private function save(array $changes): \WkStats\Tests\Support\Response
+    private function save(array $changes): Response
     {
         $form = ['verify' => TestDatabase::PASSWORD, 'email' => 'tester@example.org', 'custom' => '', 'title' => '', 'cname' => '', 'desc' => '', 'style' => '0'];
-        return $this->browser->post('ucp.php', array_merge($form, $changes));
+        return $this->browser->post('ucp', array_merge($form, $changes));
+    }
+
+    public function testShowsCurrentValues(): void
+    {
+        $response = $this->browser->get('ucp');
+        $this->assertOk($response);
+        $this->assertStringContainsString('value="tester@example.org"', $response->body);
+        $this->assertStringContainsString('value="Test &amp; Co"', $response->body);
+        $this->assertStringContainsString('Beschreibung &lt;b&gt;fett&lt;/b&gt;</textarea>', $response->body);
+        $this->assertStringContainsString('<option value="0" selected>Blau</option>', $response->body);
     }
 
     public function testSave(): void
     {
         $response = $this->save(['title' => 'Neuer <b>Titel</b>', 'custom' => 'https://example.org/chat', 'style' => '2', 'invisible' => '1']);
         $this->assertClean($response);
-        $this->assertSame($this->server->url . 'ucp/success', $response->header('Location'));
+        $this->assertSame(303, $response->status);
+        $this->assertSame('/ucp?gespeichert', $response->header('Location'));
         $row = TestDatabase::row("SELECT u_title, u_page, u_style, u_invisible FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]);
         $this->assertSame(['u_title' => 'Neuer Titel', 'u_page' => 'https://example.org/chat', 'u_style' => 2, 'u_invisible' => 1], $row);
+
+        $page = $this->browser->get('ucp?gespeichert');
+        $this->assertStringContainsString('Neue Daten gespeichert!', $page->body);
+        $this->assertStringContainsString('/style/green_style.css', $page->body, 'new design used right away');
+    }
+
+    public function testChangePassword(): void
+    {
+        $this->assertSame(303, $this->save(['newpass1' => 'neuespasswort', 'newpass2' => 'neuespasswort'])->status);
+        $this->browser->get('_logout.php');
+        $this->assertSame(302, $this->browser->login(TestDatabase::NICK, 'neuespasswort')->status);
     }
 
     public function testRemovingTheMailAddressWorks(): void
     {
-        $this->assertSame($this->server->url . 'ucp/success', $this->save(['email' => ''])->header('Location'));
+        $this->assertSame(303, $this->save(['email' => ''])->status);
+        $this->assertSame('', TestDatabase::row("SELECT u_mail FROM userData WHERE u_id = ?", [TestDatabase::USER_ID])['u_mail']);
     }
 
-    public function testRejectsInvalidInput(): void
+    public function testRejectsInvalidInputAndKeepsIt(): void
     {
-        $this->assertSame($this->server->url . 'ucp/invpass', $this->save(['verify' => 'falsch'])->header('Location'));
-        $this->assertSame($this->server->url . 'ucp/invlogin', $this->save(['custom' => 'javascript:alert(1)'])->header('Location'));
-        $this->assertSame($this->server->url . 'ucp/toolong', $this->save(['cname' => str_repeat('x', 13)])->header('Location'));
-        $this->assertSame($this->server->url . 'ucp/shortpass', $this->save(['newpass1' => 'kurz', 'newpass2' => 'kurz'])->header('Location'));
-        $this->assertSame($this->server->url . 'ucp/diffpass', $this->save(['newpass1' => 'langgenug1', 'newpass2' => 'langgenug2'])->header('Location'));
+        $before = TestDatabase::row("SELECT * FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]);
+
+        $wrongPassword = $this->save(['verify' => 'falsch', 'title' => 'Nicht gespeichert']);
+        $this->assertSame(422, $wrongPassword->status);
+        $this->assertStringContainsString('Das angegebene Passwort ist falsch.', $wrongPassword->body);
+        $this->assertStringContainsString('value="Nicht gespeichert"', $wrongPassword->body, 'input kept');
+
+        $invalid = $this->save(['custom' => 'javascript:alert(1)', 'cname' => str_repeat('x', 13)]);
+        $this->assertSame(422, $invalid->status);
+        $this->assertStringContainsString('Die Loginseiten-URL ist ungültig', $invalid->body);
+        $this->assertStringContainsString('Höchstens 12 Zeichen', $invalid->body);
+        $this->assertStringContainsString('<details open>', $invalid->body, 'section with the error is open');
+
+        $this->assertSame($before, TestDatabase::row("SELECT * FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]), 'nothing saved');
+    }
+
+    public function testMailAddressOfAnotherAccountIsRejected(): void
+    {
+        TestDatabase::pdo()->prepare("UPDATE userData SET u_mail = ? WHERE u_id = ?")->execute(['andere@example.org', TestDatabase::OTHER_USER_ID]);
+        $response = $this->save(['email' => 'andere@example.org']);
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('Diese E-Mail-Adresse wird bereits verwendet.', $response->body);
+    }
+
+    public function testOwnAddressInOtherCaseIsNotTaken(): void
+    {
+        $this->assertSame(303, $this->save(['email' => 'Tester@Example.org'])->status);
     }
 
     public function testResetStatistics(): void
     {
-        $response = $this->save(['reset1' => '1', 'reset2' => '1', 'reset3' => '1']);
-        $this->assertClean($response);
+        $this->assertSame(303, $this->save(['reset1' => '1', 'reset2' => '1', 'reset3' => '1'])->status);
         $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID]));
         $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_user = 'Alice'"), 'nicknames removed');
     }
 
+    public function testDeleteNeedsAllThreeBoxes(): void
+    {
+        $response = $this->save(['del1' => '1', 'del2' => '1']);
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('alle drei Boxen', $response->body);
+        $this->assertNotNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]));
+    }
+
     public function testDeleteAccount(): void
     {
-        $response = $this->save(['del1' => '1', 'del2' => '1', 'del3' => '1']);
-        $this->assertClean($response);
-        $this->assertStringContainsString('Löschung erfolgreich', $response->body);
+        // Other invalid fields don't block the deletion
+        $response = $this->save(['del1' => '1', 'del2' => '1', 'del3' => '1', 'cname' => str_repeat('x', 13)]);
+        $this->assertSame(303, $response->status);
+        $this->assertSame('/konto-geloescht', $response->header('Location'));
         $this->assertNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]));
         $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID]));
         $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_user = 'Alice' OR l_cid = 'testchat'"), 'logins anonymised');
         $this->assertNotNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_u_id = 0 AND l_server = 1"), 'kept for overall statistics');
+
+        $this->assertStringContainsString('Konto gelöscht', $this->browser->get('konto-geloescht')->body);
+        $this->assertSame(403, $this->browser->get('ucp')->status, 'logged out');
     }
 }
