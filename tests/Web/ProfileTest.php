@@ -56,7 +56,7 @@ final class ProfileTest extends WebTestCase
     public function testChangePassword(): void
     {
         $this->assertSame(303, $this->save(['newpass1' => 'neuespasswort', 'newpass2' => 'neuespasswort'])->status);
-        $this->browser->get('logout');
+        $this->browser->logout();
         $this->assertSame(302, $this->browser->login(TestDatabase::NICK, 'neuespasswort')->status);
     }
 

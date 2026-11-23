@@ -97,7 +97,7 @@ final class StatsPageTest extends WebTestCase
 
     public function testOtherChatSeesOnlyItsOwnLogins(): void
     {
-        $this->browser->get('logout');
+        $this->browser->logout();
         $this->assertSame(302, $this->browser->login(TestDatabase::OTHER_NICK, 'anderes123')->status);
         $text = $this->text($this->browser->get('statistik')->body);
         $this->assertStringContainsString('Insgesamt: Logins: 1', $text);

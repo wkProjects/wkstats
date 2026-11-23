@@ -7,7 +7,7 @@ use WkStats\Http\Response;
 use WkStats\Session;
 use WkStats\View;
 
-/** Login box in the sidebar (POST /login) and logout link. */
+/** Login box in the sidebar (POST /login) and logout button (POST /logout). */
 final class AuthController
 {
     public static function login(): Response

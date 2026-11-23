@@ -35,6 +35,12 @@ final class Browser
         return $this->post('login', ['nickname' => $nick, 'password' => $password]);
     }
 
+    /** The logout button in the sidebar */
+    public function logout(): Response
+    {
+        return $this->post('logout', []);
+    }
+
     public function cookie(string $name): ?string
     {
         return $this->cookies[$name] ?? null;

@@ -2,6 +2,7 @@
 
 namespace WkStats\Tests\Web;
 
+use WkStats\Tests\Support\Browser;
 use WkStats\Tests\Support\TestDatabase;
 use WkStats\Tests\Support\WebTestCase;
 
@@ -15,10 +16,40 @@ final class LoginTest extends WebTestCase
         $this->assertSame('/', $response->header('Location'));
         $this->assertNotNull($this->browser->cookie('PHPSESSID'));
 
-        $this->assertStringContainsString('Willkommen ' . TestDatabase::NICK, $this->browser->get('/')->body);
+        $page = $this->browser->get('/')->body;
+        $this->assertStringContainsString('Willkommen ' . TestDatabase::NICK, $page);
+        $this->assertStringContainsString('<form method="post" action="/logout"', $page, 'logout button in the sidebar');
 
-        $this->assertSame(302, $this->browser->get('logout')->status);
+        $this->assertSame(302, $this->browser->logout()->status);
         $this->assertNull($this->browser->cookie('PHPSESSID'));
+        $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body);
+    }
+
+    public function testSessionCookieIsSameSiteLax(): void
+    {
+        $cookies = $this->browser->login()->headers['set-cookie'] ?? [];
+        $session = array_values(array_filter($cookies, fn (string $c): bool => str_starts_with($c, 'PHPSESSID=') && !str_contains($c, 'deleted')));
+        $this->assertNotEmpty($session, 'session cookie set on login');
+        foreach ($session as $cookie) {
+            $this->assertMatchesRegularExpression('/;\s*SameSite=Lax/i', $cookie);
+        }
+    }
+
+    public function testOldLogoutLinkDoesNotLogOut(): void
+    {
+        $this->browser->login();
+        $response = $this->browser->get('logout');
+        $this->assertSame(301, $response->status);
+        $this->assertSame('/', $response->header('Location'));
+        $this->assertStringContainsString('Willkommen ' . TestDatabase::NICK, $this->browser->get('/')->body, 'still logged in');
+    }
+
+    public function testLogoutWithoutSessionCookieSetsNoCookie(): void
+    {
+        // What a POST from another site looks like with a SameSite=Lax cookie: no cookie. Deleting it anyway would log the visitor out.
+        $response = (new Browser($this->server))->logout();
+        $this->assertSame(302, $response->status);
+        $this->assertArrayNotHasKey('set-cookie', $response->headers);
     }
 
     public function testSessionIdChangesOnLogin(): void

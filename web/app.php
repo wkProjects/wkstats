@@ -46,7 +46,7 @@ $router = (new Router(fn () => Layout::user() === null ? View::page('not_logged_
     ->get('/anmelden', RegistrationController::show(...))
     ->post('/anmelden', RegistrationController::register(...))
     ->post('/login', AuthController::login(...))
-    ->get('/logout', AuthController::logout(...))
+    ->post('/logout', AuthController::logout(...))
     // Counting script: the chats have exactly this URL in their announcements
     ->get('/__count.php', CountController::count(...))
     // Embeds: exactly what the old rewrite rules accepted, because the URLs are in the chats' announcements.
@@ -54,7 +54,9 @@ $router = (new Router(fn () => Layout::user() === null ? View::page('not_logged_
     ->getMatching('#^/textausgabe/(?<key>[0-9a-z]{32})/(?<mode>all|reg|guest)(?<today>/today)?#i', EmbedController::text(...))
     // Graphic: case-sensitive, nothing after ".png" (the old rule in graphic/.htaccess)
     ->getMatching('#^/graphic/(?<key>[0-9a-zA-Z]{32})(?:_(?<colour>[a-z]+))?.png$#D', EmbedController::graphic(...))
-    ->redirect('/login', '/');      // the login form is in the sidebar of every page
+    ->redirect('/login', '/')       // the login form is in the sidebar of every page
+    // Logout is a form (POST), so links and images on other sites can't log anyone out; old links just go home
+    ->redirect('/logout', '/');
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? View::page('error.html.twig', [

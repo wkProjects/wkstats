@@ -9,6 +9,9 @@ final class Session
      * Start the session with the same cookie settings everywhere. Different settings in different
      * places create two PHPSESSID cookies (with and without Domain), and PHP then reads the wrong one.
      * With $onlyIfCookie, no session (and no cookie) is created for visitors who don't have one yet.
+     * SameSite=Lax: browsers don't send the cookie with POST requests from other sites, so another site
+     * can't submit the forms (login box, /ucp, logout) as the logged-in chat. Without the attribute, Safari
+     * and Firefox send it.
      */
     public static function start(bool $onlyIfCookie = true): void
     {
@@ -21,6 +24,7 @@ final class Session
             'domain' => '',      // host-only cookie
             'secure' => true,
             'httponly' => true,
+            'samesite' => 'Lax',
         ]);
         session_start();
     }
@@ -32,7 +36,7 @@ final class Session
     public static function deleteLegacyCookie(): void
     {
         if (!empty($_SERVER['SERVER_NAME'])) {
-            setcookie(session_name(), '', ['expires' => 1, 'path' => '/', 'domain' => $_SERVER['SERVER_NAME'], 'secure' => true, 'httponly' => true]);
+            setcookie(session_name(), '', ['expires' => 1, 'path' => '/', 'domain' => $_SERVER['SERVER_NAME'], 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
         }
     }
 
@@ -43,15 +47,20 @@ final class Session
         return empty($_SESSION['u_id']) ? null : (int)$_SESSION['u_id'];
     }
 
-    /** Log out: empty and destroy the session and remove its cookie(s), so the browser doesn't keep sending a dead ID. */
+    /**
+     * Log out: empty and destroy the session and remove its cookie(s), so the browser doesn't keep sending a dead ID.
+     * Does nothing if the request brought no session cookie, e.g. a POST from another site (SameSite=Lax):
+     * deleting the cookie anyway would let any site log visitors out.
+     */
     public static function end(): void
     {
         self::start();
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            $_SESSION = [];
-            session_destroy();
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return;
         }
-        setcookie(session_name(), '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true]);
+        $_SESSION = [];
+        session_destroy();
+        setcookie(session_name(), '', ['expires' => 1, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
         self::deleteLegacyCookie();
     }
 }
