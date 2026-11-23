@@ -22,16 +22,29 @@ final class Mail
         };
     }
 
+    private static ?Mailer $mailer = null;
+
     /** Send a plain-text mail. Throws on failure (Symfony Mailer exceptions). */
     public static function send(string $to, string $subject, string $text): void
     {
-        $mailer = new Mailer(Transport::fromDsn($_ENV['MAILER_DSN']));
-        $mailer->send(
+        self::mailer()->send(
             (new Email())
                 ->from(new Address("system@wkstats.de", "wkStats"))
                 ->to($to)
                 ->subject($subject)
                 ->text($text)
         );
+    }
+
+    /**
+     * One mailer per process: cron/password_resets.php sends a batch of mails over the same SMTP connection
+     * instead of connecting (and logging in) again for every mail. Created on the first mail, so pages that
+     * send none need no MAILER_DSN.
+     */
+    private static function mailer(): Mailer
+    {
+        return self::$mailer ??= new Mailer(Transport::fromDsn(
+            (string)($_ENV['MAILER_DSN'] ?? '') ?: throw new \RuntimeException('MAILER_DSN is not set'),
+        ));
     }
 }
