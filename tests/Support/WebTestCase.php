@@ -12,6 +12,7 @@ abstract class WebTestCase extends TestCase
 {
     protected WebServer $server;
     protected Browser $browser;
+    private string $zone;
 
     public static function setUpBeforeClass(): void
     {
@@ -20,6 +21,10 @@ abstract class WebTestCase extends TestCase
 
     protected function setUp(): void
     {
+        // The pages run in German time (bootstrap.php); expected dates in the tests (date('j'), "today",
+        // datetime-local values) must too, or they are off by a day between 22:00/23:00 and midnight UTC.
+        $this->zone = date_default_timezone_get();
+        date_default_timezone_set('Europe/Berlin');
         $this->server = WebServer::get();
         $this->server->newErrors();   // ignore anything from before this test
         $this->browser = new Browser($this->server);
@@ -27,6 +32,7 @@ abstract class WebTestCase extends TestCase
 
     protected function tearDown(): void
     {
+        date_default_timezone_set($this->zone);
         $errors = $this->server->newErrors();
         $this->assertSame('', $errors, "PHP logged errors during this test:\n$errors");
     }
