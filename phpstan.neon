@@ -4,6 +4,7 @@ parameters:
     phpVersion: 80500
     paths:
         - bootstrap.php
+        - bin/console
         - src
         - web
         - tests

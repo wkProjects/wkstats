@@ -2,11 +2,16 @@
 // Loaded first by every page and cron script: autoloader, configuration, security headers, time zone.
 // Lives outside the web root on purpose; classes are in src/ (namespace WkStats, PSR-4 via Composer).
 
+use Symfony\Component\Dotenv\Dotenv;
 use WkStats\Url;
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-Dotenv\Dotenv::createImmutable(__DIR__)->safeLoad();
+// Local configuration (.env.example). Variables the environment already has win (container, test server);
+// the Docker image has no .env and gets everything from the environment.
+if (is_file(__DIR__ . '/.env')) {
+    (new Dotenv())->load(__DIR__ . '/.env');
+}
 
 // Stack traces in logs must not contain function arguments (query parameters, passwords)
 ini_set('zend.exception_ignore_args', '1');

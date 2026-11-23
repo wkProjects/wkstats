@@ -2,7 +2,7 @@
 
 namespace WkStats;
 
-/** "Chat der Woche" box on the start page (chosen by cron/chatderwoche.php into table cotd). */
+/** "Chat der Woche" box on the start page (chosen by cron:chatderwoche into table cotd). */
 final class FeaturedChat
 {
     /**

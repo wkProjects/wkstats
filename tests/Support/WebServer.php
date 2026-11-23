@@ -92,11 +92,12 @@ final class WebServer
     /**
      * Run a script (path relative to the project root) with the PHP CLI in the test environment.
      *
+     * @param list<string> $args
      * @return array{0: int, 1: string} exit code, output (stdout and stderr)
      */
-    public function runCli(string $script): array
+    public function runCli(string $script, array $args = []): array
     {
-        $cmd = [PHP_BINARY, ...$this->phpSettings, "{$this->root}/$script"];
+        $cmd = [PHP_BINARY, ...$this->phpSettings, "{$this->root}/$script", ...$args];
         $process = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root, $this->env);
         $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
         return [proc_close($process), $output];

@@ -2,8 +2,12 @@
 
 namespace WkStats;
 
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
 /**
- * Requests from our server to Webkicks: does a chat exist (registration, cron/cleanup_chats.php), how many
+ * Requests from our server to Webkicks: does a chat exist (registration, cron:cleanup-chats), how many
  * users are online (chat of the week). Links for visitors always point to the real Webkicks; only these
  * server-side requests go to WEBKICKS_FETCH_URL if it is set (the tests point it at a fake, see
  * tests/Support/router.php), with "{server}" replaced by the server number.
@@ -14,6 +18,8 @@ final class Webkicks
     public const SERVERS = [1, 2, 3, 4];
 
     private const DEFAULT_URL = 'https://server{server}.webkicks.de/';
+
+    private static ?HttpClientInterface $client = null;
 
     /** Regex character class for the server number in a chat address, e.g. "[1234]" */
     public static function serverPattern(): string
@@ -30,21 +36,21 @@ final class Webkicks
 
     /**
      * GET with redirects. Returns the status of the last response (0 on a network error or timeout) and the body.
+     * $timeout limits the whole request, connecting and redirects included, so a page waits at most that long.
      *
      * @return array{status: int, body: string}
      */
-    public static function get(string $url, int $timeout): array
+    public static function get(string $url, float $timeout): array
     {
-        $context = stream_context_create(['http' => ['timeout' => $timeout, 'ignore_errors' => true]]);
-        $body = @file_get_contents($url, false, $context);
-        $status = 0;
-        foreach (http_get_last_response_headers() ?? [] as $header) {
-            // After redirects there are several status lines; the last one counts
-            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $header, $m)) {
-                $status = (int)$m[1];
-            }
+        // One client per process: cron:cleanup-chats asks about every chat and can reuse connections
+        self::$client ??= HttpClient::create();
+        try {
+            $response = self::$client->request('GET', $url, ['timeout' => $timeout, 'max_duration' => $timeout]);
+            // false: 4xx/5xx are answers too (404 = chat doesn't exist), not exceptions
+            return ['status' => $response->getStatusCode(), 'body' => $response->getContent(false)];
+        } catch (TransportExceptionInterface) {
+            return ['status' => 0, 'body' => ''];
         }
-        return ['status' => $body === false ? 0 : $status, 'body' => (string)$body];
     }
 
     /**
@@ -53,7 +59,7 @@ final class Webkicks
      *
      * @return 'ok'|'missing'|'locked'|'unknown'
      */
-    public static function chatState(int $server, string $chat, int $timeout = 5): string
+    public static function chatState(int $server, string $chat, float $timeout = 5): string
     {
         return self::state(self::get(self::fetchUrl($server, $chat), $timeout));
     }

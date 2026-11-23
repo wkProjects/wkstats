@@ -10,7 +10,7 @@ use WkStats\View;
 /**
  * Password reset in two steps:
  *  1. /passwort          – request a link by nickname or e-mail address. The request only goes into the
- *                          `resetRequests` queue; cron/password_resets.php looks up the account and sends
+ *                          `resetRequests` queue; cron:password-resets looks up the account and sends
  *                          the mail. So the page does the same work whether an account exists or not.
  *  2. /passwort/{token}  – set a new password via the link from the mail.
  * Only the SHA-256 hash of the token is stored; the link is valid for one hour and works once.

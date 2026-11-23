@@ -37,7 +37,7 @@ final class Mail
     }
 
     /**
-     * One mailer per process: cron/password_resets.php sends a batch of mails over the same SMTP connection
+     * One mailer per process: cron:password-resets sends a batch of mails over the same SMTP connection
      * instead of connecting (and logging in) again for every mail. Created on the first mail, so pages that
      * send none need no MAILER_DSN.
      */

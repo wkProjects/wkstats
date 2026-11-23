@@ -1,0 +1,7 @@
+#!/usr/bin/env php
+<?php
+// Command line of the site: the cron jobs. "bin/console list" shows them, "bin/console help <command>" the options.
+
+require_once __DIR__ . '/../bootstrap.php';
+
+exit(WkStats\Console::application()->run());

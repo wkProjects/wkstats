@@ -60,12 +60,12 @@ abstract class WebTestCase extends TestCase
         );
     }
 
-    /** Run a cron script with the PHP CLI (as production does) and fail on a non-zero exit code or PHP errors. */
-    protected function runCron(string $script): string
+    /** Run a cron job with bin/console (as production does) and fail on a non-zero exit code or PHP errors. */
+    protected function runCron(string $command, string ...$args): string
     {
-        [$exit, $output] = $this->server->runCli("web/cron/$script");
-        $this->assertSame(0, $exit, "Exit code of $script, output:\n$output");
-        $this->assertNoPhpErrors($output, $script);
+        [$exit, $output] = $this->server->runCli('bin/console', [$command, ...$args]);
+        $this->assertSame(0, $exit, "Exit code of $command, output:\n$output");
+        $this->assertNoPhpErrors($output, $command);
         return $output;
     }
 }

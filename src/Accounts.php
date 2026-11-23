@@ -55,7 +55,7 @@ final class Accounts
         Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_user`='' WHERE `l_u_id`=?", [$id]);
     }
 
-    /** Delete an account and anonymise its logins, in one transaction. Used by the UCP and cron/cleanup_chats.php. */
+    /** Delete an account and anonymise its logins, in one transaction. Used by the UCP and cron:cleanup-chats. */
     public static function delete(int $id): void
     {
         Database::transaction(function () use ($id) {

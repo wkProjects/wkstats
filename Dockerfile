@@ -16,6 +16,7 @@ FROM ghcr.io/wkprojects/docker-php-runtime:main
 COPY --from=builder /app/vendor /var/www/vendor
 COPY src /var/www/src
 COPY bootstrap.php /var/www/bootstrap.php
+COPY bin /var/www/bin
 COPY templates /var/www/templates
 COPY resources /var/www/resources
 COPY web /var/www/html
