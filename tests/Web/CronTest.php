@@ -4,7 +4,6 @@ namespace WkStats\Tests\Web;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use WkStats\Tests\Support\TestDatabase;
-use WkStats\Tests\Support\WebServer;
 use WkStats\Tests\Support\WebTestCase;
 
 /**
@@ -76,18 +75,5 @@ final class CronTest extends WebTestCase
         } finally {
             TestDatabase::reset();
         }
-    }
-
-    public function testOldScriptPathsStillRunTheJobs(): void
-    {
-        // Existing crontab lines ("php web/cron/<script>.php --option") keep working
-        [$exit, $output] = $this->server->runCli('web/cron/cleanup_chats.php', ['--dry-run']);
-        $this->assertSame(0, $exit, $output);
-
-        // Over HTTP with the token: the command's output as text
-        $response = $this->browser->get('cron/chatderwoche.php', ['X-Cron-Token' => WebServer::CRON_TOKEN]);
-        $this->assertOk($response);
-        $this->assertStringStartsWith('text/plain', (string)$response->header('Content-Type'));
-        $this->assertStringContainsString('Chat der Woche gewählt.', $response->body);
     }
 }

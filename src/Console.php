@@ -7,7 +7,7 @@ use WkStats\Command\ChatOfTheWeekCommand;
 use WkStats\Command\CleanupChatsCommand;
 use WkStats\Command\PasswordResetsCommand;
 
-/** The commands of bin/console: the cron jobs. web/cron/*.php runs the same commands over HTTP (Cron::run()). */
+/** The commands of bin/console: the cron jobs (scheduled tasks in Coolify, e.g. "php /var/www/bin/console cron:password-resets"). */
 final class Console
 {
     public static function application(App $app): Application

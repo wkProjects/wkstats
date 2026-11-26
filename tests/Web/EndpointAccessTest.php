@@ -2,10 +2,9 @@
 
 namespace WkStats\Tests\Web;
 
-use WkStats\Tests\Support\WebServer;
 use WkStats\Tests\Support\WebTestCase;
 
-/** Endpoints that must refuse requests: removed scripts, cron without token. */
+/** Endpoints that must refuse requests: removed scripts. */
 final class EndpointAccessTest extends WebTestCase
 {
     public function testLoginLookupIsGone(): void
@@ -15,10 +14,13 @@ final class EndpointAccessTest extends WebTestCase
         $this->assertSame(404, $this->browser->post('scripts/showlogin.php', ['lid' => '1'])->status);
     }
 
-    public function testCronNeedsToken(): void
+    public function testCronScriptsAreGone(): void
     {
-        $this->assertSame(403, $this->browser->get('cron/password_resets.php')->status);
-        $this->assertSame(403, $this->browser->get('cron/password_resets.php', ['X-Cron-Token' => 'wrong'])->status);
-        $this->assertOk($this->browser->get('cron/password_resets.php', ['X-Cron-Token' => WebServer::CRON_TOKEN]));
+        // The jobs run as bin/console commands only (scheduled tasks), never over HTTP
+        foreach (['chatderwoche', 'cleanup_chats', 'password_resets'] as $script) {
+            $response = $this->browser->get("cron/$script.php", ['X-Cron-Token' => 'anything']);
+            $this->assertClean($response, $script);
+            $this->assertSame(404, $response->status, $script);
+        }
     }
 }

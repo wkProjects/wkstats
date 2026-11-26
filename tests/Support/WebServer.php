@@ -10,8 +10,6 @@ namespace WkStats\Tests\Support;
  */
 final class WebServer
 {
-    public const CRON_TOKEN = 'test-cron-token';
-
     private static ?self $instance = null;
 
     /** @var resource */
@@ -56,7 +54,6 @@ final class WebServer
             'DB_SSL' => '0',
             'MAILER_DSN' => 'null://null',
             'COUNTING' => '1',
-            'CRON_TOKEN' => self::CRON_TOKEN,
             'COOLIFY_URL' => $this->url,
             // Fake Webkicks in tests/Support/router.php instead of the real servers
             'WEBKICKS_FETCH_URL' => $this->url . '__webkicks/{server}/',
