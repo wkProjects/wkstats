@@ -21,7 +21,7 @@ jobs:
 
     services:
       mariadb:
-        # Same major/minor version as production; pinned by digest (update together with the tag)
+        # Same major/minor version as production and DDEV; pinned by digest (update together with the tag)
         image: mariadb:12.3@sha256:4aaf88b3106382c8c18e49f0cec60267be618fc22f858c4503afb2a2555afed3
         env:
           MARIADB_ROOT_PASSWORD: root

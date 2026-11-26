@@ -1,32 +1,31 @@
 <?php
 
+/*
+ * Router script of PHP's built-in test server (see WebServer): the fake Webkicks, static files, and
+ * everything else through the front controller like web/.htaccess.
+ */
+
 declare(strict_types=1);
 
-// Router script for PHP's built-in test server: mirrors the front controller fallback of web/.htaccess.
+use WkStats\Tests\Support\FakeWebkicks;
 
-$path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-// Fake Webkicks for the server-side lookups (WEBKICKS_FETCH_URL in WebServer.php), so tests need no network:
-// /__webkicks/{server}/{chat}[/active/text]. Chats named "gibtsnicht…" don't exist, "gesperrt…" are blocked,
-// every other chat exists and has nobody online.
-if (preg_match('#^/__webkicks/\d/([^/]+)(/active/text)?/?$#', $path, $m)) {
-    $chat = rawurldecode($m[1]);
-    if (str_starts_with($chat, 'gibtsnicht')) {
-        http_response_code(404);
-        echo 'Not Found';
-    } elseif (!empty($m[2])) {
-        echo 'Ungültiger Chatname';
-    } else {
-        echo str_starts_with($chat, 'gesperrt') ? 'Chat gesperrt.' : "<title>$chat</title>";
-    }
+if (preg_match('#^/__webkicks/\d(/.*)$#', $path, $m) === 1) {
+    require dirname(__DIR__, 2) . '/vendor/autoload.php';
+    [$status, $type, $body] = FakeWebkicks::handle($method, $m[1], $_POST);
+    http_response_code($status);
+    header("Content-Type: {$type}");
+    echo $method === 'HEAD' ? '' : $body;
     return true;
 }
 
-// Existing files are served as usual, everything else goes to the front controller (fallback rule in web/.htaccess)
+// existing files are served as usual, everything else goes to the front controller (fallback rule in web/.htaccess)
 $file = $_SERVER['DOCUMENT_ROOT'] . $path;
 if ($path !== '/' && !str_contains($path, '..') && is_file($file)) {
     return false;
 }
-$_SERVER['SCRIPT_NAME'] = '/index.php';
-require $_SERVER['DOCUMENT_ROOT'] . '/index.php';
+
+require dirname(__DIR__, 2) . '/web/index.php';
 return true;

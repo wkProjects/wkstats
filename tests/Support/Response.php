@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace WkStats\Tests\Support;
 
-final class Response
+final readonly class Response
 {
     /** @param array<string, list<string>> $headers lower-case names */
     public function __construct(
-        public readonly int $status,
-        public readonly array $headers,
-        public readonly string $body,
+        public int $status,
+        public array $headers,
+        public string $body,
     ) {
     }
 

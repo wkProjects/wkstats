@@ -25,12 +25,12 @@ final class CronTest extends WebTestCase
     public function testRunsCleanly(string $command): void
     {
         // cleanup-chats only as a dry run: a real run would write to log/ of the project
-        $this->runCron($command, ...($command === 'cron:cleanup-chats' ? ['--dry-run'] : []));
+        $this->runConsole($command, ...($command === 'cron:cleanup-chats' ? ['--dry-run'] : []));
     }
 
     public function testListsTheCronJobs(): void
     {
-        $output = $this->runCron('list');
+        $output = $this->runConsole('list');
         foreach (array_keys(self::commands()) as $command) {
             $this->assertStringContainsString($command, $output);
         }
@@ -38,7 +38,7 @@ final class CronTest extends WebTestCase
 
     public function testChatOfTheWeekIsChosen(): void
     {
-        $this->assertStringContainsString('Chat der Woche gewählt.', $this->runCron('cron:chatderwoche'));
+        $this->assertStringContainsString('Chat der Woche gewählt.', $this->runConsole('cron:chatderwoche'));
         $this->assertNotNull(TestDatabase::row("SELECT c_u_id FROM cotd WHERE c_time > UNIX_TIMESTAMP() - 60"));
     }
 
@@ -46,7 +46,7 @@ final class CronTest extends WebTestCase
     {
         TestDatabase::reset();
         TestDatabase::pdo()->exec("DELETE FROM logins; DELETE FROM cotd");
-        $this->runCron('cron:chatderwoche');
+        $this->runConsole('cron:chatderwoche');
         $this->assertNull(TestDatabase::row("SELECT c_u_id FROM cotd"));
         TestDatabase::reset();
     }
@@ -60,20 +60,22 @@ final class CronTest extends WebTestCase
         TestDatabase::pdo()->exec("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_valid) VALUES (903, 3, 'gibtsnichtaktiv', 'Dora', 0, 1)");
 
         try {
-            $output = $this->runCron('cron:cleanup-chats', '--dry-run');
+            $output = $this->runConsole('cron:cleanup-chats', '--dry-run');
             $this->assertMatchesRegularExpression('#\[dry-run\] würde löschen: \S+/gibtsnichtmehr \(404\) \(u_id 901\)#', $output);
             $this->assertMatchesRegularExpression('#\[dry-run\] würde löschen: \S+/gesperrtchat \(gesperrt\) \(u_id 902\)#', $output);
             $this->assertStringContainsString('übersprungen, 404, aber Logins in den letzten 30 Tagen', $output, 'recent logins protect a chat');
             $this->assertStringNotContainsString('testchat', $output, 'existing chats are not mentioned');
+            // bin/console runs without $_ENV, like in production: WEBKICKS_FETCH_URL must still be used
+            $this->assertStringNotContainsString('webkicks.de', $output, 'only the fake Webkicks is asked');
             $this->assertSame(5, (int)TestDatabase::value("SELECT COUNT(*) AS n FROM userData"), 'nothing deleted');
 
             // --expect that doesn't match: aborted, exit code 1
-            [$exit, $output] = $this->server->runCli('bin/console', ['cron:cleanup-chats', '--dry-run', '--expect=5']);
+            [$exit, $output] = $this->server->runConsole('cron:cleanup-chats', '--dry-run', '--expect=5');
             $this->assertSame(1, $exit, $output);
             $this->assertStringContainsString('ABGEBROCHEN, nichts gelöscht: 2 Chats wären gelöscht worden, erwartet waren 5', $output);
 
             // Option values are checked by the console
-            [$exit, $output] = $this->server->runCli('bin/console', ['cron:cleanup-chats', '--dry-run', '--expect=zwei']);
+            [$exit, $output] = $this->server->runConsole('cron:cleanup-chats', '--dry-run', '--expect=zwei');
             $this->assertNotSame(0, $exit, $output);
         } finally {
             TestDatabase::reset();

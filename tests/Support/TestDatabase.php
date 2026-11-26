@@ -26,6 +26,8 @@ final class TestDatabase
             self::$pdo = new PDO("mysql:host={$db['host']};port={$db['port']};charset=utf8mb4", $db['user'], $db['pass'], [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                // like the application (Database): timestamps in the tests' SQL are UTC
+                \Pdo\Mysql::ATTR_INIT_COMMAND => "SET time_zone = '+00:00'",
             ]);
         }
         return self::$pdo;
@@ -35,12 +37,45 @@ final class TestDatabase
     {
         $name = TestEnv::database()['name'];
         $pdo = self::pdo();
-        $pdo->exec("DROP DATABASE IF EXISTS `$name`");
-        $pdo->exec("CREATE DATABASE `$name` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
-        $pdo->exec("USE `$name`");
-        // The whole dump in one go: pdo_mysql runs multiple statements and throws on an error in any of them
-        $pdo->exec((string)file_get_contents(dirname(__DIR__, 2) . '/schema.sql'));
+        $pdo->exec("DROP DATABASE IF EXISTS `{$name}`");
+        $pdo->exec("CREATE DATABASE `{$name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
+        $pdo->exec("USE `{$name}`");
+        // the whole dump in one go: pdo_mysql runs multiple statements and throws on an error in any of them
+        $pdo->exec((string) file_get_contents(dirname(__DIR__, 2) . '/schema.sql'));
         self::seed($pdo);
+    }
+
+    /**
+     * The first row, or null if there is none.
+     *
+     * @param list<mixed> $params
+     * @return array<string, mixed>|null
+     */
+    public static function row(string $sql, array $params = []): ?array
+    {
+        $row = self::query($sql, $params)->fetch();
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * The first column of the first row, or null if there is no row (e.g. a COUNT(*)).
+     *
+     * @param list<mixed> $params
+     */
+    public static function value(string $sql, array $params = []): mixed
+    {
+        $value = self::query($sql, $params)->fetchColumn();
+        return $value === false ? null : $value;
+    }
+
+    /**
+     * A statement without result (INSERT, UPDATE, DELETE).
+     *
+     * @param list<mixed> $params
+     */
+    public static function run(string $sql, array $params = []): void
+    {
+        self::query($sql, $params);
     }
 
     private static function seed(PDO $pdo): void
@@ -71,35 +106,11 @@ final class TestDatabase
             ->execute([self::USER_ID, $now - 3600, 'Testnews', "Erste Zeile :-)\n[url=https://example.org]Link[/url]"]);
     }
 
-    /**
-     * The first row, or null if there is none.
-     *
-     * @param list<mixed> $params
-     * @return array<string, mixed>|null
-     */
-    public static function row(string $sql, array $params = []): ?array
-    {
-        $row = self::query($sql, $params)->fetch();
-        return is_array($row) ? $row : null;
-    }
-
-    /**
-     * The first column of the first row, or null if there is no row (e.g. a COUNT(*)).
-     *
-     * @param list<mixed> $params
-     */
-    public static function value(string $sql, array $params = []): mixed
-    {
-        $value = self::query($sql, $params)->fetchColumn();
-        return $value === false ? null : $value;
-    }
-
     /** @param list<mixed> $params */
     private static function query(string $sql, array $params): \PDOStatement
     {
-        self::pdo()->exec("USE `" . TestEnv::database()['name'] . "`");
-        $stmt = self::pdo()->prepare($sql);
-        $stmt->execute($params);
-        return $stmt;
+        $statement = self::pdo()->prepare($sql);
+        $statement->execute($params);
+        return $statement;
     }
 }

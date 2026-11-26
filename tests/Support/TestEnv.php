@@ -12,11 +12,11 @@ final class TestEnv
     {
         $name = getenv('TEST_DB_NAME') ?: 'wkstats_test';
         if (!str_ends_with($name, '_test')) {
-            throw new \RuntimeException("TEST_DB_NAME must end with _test, got '$name' (the tests drop and recreate it)");
+            throw new \RuntimeException("TEST_DB_NAME must end with _test, got '{$name}' (the tests drop and recreate it)");
         }
         return [
             'host' => getenv('TEST_DB_HOST') ?: 'db',
-            'port' => (int)(getenv('TEST_DB_PORT') ?: 3306),
+            'port' => (int) (getenv('TEST_DB_PORT') ?: 3306),
             'user' => getenv('TEST_DB_USER') ?: 'root',
             'pass' => getenv('TEST_DB_PASS') ?: 'root',
             'name' => $name,

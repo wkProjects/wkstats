@@ -12,7 +12,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  * Requests from our server to Webkicks: does a chat exist (registration, cron:cleanup-chats), how many
  * users are online (chat of the week). Links for visitors always point to the real Webkicks; only these
  * server-side requests go to WEBKICKS_FETCH_URL if it is set (the tests point it at a fake, see
- * tests/Support/router.php), with "{server}" replaced by the server number.
+ * tests/Support/FakeWebkicks.php), with "{server}" replaced by the server number.
  */
 final class Webkicks
 {
@@ -32,7 +32,10 @@ final class Webkicks
     /** Address of a chat (or a page below it, e.g. "active/text") for a request from our server. */
     public static function fetchUrl(int $server, string $chat, string $path = ''): string
     {
-        $base = ($_ENV['WEBKICKS_FETCH_URL'] ?? '') !== '' ? $_ENV['WEBKICKS_FETCH_URL'] : self::DEFAULT_URL;
+        // The real environment first: the PHP CLI often has no $_ENV (variables_order without "E"), and the tests
+        // must never reach the real Webkicks because of that. $_ENV for a local .env.
+        $configured = getenv('WEBKICKS_FETCH_URL') ?: ($_ENV['WEBKICKS_FETCH_URL'] ?? '');
+        $base = is_string($configured) && $configured !== '' ? $configured : self::DEFAULT_URL;
         return str_replace('{server}', (string)$server, $base) . rawurlencode($chat) . ($path === '' ? '' : "/$path");
     }
 

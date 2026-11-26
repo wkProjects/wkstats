@@ -21,7 +21,7 @@ final class PasswordResetTest extends WebTestCase
         $this->assertStringContainsString('Falls ein Account', $sent->body);
         $this->assertStringNotContainsString('<form method="post" action="/passwort">', $sent->body);
 
-        $this->runCron('cron:password-resets');
+        $this->runConsole('cron:password-resets');
         $this->assertNull(TestDatabase::row("SELECT r_id FROM resetRequests"));
         $this->assertNotNull(TestDatabase::row("SELECT u_reset_hash FROM userData WHERE u_id = ? AND u_reset_hash IS NOT NULL", [TestDatabase::USER_ID]));
     }

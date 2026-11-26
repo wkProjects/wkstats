@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Base class for tests against the running pages. The database is recreated once per test class.
- * Every response is checked for PHP errors in the output and in the server's error log.
+ * Every response is checked for PHP errors in the output, every test for errors in the server's error log.
  */
 abstract class WebTestCase extends TestCase
 {
@@ -36,21 +36,37 @@ abstract class WebTestCase extends TestCase
     {
         date_default_timezone_set($this->zone);
         $errors = $this->server->newErrors();
-        $this->assertSame('', $errors, "PHP logged errors during this test:\n$errors");
+        $this->assertSame('', $errors, "PHP logged errors during this test:\n{$errors}");
     }
 
-    /** Fail on PHP errors/warnings in the output and on the generic error page of bootstrap.php. */
+    /** Fails on PHP errors/warnings in the output, the error page of bootstrap.php and server errors. */
     protected function assertClean(Response $response, string $what = ''): void
     {
         $this->assertNoPhpErrors($response->body, $what);
-        $this->assertStringNotContainsString('<!-- uncaught-error -->', $response->body, "Error page of bootstrap.php $what");
-        $this->assertLessThan(500, $response->status, "Server error $what");
+        $this->assertStringNotContainsString('<!-- uncaught-error -->', $response->body, "Error page of bootstrap.php {$what}");
+        $this->assertLessThan(500, $response->status, "Server error {$what}");
     }
 
     protected function assertOk(Response $response, string $what = ''): void
     {
         $this->assertClean($response, $what);
-        $this->assertSame(200, $response->status, "Status $what");
+        $this->assertSame(200, $response->status, "Status {$what}");
+    }
+
+    protected function assertRedirect(Response $response, string $location, string $what = ''): void
+    {
+        $this->assertClean($response, $what);
+        $this->assertSame(302, $response->status, "Status {$what}");
+        $this->assertSame($location, $response->header('Location'), "Location {$what}");
+    }
+
+    /** Runs a console command (bin/console, as production does) and fails on a non-zero exit code or PHP errors. */
+    protected function runConsole(string ...$arguments): string
+    {
+        [$exit, $output] = $this->server->runConsole(...$arguments);
+        $this->assertSame(0, $exit, "Exit code of bin/console {$arguments[0]}, output:\n{$output}");
+        $this->assertNoPhpErrors($output, "bin/console {$arguments[0]}");
+        return $output;
     }
 
     private function assertNoPhpErrors(string $output, string $what): void
@@ -58,16 +74,7 @@ abstract class WebTestCase extends TestCase
         $this->assertDoesNotMatchRegularExpression(
             '/\b(Fatal error|Warning|Notice|Deprecated|Parse error|Uncaught)\b.*? in .*? on line \d+/',
             $output,
-            "PHP error in the output $what"
+            "PHP error in the output {$what}",
         );
-    }
-
-    /** Run a cron job with bin/console (as production does) and fail on a non-zero exit code or PHP errors. */
-    protected function runCron(string $command, string ...$args): string
-    {
-        [$exit, $output] = $this->server->runCli('bin/console', [$command, ...array_values($args)]);
-        $this->assertSame(0, $exit, "Exit code of $command, output:\n$output");
-        $this->assertNoPhpErrors($output, $command);
-        return $output;
     }
 }
