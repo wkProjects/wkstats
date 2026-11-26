@@ -20,7 +20,20 @@ final class ProfileTest extends WebTestCase
     private function save(array $changes): Response
     {
         $form = ['verify' => TestDatabase::PASSWORD, 'email' => 'tester@example.org', 'custom' => '', 'title' => '', 'cname' => '', 'desc' => '', 'style' => '0'];
-        return $this->browser->post('ucp', array_merge($form, $changes));
+        return $this->browser->submit('ucp', array_merge($form, $changes));
+    }
+
+    public function testSaveNeedsCsrfToken(): void
+    {
+        $before = TestDatabase::row("SELECT * FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]);
+        $form = ['verify' => TestDatabase::PASSWORD, 'email' => 'neu@example.org', 'custom' => '', 'title' => 'Neu', 'cname' => '', 'desc' => '', 'style' => '0'];
+        foreach ([[], ['token' => 'falsch'], ['token' => ['x']]] as $token) {
+            $response = $this->browser->post('ucp', $form + $token);
+            $this->assertClean($response);
+            $this->assertSame(403, $response->status);
+            $this->assertStringContainsString('Ungültige Anfrage', $response->body);
+        }
+        $this->assertSame($before, TestDatabase::row("SELECT * FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]), 'nothing saved');
     }
 
     public function testShowsCurrentValues(): void

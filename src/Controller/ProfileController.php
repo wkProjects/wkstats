@@ -11,8 +11,8 @@ use WkStats\Session;
 
 /**
  * /ucp: change e-mail address, password, profile, design and toplist visibility, reset the statistics or
- * delete the account. Members only. Every change needs the current password (that is also what protects
- * the form against cross-site requests). Errors show the form again with the entered values (422);
+ * delete the account. Members only. Every change needs the current password and the session's CSRF token
+ * (checked in web/index.php). Errors show the form again with the entered values (422);
  * after saving, a 303 redirect to /ucp?gespeichert, so reloading doesn't submit again.
  */
 final class ProfileController extends Controller

@@ -19,7 +19,9 @@ use WkStats\Http\Router;
 /*
  * All URLs of the site: controller methods ([Controller::class, 'method'], see src/Controller).
  * Placeholders ({token}) and named groups of getMatching() are passed to the method as named arguments.
- * Routes with login: true are for logged-in chats: visitors get the "not logged in" page (see web/index.php).
+ * Routes with login: true are for logged-in chats: visitors get the "not logged in" page, POST requests need
+ * the session's CSRF token (see web/index.php). The other forms (login box, logout, password reset,
+ * registration) run without a session, so they have no token.
  */
 return static function (Router $router): void {
     $router

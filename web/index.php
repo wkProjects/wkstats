@@ -8,14 +8,22 @@ declare(strict_types=1);
 use WkStats\App;
 use WkStats\Http\Response;
 use WkStats\Http\Router;
+use WkStats\Session;
 
 /** @var App $app */
 $app = require __DIR__ . '/../bootstrap.php';
 
 $router = new Router(
     static fn (string $class): object => new $class($app),
-    // Routes with login: true answer visitors with the "not logged in" page instead of running the controller
-    static fn (string $method): ?Response => $app->user() === null ? $app->view()->page('not_logged_in.html.twig', [], 403) : null,
+    // Routes with login: true: forms need the session's CSRF token, visitors get the "not logged in" page
+    static fn (string $method): ?Response => match (true) {
+        $method === 'POST' && !Session::isValidCsrfToken($_POST['token'] ?? null) => $app->view()->page('error.html.twig', [
+            'heading' => 'Ungültige Anfrage',
+            'message' => 'Die Anfrage konnte nicht überprüft werden, eventuell ist deine Sitzung abgelaufen. Bitte lade die Seite neu und versuche es erneut.',
+        ], 403),
+        $app->user() === null => $app->view()->page('not_logged_in.html.twig', [], 403),
+        default => null,
+    },
 );
 (require __DIR__ . '/../config/routes.php')($router);
 
