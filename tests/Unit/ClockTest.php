@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;

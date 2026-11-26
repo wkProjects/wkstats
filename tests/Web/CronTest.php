@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Web;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -12,6 +14,7 @@ use WkStats\Tests\Support\WebTestCase;
  */
 final class CronTest extends WebTestCase
 {
+    /** @return array<string, array{string}> */
     public static function commands(): array
     {
         $commands = ['cron:chatderwoche', 'cron:password-resets', 'cron:cleanup-chats'];
@@ -62,7 +65,7 @@ final class CronTest extends WebTestCase
             $this->assertMatchesRegularExpression('#\[dry-run\] würde löschen: \S+/gesperrtchat \(gesperrt\) \(u_id 902\)#', $output);
             $this->assertStringContainsString('übersprungen, 404, aber Logins in den letzten 30 Tagen', $output, 'recent logins protect a chat');
             $this->assertStringNotContainsString('testchat', $output, 'existing chats are not mentioned');
-            $this->assertSame(5, (int)TestDatabase::row("SELECT COUNT(*) AS n FROM userData")['n'], 'nothing deleted');
+            $this->assertSame(5, (int)TestDatabase::value("SELECT COUNT(*) AS n FROM userData"), 'nothing deleted');
 
             // --expect that doesn't match: aborted, exit code 1
             [$exit, $output] = $this->server->runCli('bin/console', ['cron:cleanup-chats', '--dry-run', '--expect=5']);

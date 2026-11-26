@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Controller;
 
 use WkStats\Http\Response;
@@ -78,10 +80,11 @@ final class PasswordController extends Controller
         if (!preg_match('/^[0-9a-f]{64}$/D', $token)) {
             return null;
         }
-        return $this->app->db->one(
+        $row = $this->app->db->one(
             "SELECT `u_id`,`u_nick` FROM `userData` WHERE `u_reset_hash`=? AND `u_reset_expires`>=? LIMIT 1",
             [hash('sha256', $token), time()],
         );
+        return $row === null ? null : ['u_id' => (int)$row['u_id'], 'u_nick' => (string)$row['u_nick']];
     }
 
     /** @param array{u_id: int, u_nick: string} $account */

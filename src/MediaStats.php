@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats;
 
 use DateInterval;
@@ -66,24 +68,39 @@ final readonly class MediaStats
      */
     private function totals(): array
     {
-        $sums = array_fill_keys([0, ...Webkicks::SERVERS], ['chats' => 0, 'logins' => 0, 'regs' => 0, 'guests' => 0, 'chatRegs' => 0, 'chatGuests' => 0]);
-        $add = function (int $server, string $field, int $value) use (&$sums): void {
-            if (isset($sums[$server])) {
-                $sums[$server][$field] += $value;
-                $sums[0][$field] += $value;
-            }
-        };
+        $sums = [];
+        foreach ([0, ...Webkicks::SERVERS] as $column) {
+            $sums[$column] = ['chats' => 0, 'logins' => 0, 'regs' => 0, 'guests' => 0, 'chatRegs' => 0, 'chatGuests' => 0];
+        }
         $logins = $this->db->all("SELECT `l_server`, `l_gast`, COUNT(*) AS total, SUM(`l_u_id` <> 0) AS of_accounts
             FROM `logins` WHERE `l_valid` = 1 GROUP BY `l_server`, `l_gast`");
         foreach ($logins as $row) {
-            $server = $row['l_server'];
+            $server = (int)$row['l_server'];
+            if ($server === 0 || !isset($sums[$server])) {
+                continue;
+            }
+            $total = (int)$row['total'];
+            $ofAccounts = (int)$row['of_accounts'];   // SUM() is a string
             $guest = (int)$row['l_gast'] === 1;   // l_gast is a VARCHAR
-            $add($server, 'logins', $row['total']);
-            $add($server, $guest ? 'guests' : 'regs', $row['total']);
-            $add($server, $guest ? 'chatGuests' : 'chatRegs', (int)$row['of_accounts']);
+            foreach ([$server, 0] as $column) {
+                $sums[$column]['logins'] += $total;
+                if ($guest) {
+                    $sums[$column]['guests'] += $total;
+                    $sums[$column]['chatGuests'] += $ofAccounts;
+                } else {
+                    $sums[$column]['regs'] += $total;
+                    $sums[$column]['chatRegs'] += $ofAccounts;
+                }
+            }
         }
         foreach ($this->db->all("SELECT `u_server`, COUNT(*) AS chats FROM `userData` GROUP BY `u_server`") as $row) {
-            $add($row['u_server'], 'chats', $row['chats']);
+            $server = (int)$row['u_server'];
+            if ($server === 0 || !isset($sums[$server])) {
+                continue;
+            }
+            foreach ([$server, 0] as $column) {
+                $sums[$column]['chats'] += (int)$row['chats'];
+            }
         }
         return $sums;
     }

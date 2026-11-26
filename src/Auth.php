@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats;
 
 /** Logging in with nickname and password (login box in the sidebar) and starting the login session. */

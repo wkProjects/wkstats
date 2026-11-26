@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Web;
 
 use WkStats\Tests\Support\Browser;
@@ -18,25 +20,25 @@ final class CountingAndEmbedsTest extends WebTestCase
     {
         // The migration fills u_embed_key with MD5(CONCAT_WS(...)); new accounts get Embed::key()
         $this->assertNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_embed_key <> MD5(CONCAT_WS('%', u_nick, u_server, u_chat))"));
-        $plan = TestDatabase::row("EXPLAIN SELECT u_id FROM userData WHERE u_embed_key = ?", [self::key()]);
+        $plan = TestDatabase::row("EXPLAIN SELECT u_id FROM userData WHERE u_embed_key = ?", [self::key()]) ?? [];
         $this->assertSame('embed_key', $plan['key']);
     }
 
     public function testChatCountsAreAnsweredFromTheIndex(): void
     {
         // Embed::counts() and the other per-chat statistics must not read rows (migrations/2026-11-22-logins-indexes.sql)
-        $plan = TestDatabase::row("EXPLAIN SELECT COUNT(*), SUM(l_gast = 0), SUM(l_timestamp >= FROM_UNIXTIME(?)) FROM logins WHERE l_valid = 1 AND l_u_id = ?", [time(), TestDatabase::USER_ID]);
+        $plan = TestDatabase::row("EXPLAIN SELECT COUNT(*), SUM(l_gast = 0), SUM(l_timestamp >= FROM_UNIXTIME(?)) FROM logins WHERE l_valid = 1 AND l_u_id = ?", [time(), TestDatabase::USER_ID]) ?? [];
         $this->assertSame('chat_stats', $plan['key']);
         $this->assertStringContainsString('Using index', (string)$plan['Extra']);
     }
 
     public function testCountsLoginFromChat(): void
     {
-        $before = (int)TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID])['n'];
+        $before = (int)TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID]);
         $response = $this->browser->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Neuling/', 'Sec-Fetch-Dest' => 'script']);
         $this->assertOk($response);
         $this->assertStringContainsString('Status: Gültig', $response->body);
-        $after = (int)TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID])['n'];
+        $after = (int)TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID]);
         $this->assertSame($before + 1, $after);
 
         // Same nickname again within 30 minutes: stored, but not valid
@@ -71,7 +73,7 @@ final class CountingAndEmbedsTest extends WebTestCase
         foreach ($variants as $path => $countSql) {
             $response = $this->browser->get('textausgabe/' . self::key() . '/' . $path);
             $this->assertOk($response, $path);
-            $expected = TestDatabase::row($countSql, [TestDatabase::USER_ID])['n'];
+            $expected = TestDatabase::value($countSql, [TestDatabase::USER_ID]);
             $this->assertSame("document.write('$expected');", $response->body, $path);
             $this->assertSame('text/javascript; charset=utf-8', $response->header('Content-Type'), $path);
             $this->assertSame('public, max-age=60', $response->header('Cache-Control'), $path);
@@ -85,9 +87,9 @@ final class CountingAndEmbedsTest extends WebTestCase
     public function testTextOutputAcceptsWhatTheOldRewriteRulesDid(): void
     {
         $key = self::key();
-        $total = TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?", [TestDatabase::USER_ID])['n'];
-        $regs = TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0", [TestDatabase::USER_ID])['n'];
-        $today = TestDatabase::row("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE()", [TestDatabase::USER_ID])['n'];
+        $total = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?", [TestDatabase::USER_ID]);
+        $regs = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0", [TestDatabase::USER_ID]);
+        $today = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE()", [TestDatabase::USER_ID]);
         // [path, expected number]: any case, anything after the mode or "/today" ignored
         $cases = [
             ["Textausgabe/$key/ALL", $total],

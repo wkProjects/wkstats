@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Web;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -10,6 +12,7 @@ use WkStats\Tests\Support\WebTestCase;
 /** Every page renders without PHP errors for visitors who are not logged in. */
 final class PublicPagesTest extends WebTestCase
 {
+    /** @return array<string, array{string}> */
     public static function pages(): array
     {
         $pages = ['/', 'impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten',
@@ -63,7 +66,7 @@ final class PublicPagesTest extends WebTestCase
     {
         $body = $this->browser->get('mediadaten')->body;
         $this->assertSame(1, preg_match('#<canvas id="loginChart"[^>]* data-chart="([^"]+)"#', $body, $m), 'chart data attribute');
-        $data = json_decode(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, flags: JSON_THROW_ON_ERROR);
+        $data = json_decode(html_entity_decode($m[1] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(Format::monthName(new \DateTimeImmutable()), $data['cur']['label'], 'German month name');
         $this->assertCount(31, $data['cur']['data']);
         // Counted from `logins`: 3 valid logins today (TestDatabase), days after today are empty
@@ -103,7 +106,7 @@ final class PublicPagesTest extends WebTestCase
 
     public function testMediadatenTotalsAreCountedFromTheIndex(): void
     {
-        $plan = TestDatabase::row("EXPLAIN SELECT l_server, l_gast, COUNT(*), SUM(l_u_id <> 0) FROM logins WHERE l_valid = 1 GROUP BY l_server, l_gast");
+        $plan = TestDatabase::row("EXPLAIN SELECT l_server, l_gast, COUNT(*), SUM(l_u_id <> 0) FROM logins WHERE l_valid = 1 GROUP BY l_server, l_gast") ?? [];
         $this->assertSame('idx_logins_server', $plan['key']);
         $this->assertStringContainsString('Using index', (string)$plan['Extra']);
     }

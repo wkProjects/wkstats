@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Support;
 
 use PHPUnit\Framework\TestCase;
@@ -63,7 +65,7 @@ abstract class WebTestCase extends TestCase
     /** Run a cron job with bin/console (as production does) and fail on a non-zero exit code or PHP errors. */
     protected function runCron(string $command, string ...$args): string
     {
-        [$exit, $output] = $this->server->runCli('bin/console', [$command, ...$args]);
+        [$exit, $output] = $this->server->runCli('bin/console', [$command, ...array_values($args)]);
         $this->assertSame(0, $exit, "Exit code of $command, output:\n$output");
         $this->assertNoPhpErrors($output, $command);
         return $output;

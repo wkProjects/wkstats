@@ -1,5 +1,8 @@
 #!/usr/bin/env php
 <?php
+
+declare(strict_types=1);
+
 // Command line of the site: the cron jobs. "bin/console list" shows them, "bin/console help <command>" the options.
 
 /** @var WkStats\App $app */

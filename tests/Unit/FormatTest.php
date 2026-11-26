@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Unit;
 
 use DateInterval;
@@ -13,10 +15,10 @@ final class FormatTest extends TestCase
         $zone = date_default_timezone_get();
         date_default_timezone_set('Europe/Berlin');
         try {
-            $this->assertSame('3. März 2026', Format::longDate(mktime(12, 0, 0, 3, 3, 2026)));
-            $this->assertSame('22. November 2026', Format::longDate(mktime(12, 0, 0, 11, 22, 2026)));
+            $this->assertSame('3. März 2026', Format::longDate((int)mktime(12, 0, 0, 3, 3, 2026)));
+            $this->assertSame('22. November 2026', Format::longDate((int)mktime(12, 0, 0, 11, 22, 2026)));
             // 23:30 UTC on 31 December is already 1 January in Germany
-            $this->assertSame('1. Januar 2027', Format::longDate(gmmktime(23, 30, 0, 12, 31, 2026)));
+            $this->assertSame('1. Januar 2027', Format::longDate((int)gmmktime(23, 30, 0, 12, 31, 2026)));
         } finally {
             date_default_timezone_set($zone);
         }

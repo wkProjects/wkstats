@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats;
 
 use DateInterval;
@@ -15,13 +17,13 @@ final class Format
      */
     public static function longDate(int $time): string
     {
-        return self::german('d. MMMM y')->format($time);
+        return self::german('d. MMMM y')->format($time) ?: throw new \RuntimeException("Can't format time $time");
     }
 
     /** German name of the month of $date ("März"). */
     public static function monthName(DateTimeInterface $date): string
     {
-        return self::german('LLLL')->format($date);
+        return self::german('LLLL')->format($date) ?: throw new \RuntimeException("Can't format month");
     }
 
     /** @var array<string, IntlDateFormatter> */

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Web;
 
 use WkStats\Tests\Support\TestDatabase;
@@ -33,7 +35,7 @@ final class PasswordResetTest extends WebTestCase
 
     public function testEmptyRequestShowsError(): void
     {
-        $queued = fn (): int => (int)TestDatabase::row("SELECT COUNT(*) AS n FROM resetRequests")['n'];
+        $queued = fn (): int => (int)TestDatabase::value("SELECT COUNT(*) AS n FROM resetRequests");
         $before = $queued();
         $response = $this->browser->post('passwort', ['login' => '  ']);
         $this->assertSame(422, $response->status);

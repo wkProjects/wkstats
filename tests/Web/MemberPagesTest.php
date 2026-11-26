@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Web;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -15,6 +17,7 @@ final class MemberPagesTest extends WebTestCase
         $this->assertSame(302, $this->browser->login()->status);
     }
 
+    /** @return array<string, array{string}> */
     public static function pages(): array
     {
         $pages = ['/', 'statistik', 'statistik/detail', 'codes', 'ucp', 'mediadaten', 'topliste', 'anmelden'];
@@ -49,7 +52,7 @@ final class MemberPagesTest extends WebTestCase
 
     public function testEmbedCodesUseTheStoredKey(): void
     {
-        $key = TestDatabase::row("SELECT u_embed_key FROM userData WHERE u_id = ?", [TestDatabase::USER_ID])['u_embed_key'];
+        $key = TestDatabase::value("SELECT u_embed_key FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]);
         $body = $this->browser->get('codes')->body;
         $this->assertStringContainsString($this->server->url . "textausgabe/$key/all", $body, 'absolute: the code goes into the chat');
         $this->assertStringContainsString("graphic/{$key}_aqua.png", $body);

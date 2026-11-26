@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats;
 
 /** The most active visible chats (/topliste). */
@@ -38,13 +40,16 @@ final readonly class Toplist
             );
             $entries = [];
             foreach ($rows as $row) {
-                $entries[$row['u_id']] = [
-                    'u_id' => $row['u_id'],
-                    'url' => self::chatLink($row['u_server'], $row['u_chat'], $row['u_page']),
-                    'title' => self::label($row['u_server'], $row['u_chat'], $row['u_title']),
-                    'name' => self::label($row['u_server'], $row['u_chat'], $row['u_name']),
-                    'logins' => $row['logins'],
-                    'avg_daily_logins' => $row['logins'] / self::DAYS,
+                $id = (int)$row['u_id'];
+                $server = (int)$row['u_server'];
+                $chat = (string)$row['u_chat'];
+                $entries[$id] = [
+                    'u_id' => $id,
+                    'url' => self::chatLink($server, $chat, (string)$row['u_page']),
+                    'title' => self::label($server, $chat, (string)$row['u_title']),
+                    'name' => self::label($server, $chat, (string)$row['u_name']),
+                    'logins' => (int)$row['logins'],
+                    'avg_daily_logins' => (float)((int)$row['logins'] / self::DAYS),
                     'total_logins' => 0,
                 ];
             }
@@ -55,7 +60,9 @@ final readonly class Toplist
                     $ids
                 );
                 foreach ($totals as $row) {
-                    $entries[$row['l_u_id']]['total_logins'] = $row['total'];
+                    if (isset($entries[(int)$row['l_u_id']])) {
+                        $entries[(int)$row['l_u_id']]['total_logins'] = (int)$row['total'];
+                    }
                 }
             }
             return array_values($entries);
@@ -63,15 +70,15 @@ final readonly class Toplist
     }
 
     /** Login page of the chat: its own URL if set and valid, otherwise the Webkicks address. Not escaped. */
-    public static function chatLink($server, $chat, $page = ""): string
+    public static function chatLink(int|string $server, string $chat, string $page = ""): string
     {
         $page = Url::safe($page);
         return $page !== "" ? $page : "https://server" . (int)$server . ".webkicks.de/" . rawurlencode($chat) . "/";
     }
 
     /** Title or name the chat owner set in the UCP, otherwise "serverX / chat". Not escaped. */
-    public static function label($server, $chat, $value = ""): string
+    public static function label(int|string $server, string $chat, string $value = ""): string
     {
-        return (string)$value !== "" ? (string)$value : "server$server / $chat";
+        return $value !== "" ? $value : "server$server / $chat";
     }
 }

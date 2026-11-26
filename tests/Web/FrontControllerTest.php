@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Web;
 
 use WkStats\Tests\Support\WebTestCase;
@@ -69,6 +71,6 @@ final class FrontControllerTest extends WebTestCase
     private function sidebarText(string $html): string
     {
         $this->assertSame(1, preg_match('#<aside id="sidebar">(.*?)</aside>#s', $html, $m), 'sidebar found');
-        return (string)preg_replace('/\s+/u', '', html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        return (string)preg_replace('/\s+/u', '', html_entity_decode(strip_tags($m[1] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 }

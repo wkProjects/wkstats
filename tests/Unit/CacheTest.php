@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
@@ -22,9 +24,13 @@ final class CacheTest extends TestCase
         if (Cache::available()) {
             $this->markTestSkipped('APCu is available; the fallback is only used without it');
         }
-        $calls = 0;
-        Cache::remember('x', 60, function () use (&$calls) { return ++$calls; });
-        Cache::remember('x', 60, function () use (&$calls) { return ++$calls; });
-        $this->assertSame(2, $calls);
+        $calls = new \ArrayObject();
+        $compute = function () use ($calls): int {
+            $calls->append(true);
+            return count($calls);
+        };
+        Cache::remember('x', 60, $compute);
+        Cache::remember('x', 60, $compute);
+        $this->assertCount(2, $calls);
     }
 }

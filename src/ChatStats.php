@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats;
 
 /**
@@ -50,7 +52,7 @@ final class ChatStats
                     SUM(l_timestamp >= FROM_UNIXTIME(?)) AS recent
              FROM `logins` WHERE l_valid = 1 AND l_u_id = ?",
             [$today, $today, time() - Toplist::DAYS * 86400, $userId],
-        );
+        ) ?? throw new \LogicException('An aggregate query always returns a row');
         return [
             'total' => self::split((int)$row['total'], (int)$row['total_regs']),
             'today' => self::split((int)$row['today'], (int)$row['today_regs']),
@@ -69,7 +71,7 @@ final class ChatStats
             "SELECT COUNT(*) AS total, SUM(l_gast = 0) AS regs FROM `logins`
              WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)",
             [$userId, max(self::EPOCH, $from), $to],
-        );
+        ) ?? throw new \LogicException('An aggregate query always returns a row');
         return self::split((int)$row['total'], (int)$row['regs']);
     }
 

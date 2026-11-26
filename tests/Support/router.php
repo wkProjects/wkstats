@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 // Router script for PHP's built-in test server: mirrors the front controller fallback of web/.htaccess.
 
 $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);

@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 // Fills the local DDEV database with generated test data: chats, logins over the last months, news and a
 // chat of the week. No real data. Run: ddev seed
 // Deletes the existing content of these tables first, so it refuses to run outside DDEV.

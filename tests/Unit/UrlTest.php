@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -26,6 +28,7 @@ final class UrlTest extends TestCase
         }
     }
 
+    /** @return array<string, array{string, string}> */
     public static function urls(): array
     {
         return [

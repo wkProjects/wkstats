@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Support;
 
 /** Test database settings: TEST_DB_* (CI), defaulting to the DDEV database container. */

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats;
 
 /**
@@ -15,7 +17,7 @@ final readonly class Embed
     public const CACHE_HEADERS = ['Cache-Control' => 'public, max-age=' . self::TTL];
 
     /** The public key in embed URLs. Must stay MD5(CONCAT_WS('%', nick, server, chat)) — existing embeds use it. */
-    public static function key(string $nick, $server, string $chat): string
+    public static function key(string $nick, int|string $server, string $chat): string
     {
         return md5($nick . '%' . $server . '%' . $chat);
     }
@@ -30,7 +32,8 @@ final readonly class Embed
         if (!preg_match('/^[0-9a-f]{32}$/i', $key)) {
             return null;
         }
-        return $this->db->one("SELECT `u_id`,`u_time`,`u_name` FROM `userData` WHERE `u_embed_key` = ?", [$key]);
+        $row = $this->db->one("SELECT `u_id`,`u_time`,`u_name` FROM `userData` WHERE `u_embed_key` = ?", [$key]);
+        return $row === null ? null : ['u_id' => (int)$row['u_id'], 'u_time' => (int)$row['u_time'], 'u_name' => (string)$row['u_name']];
     }
 
     public function keyOf(int $userId): ?string

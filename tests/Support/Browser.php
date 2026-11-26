@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Support;
 
 /**
@@ -66,7 +68,10 @@ final class Browser
         return $this->cookies[$name] ?? null;
     }
 
-    /** @param array<string, string> $headers */
+    /**
+     * @param non-empty-string $method
+     * @param array<string, string> $headers
+     */
     private function request(string $method, string $path, ?string $body, array $headers): Response
     {
         $ch = curl_init($this->server->url . ltrim($path, '/'));

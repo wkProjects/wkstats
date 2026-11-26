@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Web;
 
 use WkStats\Tests\Support\Response;
@@ -76,7 +78,7 @@ final class ProfileTest extends WebTestCase
     public function testRemovingTheMailAddressWorks(): void
     {
         $this->assertSame(303, $this->save(['email' => ''])->status);
-        $this->assertSame('', TestDatabase::row("SELECT u_mail FROM userData WHERE u_id = ?", [TestDatabase::USER_ID])['u_mail']);
+        $this->assertSame('', TestDatabase::value("SELECT u_mail FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]));
     }
 
     public function testRejectsInvalidInputAndKeepsIt(): void

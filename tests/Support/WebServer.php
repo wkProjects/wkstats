@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Support;
 
 /**
@@ -62,7 +64,8 @@ final class WebServer
         ];
 
         $cmd = [PHP_BINARY, ...$this->phpSettings, '-S', "127.0.0.1:$port", '-t', "{$this->root}/web", __DIR__ . '/router.php'];
-        $this->process = proc_open($cmd, [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, "{$this->root}/web", $this->env);
+        $this->process = proc_open($cmd, [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, "{$this->root}/web", $this->env)
+            ?: throw new \RuntimeException('Could not start the test web server');
         for ($i = 0; $i < 50; $i++) {
             if (@fsockopen('127.0.0.1', $port)) {
                 register_shutdown_function(fn () => proc_terminate($this->process));
@@ -80,8 +83,8 @@ final class WebServer
 
     private static function freePort(): int
     {
-        $socket = stream_socket_server('tcp://127.0.0.1:0');
-        $port = (int)substr(strrchr(stream_socket_get_name($socket, false), ':'), 1);
+        $socket = stream_socket_server('tcp://127.0.0.1:0') ?: throw new \RuntimeException('No free port');
+        $port = (int)substr((string)strrchr((string)stream_socket_get_name($socket, false), ':'), 1);
         fclose($socket);
         return $port;
     }
@@ -95,7 +98,8 @@ final class WebServer
     public function runCli(string $script, array $args = []): array
     {
         $cmd = [PHP_BINARY, ...$this->phpSettings, "{$this->root}/$script", ...$args];
-        $process = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root, $this->env);
+        $process = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root, $this->env)
+            ?: throw new \RuntimeException("Could not run $script");
         $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
         return [proc_close($process), $output];
     }

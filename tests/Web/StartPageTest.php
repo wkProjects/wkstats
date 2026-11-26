@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Tests\Web;
 
 use WkStats\Tests\Support\TestDatabase;
@@ -37,8 +39,8 @@ final class StartPageTest extends WebTestCase
         TestDatabase::pdo()->prepare("UPDATE userData SET u_lastnews = 0 WHERE u_id = ?")->execute([TestDatabase::USER_ID]);
         $this->browser->login();
         $this->assertStringContainsString('Neue News', $this->browser->get('/')->body);
-        $newest = (int)TestDatabase::row("SELECT MAX(n_id) AS id FROM news")['id'];
-        $this->assertSame($newest, (int)TestDatabase::row("SELECT u_lastnews FROM userData WHERE u_id = ?", [TestDatabase::USER_ID])['u_lastnews'], 'marked as read');
+        $newest = (int)TestDatabase::value("SELECT MAX(n_id) AS id FROM news");
+        $this->assertSame($newest, (int)TestDatabase::value("SELECT u_lastnews FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]), 'marked as read');
         // Still shown during this session, gone after logging in again
         $this->assertStringContainsString('Neue News', $this->browser->get('/')->body);
         $this->browser->logout();

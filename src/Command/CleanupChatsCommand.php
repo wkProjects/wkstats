@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Command;
 
 use Symfony\Component\Console\Attribute\AsCommand;
