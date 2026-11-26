@@ -3,7 +3,7 @@
 namespace WkStats;
 
 /** Lookups on registered chats (table userData). */
-final class Accounts
+final readonly class Accounts
 {
     /**
      * A Webkicks chat name, the CID in https://serverX.webkicks.de/CID/. Registration and the counting
@@ -30,37 +30,41 @@ final class Accounts
         return preg_match('/^' . self::CHAT_NAME . '$/D', $name) ? ['server' => $server, 'name' => $name] : null;
     }
 
-    public static function chatExists(int $server, string $chat): bool
+    public function __construct(private Database $db)
     {
-        return Database::value("SELECT 1 FROM `userData` WHERE `u_server`=? AND `u_chat`=? LIMIT 1", [$server, $chat]) !== null;
     }
 
-    public static function nickExists(string $nick): bool
+    public function chatExists(int $server, string $chat): bool
     {
-        return Database::value("SELECT 1 FROM `userData` WHERE `u_nick`=? LIMIT 1", [$nick]) !== null;
+        return $this->db->exists("SELECT 1 FROM `userData` WHERE `u_server`=? AND `u_chat`=? LIMIT 1", [$server, $chat]);
     }
 
-    public static function mailInUse(string $mail): bool
+    public function nickExists(string $nick): bool
+    {
+        return $this->db->exists("SELECT 1 FROM `userData` WHERE `u_nick`=? LIMIT 1", [$nick]);
+    }
+
+    public function mailInUse(string $mail): bool
     {
         // No address is not "already in use" (the e-mail address is optional)
-        return $mail !== '' && Database::value("SELECT 1 FROM `userData` WHERE `u_mail`=? LIMIT 1", [$mail]) !== null;
+        return $mail !== '' && $this->db->exists("SELECT 1 FROM `userData` WHERE `u_mail`=? LIMIT 1", [$mail]);
     }
 
     /**
      * Anonymise all logins counted for this account: only server, guest status and time remain
      * (for the overall statistics on /mediadaten). Promised on the Datenschutz page.
      */
-    public static function anonymizeLogins(int $id): void
+    public function anonymizeLogins(int $id): void
     {
-        Database::query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_user`='' WHERE `l_u_id`=?", [$id]);
+        $this->db->query("UPDATE `logins` SET `l_u_id`=0,`l_cid`='',`l_user`='' WHERE `l_u_id`=?", [$id]);
     }
 
     /** Delete an account and anonymise its logins, in one transaction. Used by the UCP and cron:cleanup-chats. */
-    public static function delete(int $id): void
+    public function delete(int $id): void
     {
-        Database::transaction(function () use ($id) {
-            Database::query("DELETE FROM `userData` WHERE `u_id`=?", [$id]);
-            self::anonymizeLogins($id);
+        $this->db->transaction(function () use ($id): void {
+            $this->db->query("DELETE FROM `userData` WHERE `u_id`=?", [$id]);
+            $this->anonymizeLogins($id);
         });
     }
 }

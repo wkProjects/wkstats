@@ -5,15 +5,19 @@ namespace WkStats\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
-use WkStats\Database;
+use WkStats\App;
 
 /** Picks a random visible chat with logins in the last 30 days as chat of the week (FeaturedChat). Run it once a week. */
 #[AsCommand('cron:chatderwoche', 'Wählt einen zufälligen sichtbaren Chat mit Logins in den letzten 30 Tagen als Chat der Woche')]
 final class ChatOfTheWeekCommand
 {
+    public function __construct(private readonly App $app)
+    {
+    }
+
     public function __invoke(OutputInterface $output): int
     {
-        $chosen = Database::query("INSERT INTO `cotd` (`c_u_id`, `c_time`)
+        $chosen = $this->app->db->query("INSERT INTO `cotd` (`c_u_id`, `c_time`)
             SELECT l_u_id, UNIX_TIMESTAMP() FROM logins INNER JOIN userData ON logins.l_u_id = userData.u_id
             WHERE logins.l_u_id != 0 AND userData.u_invisible != 1 AND l_timestamp > NOW() - INTERVAL 30 DAY
             GROUP BY l_u_id ORDER BY RAND() LIMIT 1")->rowCount();

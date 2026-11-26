@@ -6,7 +6,7 @@ namespace WkStats\Tests\Support;
  * PHP's built-in web server on web/, with the test environment. One instance for the whole test run.
  * Also runs scripts with the PHP CLI in the same environment (cron jobs).
  * The built-in server ignores .htaccess: old pages are called as .php files, new routes go through
- * router.php to web/app.php like the fallback rule in .htaccess.
+ * router.php to web/index.php like the fallback rule in .htaccess.
  */
 final class WebServer
 {

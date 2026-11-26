@@ -2,13 +2,18 @@
 
 namespace WkStats;
 
-final class Toplist
+/** The most active visible chats (/topliste). */
+final readonly class Toplist
 {
     /** The toplist and the per-day averages cover this many days. */
     public const DAYS = 90;
 
     /** Seconds the toplist may be old. */
     public const TTL = 300;
+
+    public function __construct(private Database $db)
+    {
+    }
 
     /**
      * The most active visible chats of the last DAYS days, most logins first.
@@ -18,10 +23,10 @@ final class Toplist
      *
      * @return list<array{u_id: int, url: string, title: string, name: string, logins: int, avg_daily_logins: float, total_logins: int}>
      */
-    public static function top(int $limit = 10): array
+    public function top(int $limit = 10): array
     {
         return Cache::remember("toplist:$limit", self::TTL, function () use ($limit): array {
-            $rows = Database::all(
+            $rows = $this->db->all(
                 "SELECT u.u_id, u.u_server, u.u_chat, u.u_page, u.u_title, u.u_name, t.logins
                  FROM (SELECT l_u_id, COUNT(*) AS logins FROM logins
                        WHERE l_timestamp >= NOW() - INTERVAL " . self::DAYS . " DAY AND l_valid = 1
@@ -45,7 +50,7 @@ final class Toplist
             }
             if ($entries !== []) {
                 $ids = array_keys($entries);
-                $totals = Database::all(
+                $totals = $this->db->all(
                     "SELECT l_u_id, COUNT(*) AS total FROM logins WHERE l_valid = 1 AND l_u_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ") GROUP BY l_u_id",
                     $ids
                 );

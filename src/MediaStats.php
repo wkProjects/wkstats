@@ -6,10 +6,14 @@ use DateInterval;
 use DateTimeImmutable;
 
 /** Figures for the public Mediadaten page: counts over all chats, per Webkicks server. */
-final class MediaStats
+final readonly class MediaStats
 {
     /** The first counted login; the start for "exists since" and the per-day averages. */
     private const FIRST_LOGIN = '2009-06-22T14:00:00+0200';
+
+    public function __construct(private Database $db)
+    {
+    }
 
     /** How long wkstats has existed. */
     public static function age(?DateTimeImmutable $now = null): DateInterval
@@ -28,9 +32,9 @@ final class MediaStats
      * @return list<array{label: string, chats: int, logins: int, regs: int, guests: int, regsPct: float, guestsPct: float,
      *                    perChat: float, regsPerChat: float, guestsPerChat: float, perDay: float, regsPerDay: float, guestsPerDay: float}>
      */
-    public static function columns(?int $now = null): array
+    public function columns(?int $now = null): array
     {
-        $sums = Cache::remember('media-totals', self::TOTALS_TTL, self::totals(...));
+        $sums = Cache::remember('media-totals', self::TOTALS_TTL, $this->totals(...));
         $days = intdiv(($now ?? time()) - (new DateTimeImmutable(self::FIRST_LOGIN))->getTimestamp(), 86400);
         $columns = [];
         foreach ($sums as $column => $s) {
@@ -60,7 +64,7 @@ final class MediaStats
      *
      * @return array<int, array{chats: int, logins: int, regs: int, guests: int, chatRegs: int, chatGuests: int}>
      */
-    private static function totals(): array
+    private function totals(): array
     {
         $sums = array_fill_keys([0, ...Webkicks::SERVERS], ['chats' => 0, 'logins' => 0, 'regs' => 0, 'guests' => 0, 'chatRegs' => 0, 'chatGuests' => 0]);
         $add = function (int $server, string $field, int $value) use (&$sums): void {
@@ -69,7 +73,7 @@ final class MediaStats
                 $sums[0][$field] += $value;
             }
         };
-        $logins = Database::all("SELECT `l_server`, `l_gast`, COUNT(*) AS total, SUM(`l_u_id` <> 0) AS of_accounts
+        $logins = $this->db->all("SELECT `l_server`, `l_gast`, COUNT(*) AS total, SUM(`l_u_id` <> 0) AS of_accounts
             FROM `logins` WHERE `l_valid` = 1 GROUP BY `l_server`, `l_gast`");
         foreach ($logins as $row) {
             $server = $row['l_server'];
@@ -78,7 +82,7 @@ final class MediaStats
             $add($server, $guest ? 'guests' : 'regs', $row['total']);
             $add($server, $guest ? 'chatGuests' : 'chatRegs', (int)$row['of_accounts']);
         }
-        foreach (Database::all("SELECT `u_server`, COUNT(*) AS chats FROM `userData` GROUP BY `u_server`") as $row) {
+        foreach ($this->db->all("SELECT `u_server`, COUNT(*) AS chats FROM `userData` GROUP BY `u_server`") as $row) {
             $add($row['u_server'], 'chats', $row['chats']);
         }
         return $sums;
@@ -90,12 +94,12 @@ final class MediaStats
      *
      * @return array{labels: list<int>, prev: array{label: string, data: list<?int>}, cur: array{label: string, data: list<?int>}}
      */
-    public static function chart(?DateTimeImmutable $now = null): array
+    public function chart(?DateTimeImmutable $now = null): array
     {
         $now ??= new DateTimeImmutable();
         $current = $now->modify('first day of this month')->setTime(0, 0);
         $previous = $current->modify('-1 month');
-        $perDay = self::loginsPerDay($previous->getTimestamp(), $now->getTimestamp());
+        $perDay = $this->loginsPerDay($previous->getTimestamp(), $now->getTimestamp());
         return [
             'labels' => range(1, 31),
             'prev' => ['label' => Format::monthName($previous), 'data' => self::month($perDay, $previous, (int)$previous->format('t'))],
@@ -111,9 +115,9 @@ final class MediaStats
      *
      * @return array<string, int>
      */
-    private static function loginsPerDay(int $from, int $to): array
+    private function loginsPerDay(int $from, int $to): array
     {
-        $rows = Database::all(
+        $rows = $this->db->all(
             "SELECT UNIX_TIMESTAMP(`l_timestamp`) DIV 3600 AS hour, COUNT(*) AS logins FROM `logins`
              WHERE `l_timestamp` >= FROM_UNIXTIME(?) AND `l_timestamp` < FROM_UNIXTIME(?) AND `l_valid` = 1 GROUP BY hour",
             [$from, $to + 1],
@@ -144,9 +148,9 @@ final class MediaStats
      * account ID: IDs are never reused, so it counts deleted chats too. Not exact (an ID can be skipped,
      * the newest accounts may be deleted), hence rounded and shown separately from the table.
      */
-    public static function registeredEver(): int
+    public function registeredEver(): int
     {
-        $max = (int)Database::value("SELECT MAX(`u_id`) FROM `userData`");
+        $max = (int)$this->db->value("SELECT MAX(`u_id`) FROM `userData`");
         return $max >= 10 ? intdiv($max, 10) * 10 : $max;
     }
 

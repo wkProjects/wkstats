@@ -2,6 +2,7 @@
 <?php
 // Command line of the site: the cron jobs. "bin/console list" shows them, "bin/console help <command>" the options.
 
-require_once __DIR__ . '/../bootstrap.php';
+/** @var WkStats\App $app */
+$app = require __DIR__ . '/../bootstrap.php';
 
-exit(WkStats\Console::application()->run());
+exit(WkStats\Console::application($app)->run());

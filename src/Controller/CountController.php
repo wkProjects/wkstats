@@ -13,11 +13,11 @@ use WkStats\Webkicks;
  * (e.g. the browser sent no full referrer), it answers with a small script or frame (resources/count/)
  * that calls it again with the address as ?referrer=.
  */
-final class CountController
+final class CountController extends Controller
 {
     private const ASSETS = __DIR__ . '/../../resources/count/';
 
-    public static function count(): Response
+    public function count(): Response
     {
         // Own session for counting (separate from the login session). Together with the nickname check,
         // it stops the same browser from being counted again within 30 minutes. It can't stop other browsers.
@@ -38,7 +38,7 @@ final class CountController
             $referrer = (string)base64_decode((string)($_GET['referrer'] ?? ''));
         }
         $login = Counter::parse($referrer);
-        if ($login === null || ($_ENV['COUNTING'] ?? '') !== '1') {
+        if ($login === null || !$this->app->counting) {
             $file = match ($fetchDest) {
                 'iframe' => 'countscript.html',
                 'script' => 'countscript.js',
@@ -49,7 +49,7 @@ final class CountController
 
         $user = (($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1') ? ChatStats::ANONYMOUS : $login['user'];
         $sessionKey = 'c_' . $login['server'] . '_' . strtolower($login['chat']);
-        $valid = Counter::record($login['server'], $login['chat'], $login['guest'], $user, $_SESSION[$sessionKey] ?? null);
+        $valid = (new Counter($this->app->db))->record($login['server'], $login['chat'], $login['guest'], $user, $_SESSION[$sessionKey] ?? null);
         if ($valid === true) {
             $_SESSION[$sessionKey] = time();
         }

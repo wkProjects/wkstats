@@ -6,14 +6,12 @@ use DateTimeImmutable;
 use WkStats\ChatStats;
 use WkStats\Clock;
 use WkStats\Http\Response;
-use WkStats\Layout;
-use WkStats\View;
 
 /**
  * /statistik (overall and today) and /statistik/detail (chosen time range) of the logged-in chat. Members only.
  * Rendered on the server; the forms are GET forms, so every view has its own URL and can be reloaded.
  */
-final class StatsController
+final class StatsController extends Controller
 {
     /** Choices for the length of the toplist */
     private const TOPLIST_SIZES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
@@ -21,29 +19,31 @@ final class StatsController
     /** Value format of <input type="datetime-local"> */
     private const INPUT_FORMAT = 'Y-m-d\TH:i';
 
-    public static function overview(): Response
+    public function overview(): Response
     {
-        $user = Layout::member();
+        $user = $this->app->member();
+        $stats = $this->app->chatStats;
         $size = self::toplistSize();
         $since = $user['since'];
-        $counts = ChatStats::summary($user['id']);
+        $counts = $stats->summary($user['id']);
         $columns = [
             'total' => ['label' => 'Insgesamt', 'counts' => $counts['total'],
-                'top' => self::withPercent(ChatStats::topUsers($user['id'], $size, $since), $counts['total']['all'])],
+                'top' => self::withPercent($stats->topUsers($user['id'], $size, $since), $counts['total']['all'])],
             'today' => ['label' => 'Heute', 'counts' => $counts['today'],
-                'top' => self::withPercent(ChatStats::topUsers($user['id'], $size, max($since, Clock::todayStart())), $counts['today']['all'])],
+                'top' => self::withPercent($stats->topUsers($user['id'], $size, max($since, Clock::todayStart())), $counts['today']['all'])],
         ];
 
-        return View::page('members/stats.html.twig', [
+        return $this->page('members/stats.html.twig', [
             'columns' => $columns,
             'sizes' => self::TOPLIST_SIZES,
             'size' => $size,
         ]);
     }
 
-    public static function detail(): Response
+    public function detail(): Response
     {
-        $user = Layout::member();
+        $user = $this->app->member();
+        $stats = $this->app->chatStats;
         $size = self::toplistSize();
         $now = new DateTimeImmutable();
         $from = self::time('von') ?? $now->modify('first day of this month midnight');
@@ -64,16 +64,16 @@ final class StatsController
             default => null,
         };
         if ($error !== null) {
-            return View::page('members/stats_detail.html.twig', ['error' => $error] + $vars, 422);
+            return $this->page('members/stats_detail.html.twig', ['error' => $error] + $vars, 422);
         }
 
         // The end minute counts completely (bis=12:30 includes 12:30:59); logins from before a reset don't count
         $start = max($from->getTimestamp(), $user['since']);
         $end = $to->getTimestamp() + 60;
-        $counts = ChatStats::counts($user['id'], $start, $end);
-        return View::page('members/stats_detail.html.twig', [
+        $counts = $stats->counts($user['id'], $start, $end);
+        return $this->page('members/stats_detail.html.twig', [
             'counts' => $counts,
-            'top' => self::withPercent(ChatStats::topUsers($user['id'], $size, $start, $end), $counts['all']),
+            'top' => self::withPercent($stats->topUsers($user['id'], $size, $start, $end), $counts['all']),
         ] + $vars);
     }
 

@@ -1,60 +1,90 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats;
 
 use PDO;
 use PDOException;
 use PDOStatement;
+use Pdo\Mysql;
 use RuntimeException;
 
 /**
- * Database access. The connection is opened on the first query, so scripts that don't
- * touch the database (or fail before) don't need one. Rows are arrays by column name with native
- * types: INT columns and COUNT() are ints, but SUM() and DECIMAL columns come back as strings.
+ * Database access. The connection is opened on the first query, so requests that don't touch the
+ * database don't need one. Rows are arrays by column name with native types: INT columns and COUNT()
+ * are ints, but SUM() and DECIMAL columns come back as strings.
+ *
+ * The session runs in UTC: TIMESTAMP columns, NOW() and FROM_UNIXTIME()/UNIX_TIMESTAMP() don't depend on
+ * the server's time zone and have no daylight saving gaps or repeated hours. Convert to German time in PHP.
  */
 final class Database
 {
-    private static ?PDO $connection = null;
+    private ?PDO $connection = null;
+
+    /**
+     * @param array{host: string, port: int, name: string, user: string, pass: string, sslCaFile: ?string} $settings
+     *        sslCaFile: verify the server's certificate with this CA file; null for an unencrypted connection
+     */
+    public function __construct(private readonly array $settings)
+    {
+    }
+
+    /**
+     * DB_HOST, DB_PORT (default 3306), DB_NAME, DB_USER, DB_PASS; DB_SSL=1 encrypts the connection (not to
+     * localhost), verified with DB_SSL_CA_FILE (default: the system's CA bundle).
+     *
+     * @param array<string, mixed> $env
+     */
+    public static function fromEnv(array $env): self
+    {
+        $host = (string) ($env['DB_HOST'] ?? 'localhost');
+        $ssl = ($env['DB_SSL'] ?? '0') === '1' && !in_array($host, ['127.0.0.1', 'localhost'], true);
+        return new self([
+            'host' => $host,
+            'port' => (int) ($env['DB_PORT'] ?? 0) ?: 3306,
+            'name' => (string) ($env['DB_NAME'] ?? ''),
+            'user' => (string) ($env['DB_USER'] ?? ''),
+            'pass' => (string) ($env['DB_PASS'] ?? ''),
+            'sslCaFile' => $ssl ? (string) ($env['DB_SSL_CA_FILE'] ?? '/etc/ssl/certs/ca-certificates.crt') : null,
+        ]);
+    }
 
     /** If the connection fails, the PDOException reaches the exception handler in bootstrap.php (logged, generic page). */
-    public static function connection(): PDO
+    private function connection(): PDO
     {
-        if (self::$connection !== null) {
-            return self::$connection;
+        if ($this->connection !== null) {
+            return $this->connection;
         }
-        $port = intval($_ENV["DB_PORT"] ?? 0) ?: 3306;
-        $dsn = "mysql:host=" . $_ENV["DB_HOST"] . ";port=" . $port . ";dbname=" . $_ENV["DB_NAME"] . ";charset=utf8mb4";
+        $s = $this->settings;
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
-            // TIMESTAMP columns and FROM_UNIXTIME()/NOW() in UTC, independent of the server's setting:
-            // no daylight saving gaps or repeated hours when converting (see Clock)
-            \Pdo\Mysql::ATTR_INIT_COMMAND => "SET time_zone = '+00:00'",
+            Mysql::ATTR_INIT_COMMAND => "SET time_zone = '+00:00'",
         ];
-        if (intval($_ENV["DB_SSL"] ?? 0) === 1 && !in_array($_ENV['DB_HOST'], ["127.0.0.1", "localhost"])) {
-            $options[\Pdo\Mysql::ATTR_SSL_CA] = $_ENV["DB_SSL_CA_FILE"];
-            $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        if ($s['sslCaFile'] !== null) {
+            $options[Mysql::ATTR_SSL_CA] = $s['sslCaFile'];
+            $options[Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
-        return self::$connection = new PDO($dsn, $_ENV["DB_USER"], $_ENV["DB_PASS"], $options);
+        return $this->connection = new PDO("mysql:host={$s['host']};port={$s['port']};dbname={$s['name']};charset=utf8mb4", $s['user'], $s['pass'], $options);
     }
 
     /**
-     * Runs a query. Pass user-supplied values as positional `?` parameters, never by
-     * concatenating them into $sql.
+     * Runs a query. Pass user-supplied values as `?` parameters, never by concatenating them into $sql.
      *
      * @param list<mixed> $params
      * @throws RuntimeException if the query fails. The message contains the SQL but not the
      *         parameters (they can hold password hashes or e-mail addresses).
      */
-    public static function query(string $sql, array $params = []): PDOStatement
+    public function query(string $sql, array $params = []): PDOStatement
     {
         try {
-            $stmt = self::connection()->prepare($sql);
-            $stmt->execute($params);
-            return $stmt;
+            $statement = $this->connection()->prepare($sql);
+            $statement->execute($params);
+            return $statement;
         } catch (PDOException $e) {
-            throw new RuntimeException("Database query failed: " . $e->getMessage() . " -- " . $sql);
+            throw new RuntimeException('Database query failed: ' . $e->getMessage() . ' -- ' . $sql);
         }
     }
 
@@ -64,9 +94,10 @@ final class Database
      * @param list<mixed> $params
      * @return array<string, mixed>|null
      */
-    public static function one(string $sql, array $params = []): ?array
+    public function one(string $sql, array $params = []): ?array
     {
-        return self::query($sql, $params)->fetch() ?: null;
+        $row = $this->query($sql, $params)->fetch();
+        return is_array($row) ? $row : null;
     }
 
     /**
@@ -75,9 +106,9 @@ final class Database
      * @param list<mixed> $params
      * @return list<array<string, mixed>>
      */
-    public static function all(string $sql, array $params = []): array
+    public function all(string $sql, array $params = []): array
     {
-        return self::query($sql, $params)->fetchAll();
+        return array_values(array_filter($this->query($sql, $params)->fetchAll(), is_array(...)));
     }
 
     /**
@@ -85,25 +116,41 @@ final class Database
      *
      * @param list<mixed> $params
      */
-    public static function value(string $sql, array $params = []): mixed
+    public function value(string $sql, array $params = []): mixed
     {
-        $value = self::query($sql, $params)->fetchColumn();
+        $value = $this->query($sql, $params)->fetchColumn();
         return $value === false ? null : $value;
+    }
+
+    /**
+     * Does the query return a row?
+     *
+     * @param list<mixed> $params
+     */
+    public function exists(string $sql, array $params = []): bool
+    {
+        return $this->value($sql, $params) !== null;
+    }
+
+    /** ID of the row the last INSERT created (AUTO_INCREMENT). */
+    public function insertId(): int
+    {
+        return (int) $this->connection()->lastInsertId();
     }
 
     /**
      * Run $work in a transaction: committed if it returns, rolled back (and rethrown) if it throws.
      *
      * @template T
-     * @param callable(): T $work
+     * @param callable(self): T $work
      * @return T
      */
-    public static function transaction(callable $work): mixed
+    public function transaction(callable $work): mixed
     {
-        $pdo = self::connection();
+        $pdo = $this->connection();
         $pdo->beginTransaction();
         try {
-            $result = $work();
+            $result = $work($this);
             $pdo->commit();
             return $result;
         } catch (\Throwable $e) {

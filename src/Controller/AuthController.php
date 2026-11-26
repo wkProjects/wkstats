@@ -5,23 +5,22 @@ namespace WkStats\Controller;
 use WkStats\Auth;
 use WkStats\Http\Response;
 use WkStats\Session;
-use WkStats\View;
 
 /** Login box in the sidebar (POST /login) and logout button (POST /logout). */
-final class AuthController
+final class AuthController extends Controller
 {
-    public static function login(): Response
+    public function login(): Response
     {
-        $error = Auth::attempt((string)($_POST['nickname'] ?? ''), (string)($_POST['password'] ?? ''));
+        $error = (new Auth($this->app->db))->attempt(self::post('nickname'), self::post('password'));
         if ($error === null) {
             return Response::redirect('/');
         }
-        return View::page('error.html.twig', ['heading' => 'Fehler!', 'message' => $error], 422);
+        return $this->page('error.html.twig', ['heading' => 'Fehler!', 'message' => $error], 422);
     }
 
-    public static function logout(): Response
+    public function logout(): Response
     {
-        Session::end();
+        Session::logout();
         return Response::redirect('/');
     }
 }

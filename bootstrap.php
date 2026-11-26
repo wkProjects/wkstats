@@ -1,9 +1,13 @@
 <?php
-// Loaded first by every page and cron script: autoloader, configuration, security headers, time zone.
-// Lives outside the web root on purpose; classes are in src/ (namespace WkStats, PSR-4 via Composer).
+
+declare(strict_types=1);
+
+// Loaded first by web/index.php, bin/console and the cron scripts: autoloader, configuration, error handling,
+// security headers, time zone. Returns the services (App). Lives outside the web root on purpose; classes are
+// in src/ (namespace WkStats, PSR-4 via Composer).
 
 use Symfony\Component\Dotenv\Dotenv;
-use WkStats\Url;
+use WkStats\App;
 
 require_once __DIR__ . '/vendor/autoload.php';
 
@@ -17,29 +21,33 @@ if (is_file(__DIR__ . '/.env')) {
 ini_set('zend.exception_ignore_args', '1');
 
 // Last line of defence: log every uncaught error, show visitors a generic page instead of details
-set_exception_handler(function (Throwable $e): void {
-    error_log("Uncaught " . $e);
+set_exception_handler(static function (Throwable $e): void {
+    error_log('Uncaught ' . $e);
     if (PHP_SAPI === 'cli') {
-        fwrite(STDERR, "Fehler: " . $e->getMessage() . "\n");
+        fwrite(STDERR, 'Fehler: ' . $e->getMessage() . "\n");
         exit(1);
     }
     if (!headers_sent()) {
         http_response_code(500);
+        header('Content-Type: text/html; charset=UTF-8');
     }
     // The comment marks this page for the tests (tests/Support/WebTestCase.php)
-    echo "<!-- uncaught-error --><p><strong>Es ist ein Fehler aufgetreten.</strong> Bitte versuche es später noch einmal.</p>";
+    echo '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Fehler | wkstats.de</title></head>'
+        . '<body style="font-family:Verdana,sans-serif;text-align:center;"><!-- uncaught-error --><h1>Es ist ein Fehler aufgetreten</h1>'
+        . '<p>Bitte versuche es später noch einmal.</p>'
+        . '<p><a href="/">Zur Startseite</a></p></body></html>';
 });
 
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src * data:; object-src 'none'; frame-ancestors https://*.webkicks.de; form-action 'self'; base-uri 'self'; manifest-src 'self'");
-header("X-Content-Type-Options: nosniff");
-header("Referrer-Policy: no-referrer");
+if (PHP_SAPI !== 'cli') {
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src * data:; object-src 'none'; frame-ancestors https://*.webkicks.de; form-action 'self'; base-uri 'self'; manifest-src 'self'");
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
+}
+
 // German time for date(), mktime() and day boundaries (Clock). Set here because PHP ignores the TZ
 // environment variable, and the runtime image's php.ini sets date.timezone = UTC.
 date_default_timezone_set('Europe/Berlin');
 setlocale(LC_TIME, 'de_DE.utf8');
 
-// Public address from the environment (COOLIFY_URL / DDEV_PRIMARY_URL, see Url::site()), never from request
-// headers like Host or X-Forwarded-*: those can be forged and would end up in links.
-if (Url::site() === null && PHP_SAPI !== 'cli') {
-    error_log("Neither COOLIFY_URL nor DDEV_PRIMARY_URL is set; absolute links (e.g. embed codes) fall back to '/' and will be wrong");
-}
+// The PHP CLI often has no $_ENV (variables_order without "E"); the real environment comes first there
+return App::fromEnvironment($_ENV + getenv(), $_SERVER);

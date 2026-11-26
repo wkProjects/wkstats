@@ -4,33 +4,33 @@ namespace WkStats\Controller;
 
 use WkStats\FeaturedChat;
 use WkStats\Http\Response;
-use WkStats\Layout;
 use WkStats\News;
-use WkStats\View;
+use WkStats\Session;
 
 /** Start page: introduction for visitors; news and chat of the week for logged-in users. */
-final class StartController
+final class StartController extends Controller
 {
     private const NEWS_COUNT = 10;
 
-    public static function show(): Response
+    public function show(): Response
     {
-        $user = Layout::user();
+        $user = $this->app->user();
         if ($user === null) {
-            return View::page('start/visitor.html.twig');
+            return $this->page('start/visitor.html.twig');
         }
 
-        $news = News::latest(self::NEWS_COUNT);
+        $news = new News($this->app->db);
+        $latest = $news->latest(self::NEWS_COUNT);
         // u_lastnews as it was at login: the notice stays for the whole session
-        $hasNewNews = $news !== [] && $news[0]['id'] > (int)($_SESSION['u_lastnews'] ?? 0);
-        if ($news !== []) {
-            News::markRead($user['id'], $news[0]['id']);
+        $hasNewNews = $latest !== [] && $latest[0]['id'] > (int)Session::value('u_lastnews');
+        if ($latest !== []) {
+            $news->markRead($user['id'], $latest[0]['id']);
         }
 
-        return View::page('start/member.html.twig', [
-            'news' => $news,
+        return $this->page('start/member.html.twig', [
+            'news' => $latest,
             'hasNewNews' => $hasNewNews,
-            'featured' => FeaturedChat::current(),
+            'featured' => (new FeaturedChat($this->app->db, $this->app->embed))->current(),
         ]);
     }
 }

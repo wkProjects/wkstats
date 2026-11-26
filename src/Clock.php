@@ -8,7 +8,7 @@ use DateTimeZone;
 /**
  * Day boundaries in German time (the site's time zone, set in bootstrap.php), as unix timestamps.
  * Queries compare them with `l_timestamp >= FROM_UNIXTIME(?)`: the database session runs in UTC
- * (Database::connection()), so that conversion is exact, and the index on l_timestamp is used.
+ * (Database), so that conversion is exact, and the index on l_timestamp is used.
  * Don't use CURRENT_DATE() for "heute": in UTC the day would start at 01:00 or 02:00 German time.
  */
 final class Clock

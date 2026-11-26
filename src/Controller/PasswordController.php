@@ -2,10 +2,8 @@
 
 namespace WkStats\Controller;
 
-use WkStats\Database;
 use WkStats\Http\Response;
 use WkStats\Password;
-use WkStats\View;
 
 /**
  * Password reset in two steps:
@@ -16,80 +14,80 @@ use WkStats\View;
  * Only the SHA-256 hash of the token is stored; the link is valid for one hour and works once.
  * A successful POST redirects (303) to /passwort?gesendet or ?gespeichert, so reloading doesn't resubmit.
  */
-final class PasswordController
+final class PasswordController extends Controller
 {
     /** Variables every render of password.html.twig gets, so the template needs no "is defined" checks. */
     private const DEFAULTS = ['form' => null, 'done' => null, 'error' => null];
 
-    public static function request(): Response
+    public function request(): Response
     {
         $done = match (true) {
             isset($_GET['gesendet']) => 'sent',
             isset($_GET['gespeichert']) => 'saved',
             default => null,
         };
-        return self::page(['form' => $done === null ? 'request' : null, 'done' => $done]);
+        return $this->passwordPage(['form' => $done === null ? 'request' : null, 'done' => $done]);
     }
 
-    public static function sendLink(): Response
+    public function sendLink(): Response
     {
-        $input = trim((string)($_POST['login'] ?? ''));
+        $input = trim(self::post('login'));
         if ($input === '') {
-            return self::page(['form' => 'request', 'error' => 'Bitte gib deinen Nickname oder deine E-Mail-Adresse ein.'], 422);
+            return $this->passwordPage(['form' => 'request', 'error' => 'Bitte gib deinen Nickname oder deine E-Mail-Adresse ein.'], 422);
         }
         // Always exactly one INSERT, whether an account exists or not (no timing differences).
         // The answer is the same in every case, so nobody can find out which nicknames or addresses exist.
-        Database::query("INSERT INTO `resetRequests` (`r_login`,`r_time`) VALUES (?,?)", [mb_substr($input, 0, 100), time()]);
+        $this->app->db->query("INSERT INTO `resetRequests` (`r_login`,`r_time`) VALUES (?,?)", [mb_substr($input, 0, 100), time()]);
         return Response::redirect('/passwort?gesendet', 303);
     }
 
-    public static function resetForm(string $token): Response
+    public function resetForm(string $token): Response
     {
-        $account = self::account($token);
+        $account = $this->account($token);
         if ($account === null) {
-            return self::invalidLink();
+            return $this->invalidLink();
         }
-        return self::resetPage($token, $account);
+        return $this->resetPage($token, $account);
     }
 
-    public static function reset(string $token): Response
+    public function reset(string $token): Response
     {
-        $account = self::account($token);
+        $account = $this->account($token);
         if ($account === null) {
-            return self::invalidLink();
+            return $this->invalidLink();
         }
-        $pass1 = (string)($_POST['passwort1'] ?? '');
-        $problem = Password::problem($pass1, (string)($_POST['passwort2'] ?? ''));
+        $pass1 = self::post('passwort1');
+        $problem = Password::problem($pass1, self::post('passwort2'));
         if ($problem !== null) {
-            return self::resetPage($token, $account, $problem);
+            return $this->resetPage($token, $account, $problem);
         }
         // The token condition makes sure the link can only be used once, even with two parallel submits
-        $updated = Database::query(
+        $updated = $this->app->db->query(
             "UPDATE `userData` SET `u_pass`=?, `u_reset_hash`=NULL, `u_reset_expires`=NULL, `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=? AND `u_reset_hash`=?",
             [Password::hash($pass1), $account['u_id'], hash('sha256', $token)],
         );
         if ($updated->rowCount() !== 1) {
-            return self::invalidLink();
+            return $this->invalidLink();
         }
         return Response::redirect('/passwort?gespeichert', 303);
     }
 
     /** @return array{u_id: int, u_nick: string}|null account for a valid, unexpired token */
-    private static function account(string $token): ?array
+    private function account(string $token): ?array
     {
         if (!preg_match('/^[0-9a-f]{64}$/D', $token)) {
             return null;
         }
-        return Database::one(
+        return $this->app->db->one(
             "SELECT `u_id`,`u_nick` FROM `userData` WHERE `u_reset_hash`=? AND `u_reset_expires`>=? LIMIT 1",
             [hash('sha256', $token), time()],
         );
     }
 
     /** @param array{u_id: int, u_nick: string} $account */
-    private static function resetPage(string $token, array $account, ?string $error = null): Response
+    private function resetPage(string $token, array $account, ?string $error = null): Response
     {
-        return self::page([
+        return $this->passwordPage([
             'form' => 'reset',
             'token' => $token,
             'nick' => $account['u_nick'],
@@ -99,13 +97,13 @@ final class PasswordController
     }
 
     /** @param array<string, mixed> $vars */
-    private static function page(array $vars, int $status = 200): Response
+    private function passwordPage(array $vars, int $status = 200): Response
     {
-        return View::page('password.html.twig', $vars + self::DEFAULTS, $status);
+        return $this->page('password.html.twig', $vars + self::DEFAULTS, $status);
     }
 
-    private static function invalidLink(): Response
+    private function invalidLink(): Response
     {
-        return self::page(['form' => null, 'done' => 'invalid'], 404);
+        return $this->passwordPage(['form' => null, 'done' => 'invalid'], 404);
     }
 }

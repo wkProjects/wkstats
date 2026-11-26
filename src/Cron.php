@@ -31,11 +31,11 @@ final class Cron
      * existing crontab line "php web/cron/<script>.php [options]" (options are passed on). Ends the script with
      * the command's exit code; over HTTP, a failed run answers 500, the body is the command's output.
      */
-    public static function run(string $command): never
+    public static function run(App $app, string $command): never
     {
         self::requireAccess();
         ignore_user_abort(true);   // a scheduler that hangs up must not stop a run halfway
-        $application = Console::application();
+        $application = Console::application($app);
         $application->setAutoExit(false);
         if (PHP_SAPI === 'cli') {
             $argv = $_SERVER['argv'] ?? [];

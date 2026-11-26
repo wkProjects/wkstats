@@ -6,8 +6,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
-use WkStats\Accounts;
-use WkStats\Database;
+use WkStats\App;
 use WkStats\Webkicks;
 
 /**
@@ -33,6 +32,10 @@ final class CleanupChatsCommand
     private OutputInterface $output;
     private bool $dryRun = false;
 
+    public function __construct(private readonly App $app)
+    {
+    }
+
     public function __invoke(
         OutputInterface $output,
         #[Option('Nur anzeigen, was passieren würde; nichts löschen')] bool $dryRun = false,
@@ -42,7 +45,7 @@ final class CleanupChatsCommand
         $this->dryRun = $dryRun;
 
         $gone = [];
-        $users = Database::all("SELECT `u_id`,`u_server`,`u_chat`,
+        $users = $this->app->db->all("SELECT `u_id`,`u_server`,`u_chat`,
                 EXISTS (SELECT 1 FROM `logins` WHERE `l_u_id` = `u_id` AND `l_timestamp` > NOW() - INTERVAL " . self::ACTIVE_DAYS . " DAY) AS `active`
             FROM `userData` ORDER BY `u_id`");
         foreach ($users as $data) {
@@ -80,7 +83,7 @@ final class CleanupChatsCommand
         foreach ($gone as $id => $reason) {
             $this->log(($dryRun ? "würde löschen: " : "gelöscht: ") . "$reason (u_id $id)");
             if (!$dryRun) {
-                Accounts::delete($id);
+                $this->app->accounts->delete($id);
             }
         }
         if ($dryRun && $expect === null && $count > self::MAX_DELETIONS_PER_RUN) {

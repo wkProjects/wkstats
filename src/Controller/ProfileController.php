@@ -3,13 +3,11 @@
 namespace WkStats\Controller;
 
 use WkStats\Accounts;
-use WkStats\Database;
 use WkStats\Http\Response;
 use WkStats\Layout;
 use WkStats\Password;
 use WkStats\ProfileForm;
 use WkStats\Session;
-use WkStats\View;
 
 /**
  * /ucp: change e-mail address, password, profile, design and toplist visibility, reset the statistics or
@@ -17,41 +15,42 @@ use WkStats\View;
  * the form against cross-site requests). Errors show the form again with the entered values (422);
  * after saving, a 303 redirect to /ucp?gespeichert, so reloading doesn't submit again.
  */
-final class ProfileController
+final class ProfileController extends Controller
 {
-    public static function show(): Response
+    public function show(): Response
     {
-        return self::page(ProfileForm::fromAccount(self::account()), saved: isset($_GET['gespeichert']));
+        return $this->form(ProfileForm::fromAccount($this->account()), saved: isset($_GET['gespeichert']));
     }
 
-    public static function save(): Response
+    public function save(): Response
     {
-        $account = self::account();
+        $account = $this->account();
         $form = ProfileForm::fromPost($_POST, $account['u_style']);
         $errors = $form->errors;
-        if (!password_verify((string)($_POST['verify'] ?? ''), $account['u_pass'])) {
+        if (!password_verify(self::post('verify'), $account['u_pass'])) {
             $errors = ['verify' => 'Das angegebene Passwort ist falsch.'] + $errors;
         } elseif ($form->delete && !isset($errors['del'])) {
             // Deleting needs nothing else from the form
-            Accounts::delete($account['u_id']);
-            Session::end();
+            $this->app->accounts->delete($account['u_id']);
+            Session::logout();
             return Response::redirect('/konto-geloescht', 303);
         }
         // The database compares case-insensitively, so the own address in other case would count as taken
-        if ($errors === [] && mb_strtolower($form->email) !== mb_strtolower($account['u_mail']) && Accounts::mailInUse($form->email)) {
+        if ($errors === [] && mb_strtolower($form->email) !== mb_strtolower($account['u_mail']) && $this->app->accounts->mailInUse($form->email)) {
             $errors['email'] = 'Diese E-Mail-Adresse wird bereits verwendet.';
         }
         if ($errors !== []) {
-            return self::page($form, $errors, status: 422);
+            return $this->form($form, $errors, status: 422);
         }
 
         $id = $account['u_id'];
-        Database::transaction(function () use ($form, $account, $id): void {
+        $db = $this->app->db;
+        $db->transaction(function () use ($db, $form, $account, $id): void {
             if ($form->reset) {
-                Database::query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $id]);
-                Accounts::anonymizeLogins($id);
+                $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $id]);
+                $this->app->accounts->anonymizeLogins($id);
             }
-            Database::query(
+            $db->query(
                 "UPDATE `userData` SET `u_pass`=?,`u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?",
                 [
                     $form->newPassword === null ? $account['u_pass'] : Password::hash($form->newPassword),
@@ -63,27 +62,27 @@ final class ProfileController
     }
 
     /** After deleting the account (public: the session is gone by then). */
-    public static function deleted(): Response
+    public function deleted(): Response
     {
-        return View::page('error.html.twig', [
+        return $this->page('error.html.twig', [
             'heading' => 'Konto gelöscht',
             'message' => 'Dein Konto wurde gelöscht und die bisher gezählten Logins deines Chats anonymisiert. Danke, dass du wkstats.de genutzt hast!',
         ]);
     }
 
     /** @return array<string, mixed> the logged-in account's row */
-    private static function account(): array
+    private function account(): array
     {
-        return Database::one(
+        return $this->app->db->one(
             "SELECT `u_id`,`u_pass`,`u_mail`,`u_style`,`u_invisible`,`u_page`,`u_title`,`u_name`,`u_desc` FROM `userData` WHERE `u_id`=?",
-            [Layout::member()['id']],
-        ) ?? throw new \LogicException('Logged-in account not found');   // Layout::user() already checked it exists
+            [$this->app->member()['id']],
+        ) ?? throw new \LogicException('Logged-in account not found');   // App::user() already checked it exists
     }
 
     /** @param array<string, string> $errors */
-    private static function page(ProfileForm $form, array $errors = [], bool $saved = false, int $status = 200): Response
+    private function form(ProfileForm $form, array $errors = [], bool $saved = false, int $status = 200): Response
     {
-        return View::page('members/ucp.html.twig', [
+        return $this->page('members/ucp.html.twig', [
             'form' => $form,
             'errors' => $errors,
             'saved' => $saved,

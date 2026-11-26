@@ -7,7 +7,7 @@ namespace WkStats;
  * These URLs are requested on every page view of every chat that uses them, so they must be cheap:
  * lookup by an indexed key, one counting query, short cache.
  */
-final class Embed
+final readonly class Embed
 {
     /** Seconds the counts may be old. */
     public const TTL = 60;
@@ -20,18 +20,22 @@ final class Embed
         return md5($nick . '%' . $server . '%' . $chat);
     }
 
+    public function __construct(private Database $db, private ChatStats $chatStats)
+    {
+    }
+
     /** @return array{u_id: int, u_time: int, u_name: string}|null */
-    public static function account(string $key): ?array
+    public function account(string $key): ?array
     {
         if (!preg_match('/^[0-9a-f]{32}$/i', $key)) {
             return null;
         }
-        return Database::one("SELECT `u_id`,`u_time`,`u_name` FROM `userData` WHERE `u_embed_key` = ?", [$key]);
+        return $this->db->one("SELECT `u_id`,`u_time`,`u_name` FROM `userData` WHERE `u_embed_key` = ?", [$key]);
     }
 
-    public static function keyOf(int $userId): ?string
+    public function keyOf(int $userId): ?string
     {
-        return Database::value("SELECT `u_embed_key` FROM `userData` WHERE `u_id` = ?", [$userId]);
+        return $this->db->value("SELECT `u_embed_key` FROM `userData` WHERE `u_id` = ?", [$userId]);
     }
 
     /**
@@ -39,8 +43,8 @@ final class Embed
      *
      * @return array{total: array{all: int, regs: int, guests: int}, today: array{all: int, regs: int, guests: int}}
      */
-    public static function counts(int $userId): array
+    public function counts(int $userId): array
     {
-        return Cache::remember("chat-summary:$userId", self::TTL, fn (): array => ChatStats::summary($userId));
+        return Cache::remember("chat-summary:$userId", self::TTL, fn (): array => $this->chatStats->summary($userId));
     }
 }

@@ -8,6 +8,24 @@ use WkStats\Url;
 
 final class UrlTest extends TestCase
 {
+    /** @var array<string, string|false> */
+    private array $saved = [];
+
+    protected function setUp(): void
+    {
+        foreach (['COOLIFY_URL', 'DDEV_PRIMARY_URL'] as $name) {
+            $this->saved[$name] = getenv($name);
+            putenv($name);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->saved as $name => $value) {
+            putenv($value === false ? $name : "{$name}={$value}");
+        }
+    }
+
     public static function urls(): array
     {
         return [
@@ -29,31 +47,64 @@ final class UrlTest extends TestCase
         $this->assertSame($expected, Url::safe($input));
     }
 
-    protected function tearDown(): void
+    public function testNullIfNotConfigured(): void
     {
-        putenv('COOLIFY_URL');
-        putenv('DDEV_PRIMARY_URL');
+        self::assertNull(Url::site([], []));
     }
 
-    public function testSiteUsesFirstCoolifyUrl(): void
+    public function testCoolifyUrlUsesFirstEntryOfCommaList(): void
     {
-        putenv('COOLIFY_URL=https://wkstats.de,https://www.wkstats.de');
+        putenv('COOLIFY_URL=https://wkstats.de, https://www.wkstats.de');
+
+        self::assertSame('https://wkstats.de', Url::site([], []));
+    }
+
+    public function testTrailingSlashIsRemoved(): void
+    {
+        putenv('COOLIFY_URL=https://wkstats.de/');
+
+        self::assertSame('https://wkstats.de', Url::site([], []));
+    }
+
+    public function testCoolifyWinsOverDdev(): void
+    {
+        putenv('COOLIFY_URL=https://wkstats.de');
         putenv('DDEV_PRIMARY_URL=https://wkstats.ddev.site');
-        $this->assertSame('https://wkstats.de/', Url::site());
+
+        self::assertSame('https://wkstats.de', Url::site([], []));
     }
 
-    public function testSiteFallsBackToDdev(): void
+    public function testDdevPrimaryUrl(): void
+    {
+        putenv('DDEV_PRIMARY_URL=https://wkstats.ddev.site');
+
+        self::assertSame('https://wkstats.ddev.site', Url::site([], []));
+    }
+
+    public function testFallsBackToEnvAndServerArrays(): void
+    {
+        self::assertSame('https://a.example', Url::site([], ['COOLIFY_URL' => 'https://a.example/']));
+        self::assertSame('https://b.example', Url::site(['COOLIFY_URL' => 'https://b.example'], []));
+        self::assertSame('https://b.example', Url::site(['COOLIFY_URL' => 'https://b.example'], ['COOLIFY_URL' => 'https://a.example']), '$_ENV first');
+    }
+
+    public function testRealEnvironmentWinsOverArrays(): void
+    {
+        putenv('COOLIFY_URL=https://real.example');
+
+        self::assertSame('https://real.example', Url::site([], ['COOLIFY_URL' => 'https://server.example']));
+    }
+
+    public function testEmptyValueFallsThroughToNextSource(): void
     {
         putenv('COOLIFY_URL=');
         putenv('DDEV_PRIMARY_URL=https://wkstats.ddev.site');
-        $this->assertSame('https://wkstats.ddev.site/', Url::site());
+
+        self::assertSame('https://wkstats.ddev.site', Url::site([], []));
     }
 
-    public function testSiteIsNullWithoutConfiguration(): void
+    public function testRequestHeadersAreIgnored(): void
     {
-        putenv('COOLIFY_URL=');
-        putenv('DDEV_PRIMARY_URL=');
-        unset($_ENV['COOLIFY_URL'], $_ENV['DDEV_PRIMARY_URL'], $_SERVER['COOLIFY_URL'], $_SERVER['DDEV_PRIMARY_URL']);
-        $this->assertNull(Url::site());
+        self::assertNull(Url::site([], ['HTTP_HOST' => 'evil.example', 'HTTP_X_FORWARDED_HOST' => 'evil.example']));
     }
 }

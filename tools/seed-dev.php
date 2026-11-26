@@ -3,6 +3,7 @@
 // chat of the week. No real data. Run: ddev seed
 // Deletes the existing content of these tables first, so it refuses to run outside DDEV.
 
+use WkStats\App;
 use WkStats\Database;
 use WkStats\Embed;
 use WkStats\Password;
@@ -12,18 +13,19 @@ use WkStats\Password;
  *
  * @param list<list<mixed>> $rows
  */
-function insertLogins(PDO $pdo, array &$rows): void
+function insertLogins(Database $db, array &$rows): void
 {
     if ($rows === []) {
         return;
     }
     $sql = "INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES "
         . implode(',', array_fill(0, count($rows), '(?,?,?,?,?,FROM_UNIXTIME(?),?)'));
-    $pdo->prepare($sql)->execute(array_merge(...$rows));
+    $db->query($sql, array_merge(...$rows));
     $rows = [];
 }
 
-require_once __DIR__ . '/../bootstrap.php';
+/** @var App $app */
+$app = require __DIR__ . '/../bootstrap.php';
 
 if (getenv('IS_DDEV_PROJECT') !== 'true') {
     fwrite(STDERR, "Nur in DDEV: dieses Script löscht die Tabellen userData, logins, news und cotd.\n");
@@ -35,9 +37,9 @@ const LOGIN_PASSWORD = 'test1234';
 const DAYS = 120;   // logins reach back this far (more than Toplist::DAYS and the two chart months)
 
 mt_srand(20261122);   // same data on every run
-$pdo = Database::connection();
+$db = $app->db;
 foreach (['logins', 'userData', 'news', 'cotd', 'resetRequests'] as $table) {
-    $pdo->exec("TRUNCATE TABLE `$table`");
+    $db->query("TRUNCATE TABLE `$table`");
 }
 
 // Chats: [nick, server, chat, title, name, own login page, hidden from the toplist, activity (logins per day)]
@@ -53,13 +55,13 @@ for ($i = 1; $i <= 14; $i++) {
     $chats[] = ["chatter$i", 1 + $i % 4, "chat$i", $i % 3 ? "Chat Nummer $i" : '', '', '', 0, max(1, 25 - $i)];
 }
 
-$insertUser = $pdo->prepare("INSERT INTO userData (u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_title, u_name, u_page, u_invisible, u_desc, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,'',?)");
+$insertUser = "INSERT INTO userData (u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_title, u_name, u_page, u_invisible, u_desc, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,'',?)";
 $hash = Password::hash(LOGIN_PASSWORD);
 $start = time() - DAYS * 86400;
 $ids = [];
 foreach ($chats as [$nick, $server, $chat, $title, $name, $page, $hidden, $perDay]) {
-    $insertUser->execute([$nick, $server, $chat, $hash, "$nick@example.org", $start, $title, $name, $page, $hidden, Embed::key($nick, $server, $chat)]);
-    $ids[] = [(int)$pdo->lastInsertId(), $server, $chat, $perDay];
+    $db->query($insertUser, [$nick, $server, $chat, $hash, "$nick@example.org", $start, $title, $name, $page, $hidden, Embed::key($nick, $server, $chat)]);
+    $ids[] = [$db->insertId(), $server, $chat, $perDay];
 }
 
 // Logins: per chat and day around its activity, ~20 % guests, a few anonymous (Do Not Track) and invalid ones
@@ -78,19 +80,19 @@ foreach ($ids as [$id, $server, $chat, $perDay]) {
             $user = $guest ? 'Gast' . mt_rand(1, 999) : (mt_rand(1, 100) <= 3 ? '- anonym -' : $nicks[mt_rand(0, count($nicks) - 1)]);
             $rows[] = [$id, $server, $chat, $user, $guest ? '1' : '0', $time, mt_rand(1, 100) <= 5 ? 0 : 1];
             if (count($rows) >= 500) {
-                insertLogins($pdo, $rows);
+                insertLogins($db, $rows);
             }
         }
     }
 }
-insertLogins($pdo, $rows);
+insertLogins($db, $rows);
 
 $author = $ids[0][0];
-$insertNews = $pdo->prepare("INSERT INTO news (n_author, n_time, n_title, n_content) VALUES (?,?,?,?)");
-$insertNews->execute([$author, $now - 20 * 86400, 'Willkommen', "Das hier sind Testdaten :-)\nMehr unter [url=https://example.org]example.org[/url]."]);
-$insertNews->execute([$author, $now - 2 * 86400, 'Neue Topliste', "Die Topliste ist jetzt schneller ;-)\nZweite Zeile."]);
-$pdo->prepare("INSERT INTO cotd (c_u_id, c_time) VALUES (?, ?)")->execute([$ids[1][0], $now - 86400]);
+$insertNews = "INSERT INTO news (n_author, n_time, n_title, n_content) VALUES (?,?,?,?)";
+$db->query($insertNews, [$author, $now - 20 * 86400, 'Willkommen', "Das hier sind Testdaten :-)\nMehr unter [url=https://example.org]example.org[/url]."]);
+$db->query($insertNews, [$author, $now - 2 * 86400, 'Neue Topliste', "Die Topliste ist jetzt schneller ;-)\nZweite Zeile."]);
+$db->query("INSERT INTO cotd (c_u_id, c_time) VALUES (?, ?)", [$ids[1][0], $now - 86400]);
 
-$logins = (int)$pdo->query("SELECT COUNT(*) FROM logins")->fetchColumn();
+$logins = (int)$db->value("SELECT COUNT(*) FROM logins");
 echo count($chats) . " Chats, $logins Logins.\n";
 echo "Login: " . LOGIN_NICK . " / " . LOGIN_PASSWORD . "\n";

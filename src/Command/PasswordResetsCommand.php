@@ -5,9 +5,7 @@ namespace WkStats\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
-use WkStats\Database;
-use WkStats\Mail;
-use WkStats\Url;
+use WkStats\App;
 
 /**
  * Processes the password reset requests queued by /passwort (PasswordController): looks up the account,
@@ -23,20 +21,25 @@ final class PasswordResetsCommand
     /** Requests per run, so a flood can't make one run endless */
     private const BATCH_SIZE = 100;
 
+    public function __construct(private readonly App $app)
+    {
+    }
+
     public function __invoke(OutputInterface $output): int
     {
-        $siteUrl = Url::site();
-        if ($siteUrl === null) {
+        $siteUrl = $this->app->siteUrl;
+        if ($siteUrl === '') {
             error_log("cron:password-resets: neither COOLIFY_URL nor DDEV_PRIMARY_URL is set, no reset mails sent");
             return Command::FAILURE;
         }
 
-        $requests = Database::all("SELECT `r_id`,`r_login` FROM `resetRequests` ORDER BY `r_id` LIMIT " . self::BATCH_SIZE);
+        $db = $this->app->db;
+        $requests = $db->all("SELECT `r_id`,`r_login` FROM `resetRequests` ORDER BY `r_id` LIMIT " . self::BATCH_SIZE);
         $done = [];
         $sent = 0;
         foreach ($requests as $request) {
             // Remove first: a request that fails is not retried forever (the user can simply ask again)
-            Database::query("DELETE FROM `resetRequests` WHERE `r_id`=?", [$request['r_id']]);
+            $db->query("DELETE FROM `resetRequests` WHERE `r_id`=?", [$request['r_id']]);
 
             $login = trim($request['r_login']);
             $key = mb_strtolower($login);
@@ -46,21 +49,21 @@ final class PasswordResetsCommand
             $done[$key] = true;
 
             $column = str_contains($login, '@') ? 'u_mail' : 'u_nick';
-            $accounts = Database::all("SELECT `u_id`,`u_nick`,`u_mail`,`u_reset_expires` FROM `userData` WHERE `$column`=? AND `u_mail`!=''", [$login]);
+            $accounts = $db->all("SELECT `u_id`,`u_nick`,`u_mail`,`u_reset_expires` FROM `userData` WHERE `$column`=? AND `u_mail`!=''", [$login]);
             foreach ($accounts as $account) {
                 // A link was sent less than RESEND_AFTER ago: don't send another one
                 if ($account['u_reset_expires'] !== null && $account['u_reset_expires'] - self::VALIDITY + self::RESEND_AFTER > time()) {
                     continue;
                 }
                 $token = bin2hex(random_bytes(32));
-                Database::query("UPDATE `userData` SET `u_reset_hash`=?, `u_reset_expires`=? WHERE `u_id`=?", [hash('sha256', $token), time() + self::VALIDITY, $account['u_id']]);
+                $db->query("UPDATE `userData` SET `u_reset_hash`=?, `u_reset_expires`=? WHERE `u_id`=?", [hash('sha256', $token), time() + self::VALIDITY, $account['u_id']]);
                 $text = "Hallo {$account['u_nick']},\n\n"
                     . "für deinen Account auf {$siteUrl} wurde ein neues Passwort angefordert.\n"
                     . "Über diesen Link kannst du innerhalb der nächsten Stunde ein neues Passwort festlegen:\n\n"
-                    . $siteUrl . "passwort/" . $token . "\n\n"
+                    . $siteUrl . "/passwort/" . $token . "\n\n"
                     . "Der Link funktioniert nur einmal. Wenn du kein neues Passwort angefordert hast, kannst du diese Mail ignorieren – dein bisheriges Passwort bleibt gültig.";
                 try {
-                    Mail::send($account['u_mail'], "Neues Passwort für wkstats.de", $text);
+                    $this->app->mail->send($account['u_mail'], "Neues Passwort für wkstats.de", $text);
                     $sent++;
                 } catch (\Throwable $e) {
                     error_log("cron:password-resets: mail for u_id {$account['u_id']} failed: " . $e->getMessage());

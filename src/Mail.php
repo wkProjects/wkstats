@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats;
 
 use Symfony\Component\Mailer\Mailer;
@@ -7,10 +9,23 @@ use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
+/** E-mail addresses entered in forms, and plain-text mails sent via MAILER_DSN (Symfony Mailer). */
 final class Mail
 {
     /** Maximum length of an address, as in the database (u_mail) */
     public const MAX_LENGTH = 100;
+
+    private ?Mailer $mailer = null;
+
+    public function __construct(private readonly string $dsn, private readonly Address $from)
+    {
+    }
+
+    /** @param array<string, mixed> $env */
+    public static function fromEnv(array $env, Address $from): self
+    {
+        return new self((string) ($env['MAILER_DSN'] ?? ''), $from);
+    }
 
     /** What is wrong with an address entered in a form, or null if it can be used. Empty is fine (it is optional). */
     public static function problem(string $address): ?string
@@ -22,29 +37,19 @@ final class Mail
         };
     }
 
-    private static ?Mailer $mailer = null;
-
     /** Send a plain-text mail. Throws on failure (Symfony Mailer exceptions). */
-    public static function send(string $to, string $subject, string $text): void
+    public function send(string $to, string $subject, string $text): void
     {
-        self::mailer()->send(
-            (new Email())
-                ->from(new Address("system@wkstats.de", "wkStats"))
-                ->to($to)
-                ->subject($subject)
-                ->text($text)
-        );
+        $this->mailer()->send((new Email())->from($this->from)->to($to)->subject($subject)->text($text));
     }
 
     /**
-     * One mailer per process: cron:password-resets sends a batch of mails over the same SMTP connection
-     * instead of connecting (and logging in) again for every mail. Created on the first mail, so pages that
+     * One mailer per process: the password reset job sends a batch of mails over the same SMTP connection
+     * instead of connecting (and logging in) again for every mail. Created on the first mail, so requests that
      * send none need no MAILER_DSN.
      */
-    private static function mailer(): Mailer
+    private function mailer(): Mailer
     {
-        return self::$mailer ??= new Mailer(Transport::fromDsn(
-            (string)($_ENV['MAILER_DSN'] ?? '') ?: throw new \RuntimeException('MAILER_DSN is not set'),
-        ));
+        return $this->mailer ??= new Mailer(Transport::fromDsn($this->dsn !== '' ? $this->dsn : throw new \RuntimeException('MAILER_DSN is not set')));
     }
 }

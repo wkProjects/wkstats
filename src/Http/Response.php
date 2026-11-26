@@ -1,18 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WkStats\Http;
 
 /** What a controller returns: status, headers, body. Sent once by the front controller. */
-final class Response
+final readonly class Response
 {
     /** @param array<string, string> $headers */
     public function __construct(
-        public readonly string $body = '',
-        public readonly int $status = 200,
-        public readonly array $headers = ['Content-Type' => 'text/html; charset=UTF-8'],
+        public string $body = '',
+        public int $status = 200,
+        public array $headers = ['Content-Type' => 'text/html; charset=UTF-8'],
     ) {
     }
 
+    /** Use 303 after a successful POST, so reloading the page doesn't submit the form again. */
     public static function redirect(string $location, int $status = 302): self
     {
         return new self('', $status, ['Location' => $location]);
@@ -22,7 +25,7 @@ final class Response
     {
         http_response_code($this->status);
         foreach ($this->headers as $name => $value) {
-            header("$name: $value");
+            header("{$name}: {$value}");
         }
         echo $this->body;
     }

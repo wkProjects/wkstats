@@ -1,11 +1,4 @@
-## Default .htaccess file
-RewriteEngine on
-
-#RewriteRule !^sitedown$ sitedown/index.html [NC]
-
-# Everything that is not an existing file or directory goes to the front controller (web/app.php).
-# The start page too: "/" is a directory, which the conditions below would skip
-RewriteRule ^$ app.php [L]
+# Static files are served directly, everything else goes to the front controller (see config/routes.php).
+RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ app.php [L]
+RewriteRule ^ index.php [L,QSA]

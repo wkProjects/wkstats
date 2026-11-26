@@ -10,10 +10,10 @@ use WkStats\Command\PasswordResetsCommand;
 /** The commands of bin/console: the cron jobs. web/cron/*.php runs the same commands over HTTP (Cron::run()). */
 final class Console
 {
-    public static function application(): Application
+    public static function application(App $app): Application
     {
         $application = new Application('wkstats');
-        $application->addCommands([new ChatOfTheWeekCommand(), new CleanupChatsCommand(), new PasswordResetsCommand()]);
+        $application->addCommands([new ChatOfTheWeekCommand($app), new CleanupChatsCommand($app), new PasswordResetsCommand($app)]);
         return $application;
     }
 }

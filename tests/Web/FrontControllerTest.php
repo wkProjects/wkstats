@@ -4,7 +4,7 @@ namespace WkStats\Tests\Web;
 
 use WkStats\Tests\Support\WebTestCase;
 
-/** Pages served by web/app.php (routes, Twig layout) next to the old pages. */
+/** Pages served by web/index.php (routes, Twig layout) next to the old pages. */
 final class FrontControllerTest extends WebTestCase
 {
     public function testImpressumForVisitors(): void

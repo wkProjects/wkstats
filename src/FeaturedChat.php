@@ -3,22 +3,26 @@
 namespace WkStats;
 
 /** "Chat der Woche" box on the start page (chosen by cron:chatderwoche into table cotd). */
-final class FeaturedChat
+final readonly class FeaturedChat
 {
+    public function __construct(private Database $db, private Embed $embed)
+    {
+    }
+
     /**
      * Data for the box (templates/start/_featured_chat.html.twig), or null if there is no featured chat (yet)
      * or it was deleted. No owner nickname: it isn't needed to present the chat (see Datenschutz page).
      *
      * @return array{url: string, chat: string, title: string, total: int, today: int, online: ?int}|null
      */
-    public static function current(): ?array
+    public function current(): ?array
     {
-        $id = Database::value("SELECT `c_u_id` FROM `cotd` ORDER BY `c_time` DESC LIMIT 1");
-        $chat = $id === null ? null : Database::one("SELECT `u_server`,`u_chat`,`u_page`,`u_title` FROM `userData` WHERE `u_id`=?", [$id]);
+        $id = $this->db->value("SELECT `c_u_id` FROM `cotd` ORDER BY `c_time` DESC LIMIT 1");
+        $chat = $id === null ? null : $this->db->one("SELECT `u_server`,`u_chat`,`u_page`,`u_title` FROM `userData` WHERE `u_id`=?", [$id]);
         if ($chat === null) {
             return null;
         }
-        $counts = Embed::counts($id);
+        $counts = $this->embed->counts($id);
         return [
             'url' => Toplist::chatLink($chat['u_server'], $chat['u_chat'], $chat['u_page']),
             'chat' => "server" . $chat['u_server'] . "/" . $chat['u_chat'],

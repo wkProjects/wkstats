@@ -6,10 +6,14 @@ namespace WkStats;
  * Counting a login in a chat (/__count.php, embedded by the chats). The only place that writes logins:
  * one row in `logins` per call from a chat; every statistic is counted from these rows.
  */
-final class Counter
+final readonly class Counter
 {
     /** The same nickname (or browser) within this time is stored, but not counted (l_valid = 0) */
     public const DELAY = 30 * 60;
+
+    public function __construct(private Database $db)
+    {
+    }
 
     /**
      * Chat and nickname from the address of the chat frame, e.g. https://server1.webkicks.de/kaffee/chat_st/Nick/
@@ -30,18 +34,18 @@ final class Counter
      * ($lastCounted: when it was last counted for this chat) was. Returns whether it was counted, or null if
      * no account (that isn't banned) belongs to the chat; then nothing is stored.
      */
-    public static function record(int $server, string $chat, bool $guest, string $user, ?int $lastCounted): ?bool
+    public function record(int $server, string $chat, bool $guest, string $user, ?int $lastCounted): ?bool
     {
-        $id = Database::value("SELECT `u_id` FROM `userData` WHERE `u_server` = ? AND `u_chat` = ? AND `u_banned` = 0", [$server, $chat]);
+        $id = $this->db->value("SELECT `u_id` FROM `userData` WHERE `u_server` = ? AND `u_chat` = ? AND `u_banned` = 0", [$server, $chat]);
         if ($id === null) {
             return null;
         }
-        $recent = $user !== ChatStats::ANONYMOUS && Database::value(
+        $recent = $user !== ChatStats::ANONYMOUS && $this->db->exists(
             "SELECT 1 FROM `logins` WHERE `l_u_id` = ? AND `l_user` = ? AND `l_timestamp` >= NOW() - INTERVAL " . self::DELAY . " SECOND LIMIT 1",
             [$id, $user],
-        ) !== null;
+        );
         $valid = !$recent && ($lastCounted === null || time() >= $lastCounted + self::DELAY);
-        Database::query(
+        $this->db->query(
             "INSERT INTO `logins` (`l_user`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES (?,?,?,?,?,?)",
             [$user, (int)$guest, $server, $chat, $id, (int)$valid],
         );

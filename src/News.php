@@ -6,16 +6,20 @@ namespace WkStats;
  * News on the start page (logged-in users only). They are written by the operator directly in the
  * database (there is no admin interface), so title and text are trusted HTML.
  */
-final class News
+final readonly class News
 {
+    public function __construct(private Database $db)
+    {
+    }
+
     /**
      * The newest $limit news, newest first. title and content are HTML (content formatted with format()).
      *
      * @return list<array{id: int, title: string, content: string, time: int, author: ?string}>
      */
-    public static function latest(int $limit): array
+    public function latest(int $limit): array
     {
-        $rows = Database::all(
+        $rows = $this->db->all(
             "SELECT n.`n_id`, n.`n_title`, n.`n_content`, n.`n_time`, u.`u_nick`
              FROM `news` n LEFT JOIN `userData` u ON u.`u_id` = n.`n_author`
              ORDER BY n.`n_id` DESC LIMIT " . max(1, $limit)
@@ -30,9 +34,9 @@ final class News
     }
 
     /** Remember that the user has seen all news up to $newestId (for the "Neue News" notice at the next login). */
-    public static function markRead(int $userId, int $newestId): void
+    public function markRead(int $userId, int $newestId): void
     {
-        Database::query("UPDATE `userData` SET `u_lastnews`=? WHERE `u_id`=?", [$newestId, $userId]);
+        $this->db->query("UPDATE `userData` SET `u_lastnews`=? WHERE `u_id`=?", [$newestId, $userId]);
     }
 
     /** Line breaks, smileys (as emojis) and [url=...]/[burl=...] links (new window) in trusted HTML. */

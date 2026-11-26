@@ -2,16 +2,12 @@
 
 namespace WkStats\Controller;
 
-use WkStats\Accounts;
-use WkStats\Auth;
-use WkStats\Database;
 use WkStats\Embed;
 use WkStats\Http\Response;
-use WkStats\Layout;
 use WkStats\Mail;
 use WkStats\Password;
 use WkStats\RegistrationForm;
-use WkStats\View;
+use WkStats\Session;
 use WkStats\Webkicks;
 
 /**
@@ -19,28 +15,29 @@ use WkStats\Webkicks;
  * After registering, the new account is logged in and lands on the start page, where the welcome notice
  * points to the counting script.
  */
-final class RegistrationController
+final class RegistrationController extends Controller
 {
-    public static function show(): Response
+    public function show(): Response
     {
-        return self::alreadyLoggedIn() ?? self::page(new RegistrationForm());
+        return $this->alreadyLoggedIn() ?? $this->form(new RegistrationForm());
     }
 
-    public static function register(): Response
+    public function register(): Response
     {
-        if ($response = self::alreadyLoggedIn()) {
+        if ($response = $this->alreadyLoggedIn()) {
             return $response;
         }
         $form = RegistrationForm::fromPost($_POST);
         $errors = $form->errors;
+        $accounts = $this->app->accounts;
         // Database checks only for fields that are otherwise fine; Webkicks only when everything else is
-        if (!isset($errors['nickname']) && Accounts::nickExists($form->nick)) {
+        if (!isset($errors['nickname']) && $accounts->nickExists($form->nick)) {
             $errors['nickname'] = 'Der Nickname ist bereits vergeben.';
         }
-        if (!isset($errors['email']) && Accounts::mailInUse($form->email)) {
+        if (!isset($errors['email']) && $accounts->mailInUse($form->email)) {
             $errors['email'] = 'Diese E-Mail-Adresse wird bereits verwendet.';
         }
-        if (!isset($errors['chatname']) && $form->chat !== null && Accounts::chatExists($form->server, $form->chat)) {
+        if (!isset($errors['chatname']) && $form->chat !== null && $accounts->chatExists($form->server, $form->chat)) {
             $errors['chatname'] = 'Für diesen Chat gibt es schon einen Account.';
         }
         if ($errors === [] && $form->chat !== null) {
@@ -55,29 +52,29 @@ final class RegistrationController
             }
         }
         if ($errors !== [] || $form->chat === null) {
-            return self::page($form, $errors, 422);
+            return $this->form($form, $errors, 422);
         }
 
-        Database::query(
+        $this->app->db->query(
             "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)",
             [$form->server, $form->chat, Password::hash($form->password), $form->email, time(), $form->nick, Embed::key($form->nick, $form->server, $form->chat)],
         );
-        Auth::start((int)Database::connection()->lastInsertId(), 0);
+        Session::login($this->app->db->insertId(), ['u_lastnews' => 0]);
         return Response::redirect('/', 303);
     }
 
-    private static function alreadyLoggedIn(): ?Response
+    private function alreadyLoggedIn(): ?Response
     {
-        if (Layout::user() === null) {
+        if ($this->app->user() === null) {
             return null;
         }
-        return View::page('error.html.twig', ['heading' => 'Fehler!', 'message' => 'Du bist schon eingeloggt!']);
+        return $this->page('error.html.twig', ['heading' => 'Fehler!', 'message' => 'Du bist schon eingeloggt!']);
     }
 
     /** @param array<string, string> $errors */
-    private static function page(RegistrationForm $form, array $errors = [], int $status = 200): Response
+    private function form(RegistrationForm $form, array $errors = [], int $status = 200): Response
     {
-        return View::page('registration.html.twig', [
+        return $this->page('registration.html.twig', [
             'form' => $form,
             'errors' => $errors,
             'servers' => Webkicks::SERVERS,

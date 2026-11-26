@@ -21,24 +21,29 @@ final class ChatStats
     private const EPOCH = 1;
 
     /** @var array<int, array{total: Counts, today: Counts, perDay: float}> */
-    private static array $summaries = [];
+    private array $summaries = [];
+
+    public function __construct(private readonly Database $db)
+    {
+    }
 
     /**
      * All logins and today's, and the average per day over the last Toplist::DAYS days, in one query.
-     * Same chat, same request: computed once (the sidebar and the statistics page both show it).
+     * Same chat, same request: computed once (the sidebar and the statistics page both show it; App holds
+     * one ChatStats per request).
      *
      * @return array{total: Counts, today: Counts, perDay: float}
      */
-    public static function summary(int $userId): array
+    public function summary(int $userId): array
     {
-        return self::$summaries[$userId] ??= self::loadSummary($userId);
+        return $this->summaries[$userId] ??= $this->loadSummary($userId);
     }
 
     /** @return array{total: Counts, today: Counts, perDay: float} */
-    private static function loadSummary(int $userId): array
+    private function loadSummary(int $userId): array
     {
         $today = Clock::todayStart();
-        $row = Database::one(
+        $row = $this->db->one(
             "SELECT COUNT(*) AS total, SUM(l_gast = 0) AS total_regs,
                     SUM(l_timestamp >= FROM_UNIXTIME(?)) AS today,
                     SUM(l_gast = 0 AND l_timestamp >= FROM_UNIXTIME(?)) AS today_regs,
@@ -58,9 +63,9 @@ final class ChatStats
      *
      * @return Counts
      */
-    public static function counts(int $userId, int $from, int $to = self::FOREVER): array
+    public function counts(int $userId, int $from, int $to = self::FOREVER): array
     {
-        $row = Database::one(
+        $row = $this->db->one(
             "SELECT COUNT(*) AS total, SUM(l_gast = 0) AS regs FROM `logins`
              WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)",
             [$userId, max(self::EPOCH, $from), $to],
@@ -73,9 +78,9 @@ final class ChatStats
      *
      * @return list<array{place: int, nick: string, logins: int}>
      */
-    public static function topUsers(int $userId, int $limit, int $from, int $to = self::FOREVER): array
+    public function topUsers(int $userId, int $limit, int $from, int $to = self::FOREVER): array
     {
-        $rows = Database::all(
+        $rows = $this->db->all(
             "SELECT l_user, COUNT(*) AS total FROM `logins`
              WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0 AND l_user <> ?
                AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)

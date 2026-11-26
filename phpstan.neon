@@ -5,6 +5,7 @@ parameters:
     paths:
         - bootstrap.php
         - bin/console
+        - config
         - src
         - web
         - tests
