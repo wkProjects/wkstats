@@ -11,7 +11,11 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
-
+    groups:
+      # Symfony releases its components together; one PR instead of one per component
+      symfony:
+        patterns:
+          - "symfony/*"
   # Keeps the pinned action hashes in .github/workflows/ up to date (with the version comment)
   - package-ecosystem: "github-actions"
     directory: "/"
