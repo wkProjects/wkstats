@@ -67,12 +67,26 @@ final class PublicPagesTest extends WebTestCase
         $body = $this->browser->get('mediadaten')->body;
         $this->assertSame(1, preg_match('#<canvas id="loginChart"[^>]* data-chart="([^"]+)"#', $body, $m), 'chart data attribute');
         $data = json_decode(html_entity_decode($m[1] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, flags: JSON_THROW_ON_ERROR);
-        $this->assertSame(Format::monthName(new \DateTimeImmutable()), $data['cur']['label'], 'German month name');
-        $this->assertCount(31, $data['cur']['data']);
+        // The current month last, the two months before it first
+        $current = new \DateTimeImmutable('first day of this month');
+        $this->assertSame(
+            [Format::monthName($current->modify('-2 months')), Format::monthName($current->modify('-1 month')), Format::monthName($current)],
+            array_column($data['months'], 'label'),
+            'German month names',
+        );
+        $cur = $data['months'][2]['data'];
+        $this->assertCount(31, $cur);
         // Counted from `logins`: 3 valid logins today (TestDatabase), days after today are empty
-        $this->assertSame(3, $data['cur']['data'][(int)date('j') - 1]);
+        $this->assertSame(3, $cur[(int)date('j') - 1]);
         if ((int)date('j') < 31) {
-            $this->assertNull($data['cur']['data'][(int)date('j')]);
+            $this->assertNull($cur[(int)date('j')]);
+        }
+        // Earlier months end with their last day
+        $before = $data['months'][1]['data'];
+        $lastDay = (int)$current->modify('-1 month')->format('t');
+        $this->assertNotNull($before[$lastDay - 1]);
+        if ($lastDay < 31) {
+            $this->assertNull($before[$lastDay]);
         }
     }
 

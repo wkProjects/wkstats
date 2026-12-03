@@ -9,7 +9,7 @@
     {% embed '_post.html.twig' %}{% block body %}
         <h3>Tägliche Logins in allen Chats</h3>
         <div class="chart">
-            <canvas id="loginChart" role="img" aria-label="Tägliche Logins {{ chart.prev.label }} und {{ chart.cur.label }}" data-chart="{{ chart|json_encode }}"></canvas>
+            <canvas id="loginChart" role="img" aria-label="Tägliche Logins {{ chart.months|map(m => m.label)|join(', ', ' und ') }}" data-chart="{{ chart|json_encode }}"></canvas>
         </div>
         <script src="{{ asset('scripts/chart.umd.min.js') }}"></script>
         <script src="{{ asset('scripts/mediadaten.js') }}"></script>

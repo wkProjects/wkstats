@@ -3,14 +3,15 @@
 	var canvas = document.getElementById("loginChart");
 	var d = JSON.parse(canvas.dataset.chart);
 	var fmt = new Intl.NumberFormat("de-DE");
+	// Oldest month first, the current month last: the newest months get the strongest colours
+	var colors = ["#a0a0a0", "#eb6834", "#2a78d6"].slice(-d.months.length);
 	new Chart(canvas, {
 		type: "line",
 		data: {
 			labels: d.labels,
-			datasets: [
-				{ label: d.prev.label, data: d.prev.data, borderColor: "#eb6834", backgroundColor: "#eb6834" },
-				{ label: d.cur.label, data: d.cur.data, borderColor: "#2a78d6", backgroundColor: "#2a78d6" }
-			]
+			datasets: d.months.map(function (m, i) {
+				return { label: m.label, data: m.data, borderColor: colors[i], backgroundColor: colors[i] };
+			})
 		},
 		options: {
 			maintainAspectRatio: false,
