@@ -53,7 +53,7 @@ final class CleanupChatsCommand
         foreach ($users as $data) {
             $url = Webkicks::fetchUrl($data['u_server'], $data['u_chat']);
             $response = Webkicks::get($url, self::TIMEOUT);
-            $state = Webkicks::state($response);
+            $state = Webkicks::state($response, $data['u_chat']);
             $reason = match ($state) {
                 'missing' => "404",
                 'locked' => "gesperrt",

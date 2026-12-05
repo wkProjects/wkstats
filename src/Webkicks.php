@@ -40,10 +40,11 @@ final class Webkicks
     }
 
     /**
-     * GET with redirects. Returns the status of the last response (0 on a network error or timeout) and the body.
+     * GET with redirects. Returns the status of the last response (0 on a network error or timeout), the body and
+     * the address of the last response ('' on a network error or timeout).
      * $timeout limits the whole request, connecting and redirects included, so a page waits at most that long.
      *
-     * @return array{status: int, body: string}
+     * @return array{status: int, body: string, url: string}
      */
     public static function get(string $url, float $timeout): array
     {
@@ -52,34 +53,41 @@ final class Webkicks
         try {
             $response = self::$client->request('GET', $url, ['timeout' => $timeout, 'max_duration' => $timeout]);
             // false: 4xx/5xx are answers too (404 = chat doesn't exist), not exceptions
-            return ['status' => $response->getStatusCode(), 'body' => $response->getContent(false)];
+            $body = $response->getContent(false);
+            $url = $response->getInfo('url');
+            return ['status' => $response->getStatusCode(), 'body' => $body, 'url' => is_string($url) ? $url : ''];
         } catch (TransportExceptionInterface) {
-            return ['status' => 0, 'body' => ''];
+            return ['status' => 0, 'body' => '', 'url' => ''];
         }
     }
 
     /**
-     * What Webkicks says about a chat: 'ok', 'missing' (404), 'locked' ("Chat gesperrt.") or 'unknown'
-     * (other status, network error). Webkicks chat names are case-sensitive.
+     * What Webkicks says about a chat: 'ok', 'missing' (404, or a redirect away from the chat), 'locked'
+     * ("Chat gesperrt.") or 'unknown' (other status, network error). Webkicks chat names are case-sensitive.
+     * Known chats redirect /<chat> to /<chat>/, unknown ones answer /<chat> with 404 and /<chat>/ with a redirect
+     * to https://www.webkicks.de/.
      *
      * @return 'ok'|'missing'|'locked'|'unknown'
      */
     public static function chatState(int $server, string $chat, float $timeout = 5): string
     {
-        return self::state(self::get(self::fetchUrl($server, $chat), $timeout));
+        return self::state(self::get(self::fetchUrl($server, $chat), $timeout), $chat);
     }
 
     /**
-     * chatState() of a response from get() for a chat's address.
+     * chatState() of a response from get() for the address of $chat.
      *
-     * @param array{status: int, body: string} $response
+     * @param array{status: int, body: string, url: string} $response
      * @return 'ok'|'missing'|'locked'|'unknown'
      */
-    public static function state(array $response): string
+    public static function state(array $response, string $chat): string
     {
-        ['status' => $status, 'body' => $body] = $response;
+        ['status' => $status, 'body' => $body, 'url' => $url] = $response;
+        $path = (string)parse_url($url, PHP_URL_PATH);
+        $leftChat = $url !== '' && !str_ends_with(rtrim(rawurldecode($path), '/'), "/$chat");
         return match (true) {
             $status === 404 => 'missing',
+            $status === 200 && $leftChat => 'missing',
             $status === 200 && str_contains($body, 'Chat gesperrt.') => 'locked',
             $status === 200 => 'ok',
             default => 'unknown',
