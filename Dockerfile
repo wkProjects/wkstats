@@ -14,7 +14,9 @@ RUN composer dump-autoload --no-dev --optimize
 # (.github/runtime-update.sh there)
 FROM ghcr.io/wkprojects/docker-php-runtime:main@sha256:e3b4bd66a0662b1d6bc223369f5f77ac89f1bd40e965e902ae0258a9d74460d6
 
-# Everything except web/ stays outside the document root (/var/www/html)
+# Everything except web/ stays outside the document root (/var/www/html). The files stay root's, so the web server
+# can't change them (docker-php-runtime makes the document root root's too); it only writes to /tmp (Twig cache,
+# sessions)
 COPY --from=builder /app/vendor /var/www/vendor
 COPY src /var/www/src
 COPY bootstrap.php /var/www/bootstrap.php
@@ -23,5 +25,3 @@ COPY bin /var/www/bin
 COPY templates /var/www/templates
 COPY resources /var/www/resources
 COPY web /var/www/html
-
-RUN chown -R www-data: /var/www

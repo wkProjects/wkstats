@@ -9,6 +9,7 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use WkStats\App;
+use WkStats\CronLog;
 use WkStats\Webkicks;
 
 /**
@@ -16,11 +17,14 @@ use WkStats\Webkicks;
  * Network errors, timeouts and any other status are skipped, never treated as "chat gone".
  * Chats with logins in the last ACTIVE_DAYS days are never deleted: the logins come from the chat itself,
  * so it exists (e.g. stored as "Kaffee" while Webkicks, which is case-sensitive, only knows "kaffee").
- * Every line goes to the output and (except with --dry-run) to log/cleanup_chats.log.
+ * Every line goes to the output and (except with --dry-run) to the table cron_logs (WkStats\CronLog); a run first
+ * deletes the entries older than CronLog::KEEP_DAYS.
  */
-#[AsCommand('cron:cleanup-chats', 'Löscht Chats, die es bei Webkicks nicht mehr gibt oder die gesperrt sind')]
+#[AsCommand(self::NAME, 'Löscht Chats, die es bei Webkicks nicht mehr gibt oder die gesperrt sind')]
 final class CleanupChatsCommand
 {
+    public const NAME = 'cron:cleanup-chats';
+
     /**
      * Safety net: if more chats look gone than this in one run, Webkicks is probably having
      * problems, so nothing gets deleted. Delete them with --expect if the list in the log is right.
@@ -29,9 +33,9 @@ final class CleanupChatsCommand
     private const ACTIVE_DAYS = 30;
     /** Seconds per request to Webkicks */
     private const TIMEOUT = 20;
-    private const LOG_FILE = __DIR__ . '/../../log/cleanup_chats.log';
 
     private OutputInterface $output;
+    private CronLog $cronLog;
     private bool $dryRun = false;
 
     public function __construct(private readonly App $app)
@@ -45,6 +49,10 @@ final class CleanupChatsCommand
     ): int {
         $this->output = $output;
         $this->dryRun = $dryRun;
+        $this->cronLog = new CronLog($this->app->db, self::NAME);
+        if (!$dryRun) {
+            $output->writeln($this->cronLog->deleteOld() . ' alte Log-Einträge gelöscht', OutputInterface::VERBOSITY_VERBOSE);
+        }
 
         $gone = [];
         $users = $this->app->db->all("SELECT `u_id`,`u_server`,`u_chat`,
@@ -102,9 +110,6 @@ final class CleanupChatsCommand
         if ($this->dryRun) {
             return;
         }
-        if (!is_dir(dirname(self::LOG_FILE))) {
-            @mkdir(dirname(self::LOG_FILE), 0775, true);
-        }
-        @file_put_contents(self::LOG_FILE, $line . PHP_EOL, FILE_APPEND | LOCK_EX);   // the output above is the record if this fails
+        $this->cronLog->write($message);
     }
 }

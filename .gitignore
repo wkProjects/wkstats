@@ -1,7 +1,6 @@
 .env*
 !.env.example
 db-backups/
-log/
 ssl/
 vendor/
 
