@@ -102,10 +102,21 @@ final class WebServer
      */
     public function runConsole(string ...$arguments): array
     {
+        return $this->runConsoleWith([], ...$arguments);
+    }
+
+    /**
+     * runConsole() with some environment variables changed, e.g. a MAILER_DSN that fails.
+     *
+     * @param array<string, string> $env
+     * @return array{int, string} exit code, output (stdout and stderr)
+     */
+    public function runConsoleWith(array $env, string ...$arguments): array
+    {
         // the CLI as in production: no $_ENV (variables_order without "E"), bin/console has to cope
         $settings = array_map(static fn (string $s): string => $s === 'variables_order=EGPCS' ? 'variables_order=GPCS' : $s, $this->phpSettings);
         $cmd = [PHP_BINARY, ...$settings, "{$this->root}/bin/console", '--no-ansi', ...array_values($arguments)];
-        $process = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root, $this->env);
+        $process = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $this->root, $env + $this->env);
         if ($process === false) {
             throw new \RuntimeException('Could not run bin/console');
         }

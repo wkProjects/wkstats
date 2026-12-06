@@ -26,6 +26,40 @@ final class PasswordResetTest extends WebTestCase
         $this->assertNotNull(TestDatabase::row("SELECT u_reset_hash FROM userData WHERE u_id = ? AND u_reset_hash IS NOT NULL", [TestDatabase::USER_ID]));
     }
 
+    public function testAFailedMailCanBeRequestedAgainRightAway(): void
+    {
+        TestDatabase::run("UPDATE userData SET u_reset_hash = NULL, u_reset_expires = NULL");
+        $this->browser->post('passwort', ['login' => TestDatabase::NICK]);
+        // Nothing listens on port 1: the mail server can't be reached
+        [$exit, $output] = $this->server->runConsoleWith(['MAILER_DSN' => 'smtp://127.0.0.1:1'], 'cron:password-resets');
+        $this->assertSame(1, $exit, 'a failed mail fails the run');
+        $this->assertStringContainsString('1 Mail(s) nicht verschickt', $output);
+        $this->assertStringContainsString('mail for u_id ' . TestDatabase::USER_ID . ' failed', $this->server->newErrors());
+        $this->assertNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_id = ? AND (u_reset_hash IS NOT NULL OR u_reset_expires IS NOT NULL)", [TestDatabase::USER_ID]), 'no link nobody got');
+
+        // Asked again at once: no RESEND_AFTER wait, since no link went out
+        $this->browser->post('passwort', ['login' => TestDatabase::NICK]);
+        $this->assertStringContainsString('1 Mail(s) verschickt', $this->runConsole('cron:password-resets'));
+        $this->assertNotNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_id = ? AND u_reset_hash IS NOT NULL", [TestDatabase::USER_ID]));
+    }
+
+    public function testOnlyOneRunAtATime(): void
+    {
+        TestDatabase::run("UPDATE userData SET u_reset_hash = NULL, u_reset_expires = NULL");
+        $this->browser->post('passwort', ['login' => TestDatabase::NICK]);
+        // A run that isn't finished holds the lock
+        $lock = TestDatabase::value("SELECT CONCAT(DATABASE(), '.password-resets')");
+        $this->assertSame(1, TestDatabase::value('SELECT GET_LOCK(?, 0)', [$lock]));
+        try {
+            $this->assertSame('', $this->runConsole('cron:password-resets'));
+            $this->assertNotNull(TestDatabase::row("SELECT r_id FROM resetRequests WHERE r_login = ?", [TestDatabase::NICK]), 'left for the run that holds the lock');
+        } finally {
+            TestDatabase::value('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+        $this->assertStringContainsString('1 Mail(s) verschickt', $this->runConsole('cron:password-resets'));
+        $this->assertNull(TestDatabase::row("SELECT r_id FROM resetRequests"));
+    }
+
     public function testSameAnswerForUnknownAccounts(): void
     {
         $known = $this->browser->post('passwort', ['login' => TestDatabase::NICK]);

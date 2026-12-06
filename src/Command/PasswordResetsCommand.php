@@ -36,11 +36,40 @@ final class PasswordResetsCommand
         }
 
         $db = $this->app->db;
+        // One run at a time: a run that takes longer than a minute (slow mail server) must not process its requests
+        // again in the next one, whose second link would make the first mail's link useless. Server-wide, so with
+        // the database in the name.
+        $lock = $db->value("SELECT CONCAT(DATABASE(), '.password-resets')");
+        if ($db->value('SELECT GET_LOCK(?, 0)', [$lock]) !== 1) {
+            $output->writeln('Ein anderer Lauf ist noch nicht fertig.', OutputInterface::VERBOSITY_VERBOSE);
+            return Command::SUCCESS;
+        }
+        try {
+            [$sent, $failed] = $this->process($siteUrl);
+        } finally {
+            $db->value('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+        // Quiet when there was nothing to do: it runs every minute
+        if ($sent > 0) {
+            $output->writeln("$sent Mail(s) verschickt.");
+        }
+        if ($failed > 0) {
+            $output->writeln("$failed Mail(s) nicht verschickt, siehe Fehlerlog.");
+            return Command::FAILURE;
+        }
+        return Command::SUCCESS;
+    }
+
+    /** @return array{int, int} mails sent, mails that failed */
+    private function process(string $siteUrl): array
+    {
+        $db = $this->app->db;
         $requests = $db->all("SELECT `r_id`,`r_login` FROM `resetRequests` ORDER BY `r_id` LIMIT " . self::BATCH_SIZE);
         $done = [];
         $sent = 0;
+        $failed = 0;
         foreach ($requests as $request) {
-            // Remove first: a request that fails is not retried forever (the user can simply ask again)
+            // Remove first: a request is processed once. If its mail fails, the user can ask again right away (below).
             $db->query("DELETE FROM `resetRequests` WHERE `r_id`=?", [$request['r_id']]);
 
             $login = trim($request['r_login']);
@@ -58,7 +87,16 @@ final class PasswordResetsCommand
                     continue;
                 }
                 $token = bin2hex(random_bytes(32));
-                $db->query("UPDATE `userData` SET `u_reset_hash`=?, `u_reset_expires`=? WHERE `u_id`=?", [hash('sha256', $token), time() + self::VALIDITY, $account['u_id']]);
+                $hash = hash('sha256', $token);
+                // Only while the account still has the address read above: changing it in the UCP ends the reset links,
+                // and a link mailed to the old address afterwards would undo that. Compared exactly, as the UCP does.
+                $stored = $db->query(
+                    "UPDATE `userData` SET `u_reset_hash`=?, `u_reset_expires`=? WHERE `u_id`=? AND `u_mail` COLLATE utf8mb4_bin = ?",
+                    [$hash, time() + self::VALIDITY, $account['u_id'], $account['u_mail']],
+                )->rowCount() === 1;
+                if (!$stored) {
+                    continue;
+                }
                 $text = "Hallo {$account['u_nick']},\n\n"
                     . "für deinen Account auf {$siteUrl} wurde ein neues Passwort angefordert.\n"
                     . "Über diesen Link kannst du innerhalb der nächsten Stunde ein neues Passwort festlegen:\n\n"
@@ -69,13 +107,13 @@ final class PasswordResetsCommand
                     $sent++;
                 } catch (\Throwable $e) {
                     error_log("cron:password-resets: mail for u_id {$account['u_id']} failed: " . $e->getMessage());
+                    $failed++;
+                    // Nobody got the link: remove it, so the RESEND_AFTER wait doesn't stop a new request (unless
+                    // something replaced it meanwhile)
+                    $db->query("UPDATE `userData` SET `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=? AND `u_reset_hash`=?", [$account['u_id'], $hash]);
                 }
             }
         }
-        // Quiet when there was nothing to do: it runs every minute
-        if ($sent > 0) {
-            $output->writeln("$sent Mail(s) verschickt.");
-        }
-        return Command::SUCCESS;
+        return [$sent, $failed];
     }
 }
