@@ -51,6 +51,34 @@ final class CountingAndEmbedsTest extends WebTestCase
         $this->assertStringContainsString('Status: Gültig', (new Browser($this->server))->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Neuling2/', 'Sec-Fetch-Dest' => 'script'])->body, 'other nickname counts');
     }
 
+    public function testSameNicknameFromSeveralBrowsersAtOnceCountsOnce(): void
+    {
+        $count = fn (): array => [new Browser($this->server), 'GET', '__count.php', [], ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Zugleich/', 'Sec-Fetch-Dest' => 'script']];
+        $responses = Browser::atOnce([$count(), $count(), $count(), $count()]);
+        $valid = array_filter($responses, fn ($r): bool => str_contains($r->body, 'Status: Gültig'));
+        $this->assertCount(1, $valid);
+        $this->assertSame(
+            ['stored' => 4, 'valid' => 1],
+            TestDatabase::row("SELECT COUNT(*) AS stored, COUNT(NULLIF(l_valid, 0)) AS valid FROM logins WHERE l_u_id = ? AND l_user = 'Zugleich'", [TestDatabase::USER_ID]),
+        );
+    }
+
+    public function testLoginDuringAccountDeletionDoesNotKeepItsNickname(): void
+    {
+        TestDatabase::run("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_embed_key) VALUES (90, 'geht', 3, 'gehtweg', 'x', '', 0, '', 'k-geht')");
+        // What Accounts::delete() does, with the transaction held open while a login of the chat arrives
+        $pdo = TestDatabase::pdo();
+        $pdo->beginTransaction();
+        $pdo->exec("DELETE FROM userData WHERE u_id = 90");
+        $pdo->exec("UPDATE logins SET l_u_id = 0, l_cid = '', l_user = '' WHERE l_u_id = 90");
+        $finish = (new Browser($this->server))->begin('__count.php', ['Referer' => 'https://server3.webkicks.de/gehtweg/chat_st/Spaet/', 'Sec-Fetch-Dest' => 'script']);
+        usleep(500_000);   // the request reaches the account lookup and waits
+        $pdo->commit();
+
+        $this->assertStringContainsString('Status: Ungültig', $finish()->body);
+        $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_u_id = 90 OR l_user = 'Spaet' OR l_cid = 'gehtweg'"));
+    }
+
     public function testCountsTheAddressSentByTheFallbackScript(): void
     {
         // resources/count/countscript.js: the browser sent only the chat server, the script the address up to the nickname
