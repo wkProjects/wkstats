@@ -25,3 +25,6 @@ COPY bin /var/www/bin
 COPY templates /var/www/templates
 COPY resources /var/www/resources
 COPY web /var/www/html
+
+# Logs without the stream tokens that reach /__count.php (see the file)
+COPY apache/000-default.conf /etc/apache2/sites-available/000-default.conf
