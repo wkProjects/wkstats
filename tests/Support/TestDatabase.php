@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WkStats\Tests\Support;
 
 use PDO;
+use WkStats\Database;
 use WkStats\Embed;
 use WkStats\Password;
 
@@ -43,6 +44,25 @@ final class TestDatabase
         // the whole dump in one go: pdo_mysql runs multiple statements and throws on an error in any of them
         $pdo->exec((string) file_get_contents(dirname(__DIR__, 2) . '/schema.sql'));
         self::seed($pdo);
+    }
+
+    /**
+     * An empty database of its own on the test server, beside the test database: "wkstats_<purpose>_test" for
+     * TEST_DB_NAME=wkstats_test. Deleted first if it exists; drop it with dropScratch() when done.
+     */
+    public static function scratch(string $purpose): Database
+    {
+        $settings = TestEnv::database();
+        $name = substr($settings['name'], 0, -strlen('_test')) . "_{$purpose}_test";
+        self::dropScratch($purpose);
+        self::pdo()->exec("CREATE DATABASE `{$name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
+        return new Database(['name' => $name, 'sslCaFile' => null] + $settings);
+    }
+
+    public static function dropScratch(string $purpose): void
+    {
+        $name = substr(TestEnv::database()['name'], 0, -strlen('_test')) . "_{$purpose}_test";
+        self::pdo()->exec("DROP DATABASE IF EXISTS `{$name}`");
     }
 
     /**

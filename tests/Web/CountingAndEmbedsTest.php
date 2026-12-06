@@ -18,7 +18,7 @@ final class CountingAndEmbedsTest extends WebTestCase
 
     public function testStoredKeysMatchTheOldFormulaAndUseTheIndex(): void
     {
-        // The migration fills u_embed_key with MD5(CONCAT_WS(...)); new accounts get Embed::key()
+        // The accounts from before the embed keys got MD5(CONCAT_WS(...)) by hand in 2026; new accounts get Embed::key()
         $this->assertNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_embed_key <> MD5(CONCAT_WS('%', u_nick, u_server, u_chat))"));
         $plan = TestDatabase::row("EXPLAIN SELECT u_id FROM userData WHERE u_embed_key = ?", [self::key()]) ?? [];
         $this->assertSame('embed_key', $plan['key']);
@@ -26,7 +26,7 @@ final class CountingAndEmbedsTest extends WebTestCase
 
     public function testChatCountsAreAnsweredFromTheIndex(): void
     {
-        // Embed::counts() and the other per-chat statistics must not read rows (migrations/2026-11-22-logins-indexes.sql)
+        // Embed::counts() and the other per-chat statistics must not read rows (index chat_stats in schema.sql)
         $plan = TestDatabase::row("EXPLAIN SELECT COUNT(*), SUM(l_gast = 0), SUM(l_timestamp >= FROM_UNIXTIME(?)) FROM logins WHERE l_valid = 1 AND l_u_id = ?", [time(), TestDatabase::USER_ID]) ?? [];
         $this->assertSame('chat_stats', $plan['key']);
         $this->assertStringContainsString('Using index', (string)$plan['Extra']);

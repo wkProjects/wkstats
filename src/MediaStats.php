@@ -62,7 +62,7 @@ final readonly class MediaStats
     /**
      * Valid logins and accounts per server (Webkicks::SERVERS; other servers are ignored), index 0 is the sum.
      * The logins query reads only the index
-     * idx_logins_server (migrations/2026-11-23-counts-from-logins.sql).
+     * idx_logins_server (schema.sql).
      *
      * @return array<int, array{chats: int, logins: int, regs: int, guests: int, chatRegs: int, chatGuests: int}>
      */
