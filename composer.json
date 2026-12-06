@@ -14,7 +14,8 @@
     "symfony/dotenv": "^8.0",
     "symfony/http-client": "^8.0",
     "symfony/mailer": "^8.0",
-    "twig/twig": "^3"
+    "twig/twig": "^3",
+    "wkprojects/wkapi": "^4.2"
   },
   "require-dev": {
     "ext-curl": "*",

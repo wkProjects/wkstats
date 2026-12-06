@@ -115,12 +115,13 @@ CREATE TABLE `userData` (
   UNIQUE KEY `mail` (`u_mail_key`),
   KEY `idx_users_invisible` (`u_invisible`,`u_id`),
   KEY `idx_reset_hash` (`u_reset_hash`),
-  CONSTRAINT `chat_name` CHECK (`u_chat` regexp '^[a-zA-Z0-9_-]{2,20}$')
+  CONSTRAINT `chat_name` CHECK (`u_chat` collate utf8mb4_bin regexp '^[a-z0-9][a-z0-9_-]{1,18}[a-z0-9]$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `schema_migrations` (`name`) VALUES
 ('0001-unique-chats-and-mails.sql'),
-('0002-index-logins-by-nickname.sql');
+('0002-index-logins-by-nickname.sql'),
+('0003-tighten-chat-name-check.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

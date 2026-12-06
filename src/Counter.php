@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use wkprojects\wkapi\ChatName;
+
 /**
  * Counting a login in a chat (/__count.php, embedded by the chats). The only place that writes logins:
  * one row in `logins` per call from a chat; every statistic is counted from these rows.
@@ -23,16 +25,17 @@ final readonly class Counter
 
     /**
      * Chat and nickname from the address of the chat frame, e.g. https://server1.webkicks.de/kaffee/chat_st/Nick/
-     * ("guest_st" for guests, also "…stream/"). Null if it isn't a chat address.
+     * ("guest_st" for guests, also "…stream/"). The chat in lower case, whatever the address has (see webkicks.md).
+     * Null if it isn't a chat address.
      *
      * @return array{server: int, chat: string, guest: bool, user: string}|null
      */
     public static function parse(string $referrer): ?array
     {
-        if (!preg_match('%https?://server(' . Webkicks::serverPattern() . ')\.webkicks\.de/(' . Accounts::CHAT_NAME . ')/(?:(guest)|chat)?_?st(?:ream)?/([0-9A-Za-z_]{2,20})/%', $referrer, $m)) {
+        if (!preg_match('%https?://server(' . Webkicks::serverPattern() . ')\.webkicks\.de/(' . ChatName::PATTERN . ')/(?:(guest)|chat)?_?st(?:ream)?/([0-9A-Za-z_]{2,20})/%', $referrer, $m)) {
             return null;
         }
-        return ['server' => (int)$m[1], 'chat' => $m[2], 'guest' => $m[3] !== '', 'user' => $m[4]];
+        return ['server' => (int)$m[1], 'chat' => strtolower($m[2]), 'guest' => $m[3] !== '', 'user' => $m[4]];
     }
 
     /**

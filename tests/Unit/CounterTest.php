@@ -15,6 +15,11 @@ final class CounterTest extends TestCase
         $this->assertSame(['server' => 4, 'chat' => 'kaffee', 'guest' => true, 'user' => 'Gast_1'], Counter::parse('https://server4.webkicks.de/kaffee/guest_stream/Gast_1/'));
     }
 
+    public function testChatInLowerCase(): void
+    {
+        $this->assertSame('kaffee', Counter::parse('https://server1.webkicks.de/Kaffee/chat_st/Nick/')['chat'] ?? null);
+    }
+
     public function testOnlyExistingServers(): void
     {
         $this->assertNull(Counter::parse('https://server0.webkicks.de/kaffee/chat_st/Nick/'));
