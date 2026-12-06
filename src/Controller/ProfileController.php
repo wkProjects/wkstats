@@ -48,7 +48,8 @@ final class ProfileController extends Controller
         $id = $account['u_id'];
         $db = $this->app->db;
         $passwordHash = $form->newPassword === null ? null : Password::hash($form->newPassword);
-        $db->transaction(function () use ($db, $form, $id, $passwordHash): void {
+        $mailChanged = $form->email !== $account['u_mail'];
+        $db->transaction(function () use ($db, $form, $id, $passwordHash, $mailChanged): void {
             if ($form->reset) {
                 $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $id]);
                 $this->app->accounts->anonymizeLogins($id);
@@ -57,6 +58,10 @@ final class ProfileController extends Controller
                 "UPDATE `userData` SET `u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?",
                 [$form->email, (int)$form->invisible, $form->style, $form->page, $form->title, $form->name, $form->desc, $id],
             );
+            if ($mailChanged) {
+                // A reset link went to the old address, which may be why it is changed: it stops working
+                $db->query("UPDATE `userData` SET `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=?", [$id]);
+            }
             // The password only if it changes, so saving can't write back the hash read before (a reset may have
             // replaced it meanwhile). A reset link sent before is for the old password: it stops working.
             if ($passwordHash !== null) {

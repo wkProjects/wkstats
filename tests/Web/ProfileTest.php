@@ -92,6 +92,13 @@ final class ProfileTest extends WebTestCase
         $this->assertSame(404, $this->browser->post("passwort/$token", ['passwort1' => 'altespasswort', 'passwort2' => 'altespasswort'])->status);
     }
 
+    public function testChangingTheMailAddressEndsResetLinks(): void
+    {
+        $token = $this->resetLink();
+        $this->assertSame(303, $this->save(['email' => 'neu@example.org'])->status);
+        $this->assertSame(404, $this->browser->get("passwort/$token")->status);
+    }
+
     public function testSavingWithoutNewPasswordKeepsPasswordAndResetLink(): void
     {
         $token = $this->resetLink();
