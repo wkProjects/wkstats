@@ -117,8 +117,13 @@ final class TestDatabase
             // Anonymised login of a deleted chat: only in the overall numbers (Mediadaten)
             [0, 4, '', '', 1, 10],
         ];
+        // A minute ago (the detail statistics' tests end their range at the current minute), but not before
+        // midnight German time, or "today" would be yesterday in the first minute of the day. Explicit time zone:
+        // the seed runs before WebTestCase::setUp() sets it.
+        $todayStart = (new \DateTimeImmutable("@$now"))->setTimezone(new \DateTimeZone('Europe/Berlin'))->setTime(0, 0)->getTimestamp();
+        $latest = max($now - 60, $todayStart);
         foreach ($logins as [$uid, $server, $chat, $user, $guest, $daysAgo]) {
-            $t = $now - $daysAgo * 86400 - 60;
+            $t = $latest - $daysAgo * 86400;
             $insertLogin->execute([$uid, $server, $chat, $user, (string)$guest, $t]);
         }
         $pdo->prepare("INSERT INTO cotd (c_u_id, c_time) VALUES (?, ?)")->execute([self::USER_ID, $now - 86400]);

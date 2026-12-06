@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WkStats\Tests\Web;
 
+use WkStats\Clock;
 use WkStats\Tests\Support\Browser;
 use WkStats\Tests\Support\TestDatabase;
 use WkStats\Tests\Support\WebTestCase;
@@ -115,7 +116,8 @@ final class CountingAndEmbedsTest extends WebTestCase
     public function testTextOutput(): void
     {
         $sql = "SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?";
-        $today = " AND l_timestamp >= CURRENT_DATE()";
+        // From midnight German time, like the site (Clock): not CURRENT_DATE(), the session runs in UTC
+        $today = " AND l_timestamp >= FROM_UNIXTIME(" . Clock::todayStart() . ")";
         $variants = [
             'all' => $sql,
             'reg' => "$sql AND l_gast = 0",
@@ -143,7 +145,7 @@ final class CountingAndEmbedsTest extends WebTestCase
         $key = self::key();
         $total = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?", [TestDatabase::USER_ID]);
         $regs = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0", [TestDatabase::USER_ID]);
-        $today = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= CURRENT_DATE()", [TestDatabase::USER_ID]);
+        $today = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= FROM_UNIXTIME(?)", [TestDatabase::USER_ID, Clock::todayStart()]);
         // [path, expected number]: any case, anything after the mode or "/today" ignored
         $cases = [
             ["Textausgabe/$key/ALL", $total],
