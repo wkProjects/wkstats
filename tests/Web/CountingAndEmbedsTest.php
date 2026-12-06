@@ -51,6 +51,24 @@ final class CountingAndEmbedsTest extends WebTestCase
         $this->assertStringContainsString('Status: Gültig', (new Browser($this->server))->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Neuling2/', 'Sec-Fetch-Dest' => 'script'])->body, 'other nickname counts');
     }
 
+    public function testOnlyACountedLoginStartsTheNicknameCooldown(): void
+    {
+        // Counted at 12:00, not counted at 12:20: at 12:31 the nickname counts again
+        $insert = "INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (?, 1, 'testchat', 'Wieder', 0, NOW() - INTERVAL ? MINUTE, ?)";
+        TestDatabase::run($insert, [TestDatabase::USER_ID, 31, 1]);
+        TestDatabase::run($insert, [TestDatabase::USER_ID, 11, 0]);
+        $response = (new Browser($this->server))->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Wieder/', 'Sec-Fetch-Dest' => 'script']);
+        $this->assertStringContainsString('Status: Gültig', $response->body);
+    }
+
+    public function testNicknameCooldownReadsOnlyTheNicknamesLogins(): void
+    {
+        $sql = "SELECT 1 FROM logins WHERE l_u_id = ? AND l_user = ? AND l_valid = 1 AND l_timestamp >= NOW() - INTERVAL 1800 SECOND LIMIT 1";
+        $plan = TestDatabase::row("EXPLAIN $sql", [TestDatabase::USER_ID, 'Alice']) ?? [];
+        $this->assertSame('nickname_cooldown', $plan['key']);
+        $this->assertStringContainsString('Using index', (string)$plan['Extra']);
+    }
+
     public function testSameNicknameFromSeveralBrowsersAtOnceCountsOnce(): void
     {
         $count = fn (): array => [new Browser($this->server), 'GET', '__count.php', [], ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Zugleich/', 'Sec-Fetch-Dest' => 'script']];

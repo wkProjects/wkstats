@@ -10,7 +10,11 @@ namespace WkStats;
  */
 final readonly class Counter
 {
-    /** The same nickname (or browser) within this time is stored, but not counted (l_valid = 0) */
+    /**
+     * Within this time after a counted login, the same nickname (or browser) is stored, but not counted
+     * (l_valid = 0). Only counted logins start it: someone who comes back every 20 minutes is counted every
+     * 40, not only once.
+     */
     public const DELAY = 30 * 60;
 
     public function __construct(private Database $db)
@@ -49,7 +53,8 @@ final readonly class Counter
                 return null;
             }
             $recent = $user !== ChatStats::ANONYMOUS && $this->db->exists(
-                "SELECT 1 FROM `logins` WHERE `l_u_id` = ? AND `l_user` = ? AND `l_timestamp` >= NOW() - INTERVAL " . self::DELAY . " SECOND LIMIT 1",
+                // Index nickname_cooldown
+                "SELECT 1 FROM `logins` WHERE `l_u_id` = ? AND `l_user` = ? AND `l_valid` = 1 AND `l_timestamp` >= NOW() - INTERVAL " . self::DELAY . " SECOND LIMIT 1",
                 [$id, $user],
             );
             $valid = !$recent && ($lastCounted === null || time() >= $lastCounted + self::DELAY);

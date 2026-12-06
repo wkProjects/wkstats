@@ -47,7 +47,8 @@ CREATE TABLE `logins` (
   PRIMARY KEY (`l_id`),
   KEY `idx_logins_timestamp_valid_user` (`l_timestamp`,`l_valid`,`l_u_id`),
   KEY `chat_stats` (`l_u_id`,`l_valid`,`l_gast`,`l_timestamp`,`l_user`),
-  KEY `idx_logins_server` (`l_valid`,`l_server`,`l_gast`,`l_u_id`)
+  KEY `idx_logins_server` (`l_valid`,`l_server`,`l_gast`,`l_u_id`),
+  KEY `nickname_cooldown` (`l_u_id`,`l_user`,`l_valid`,`l_timestamp`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci PACK_KEYS=1 COMMENT='Logindaten';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `news`;
@@ -118,7 +119,8 @@ CREATE TABLE `userData` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `schema_migrations` (`name`) VALUES
-('0001-unique-chats-and-mails.sql');
+('0001-unique-chats-and-mails.sql'),
+('0002-index-logins-by-nickname.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
