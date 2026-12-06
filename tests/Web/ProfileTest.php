@@ -75,6 +75,32 @@ final class ProfileTest extends WebTestCase
         $this->assertSame(302, $this->browser->login(TestDatabase::NICK, 'neuespasswort')->status);
     }
 
+    /** @return string the token of a reset link for the logged-in account, as cron:password-resets mails it */
+    private function resetLink(): string
+    {
+        $token = bin2hex(random_bytes(32));
+        TestDatabase::pdo()->prepare("UPDATE userData SET u_reset_hash = ?, u_reset_expires = ? WHERE u_id = ?")
+            ->execute([hash('sha256', $token), time() + 3600, TestDatabase::USER_ID]);
+        return $token;
+    }
+
+    public function testChangingThePasswordEndsResetLinks(): void
+    {
+        $token = $this->resetLink();
+        $this->assertSame(303, $this->save(['newpass1' => 'neuespasswort', 'newpass2' => 'neuespasswort'])->status);
+        $this->assertSame(404, $this->browser->get("passwort/$token")->status);
+        $this->assertSame(404, $this->browser->post("passwort/$token", ['passwort1' => 'altespasswort', 'passwort2' => 'altespasswort'])->status);
+    }
+
+    public function testSavingWithoutNewPasswordKeepsPasswordAndResetLink(): void
+    {
+        $token = $this->resetLink();
+        $hash = TestDatabase::value("SELECT u_pass FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]);
+        $this->assertSame(303, $this->save(['title' => 'Neu'])->status);
+        $this->assertSame($hash, TestDatabase::value("SELECT u_pass FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]));
+        $this->assertOk($this->browser->get("passwort/$token"));
+    }
+
     public function testRemovingTheMailAddressWorks(): void
     {
         $this->assertSame(303, $this->save(['email' => ''])->status);
