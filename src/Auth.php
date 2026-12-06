@@ -28,35 +28,51 @@ final readonly class Auth
     {
         $account = $this->db->one("SELECT * FROM `userData` WHERE `u_nick`=? LIMIT 1", [$nick]);
 
-        if ($account === null || $account['u_login_locked_until'] > time()) {
+        if ($account === null || !$this->countAttempt($account['u_id'])) {
             // Unknown or locked: the password is not checked at all (no guessing during the lock), but the time is the same
             // @phpstan-ignore function.resultUnused (only called for its running time)
             password_verify($password, self::DUMMY_HASH);
             return self::ERROR;
         }
         if (!password_verify($password, $account['u_pass'])) {
-            $failures = $account['u_login_failures'] + 1;
-            if ($failures >= self::MAX_FAILURES) {
-                $this->db->query("UPDATE `userData` SET `u_login_failures`=0, `u_login_locked_until`=? WHERE `u_id`=?", [time() + self::LOCK_SECONDS, $account['u_id']]);
-            } else {
-                $this->db->query("UPDATE `userData` SET `u_login_failures`=? WHERE `u_id`=?", [$failures, $account['u_id']]);
-            }
-            return self::ERROR;
+            return self::ERROR;   // already counted
         }
+        // The attempt was counted as a failure before the check: undo that (also for banned accounts)
+        $this->db->query("UPDATE `userData` SET `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=?", [$account['u_id']]);
         if ($account['u_banned'] === 1) {
             // Only shown with the correct password, so it reveals nothing to someone guessing
             return self::BANNED;
         }
 
-        if ($account['u_login_failures'] > 0 || $account['u_login_locked_until'] !== null) {
-            $this->db->query("UPDATE `userData` SET `u_login_failures`=0, `u_login_locked_until`=NULL WHERE `u_id`=?", [$account['u_id']]);
-        }
         if (Password::needsRehash($account['u_pass'])) {
-            $this->db->query("UPDATE `userData` SET `u_pass` = ? WHERE `u_id` = ?", [Password::hash($password), $account['u_id']]);
+            // Only over the hash just checked: a password changed meanwhile (UCP, reset link) stays
+            $this->db->query("UPDATE `userData` SET `u_pass` = ? WHERE `u_id` = ? AND `u_pass` = ?", [Password::hash($password), $account['u_id'], $account['u_pass']]);
         }
         // u_lastnews as it was at login: the "Neue News" notice on the start page stays for the whole session
         Session::login($account['u_id'], ['u_lastnews' => $account['u_lastnews']]);
         return null;
     }
 
+    /**
+     * Counts an attempt as a failure before the password is checked, and locks the account with the
+     * MAX_FAILURES-th. False if it is locked: then the password must not be checked. Counting first, with the
+     * account row locked, means attempts sent at the same time can't all see the same count: at most
+     * MAX_FAILURES passwords are checked before the lock, however many arrive at once. A lock that is over
+     * starts the count again.
+     */
+    private function countAttempt(int $id): bool
+    {
+        return $this->db->transaction(function () use ($id): bool {
+            $row = $this->db->one("SELECT `u_login_failures`,`u_login_locked_until` FROM `userData` WHERE `u_id`=? FOR UPDATE", [$id]);
+            if ($row === null || $row['u_login_locked_until'] > time()) {
+                return false;
+            }
+            $failures = ($row['u_login_locked_until'] === null ? $row['u_login_failures'] : 0) + 1;
+            $this->db->query(
+                "UPDATE `userData` SET `u_login_failures`=?, `u_login_locked_until`=? WHERE `u_id`=?",
+                [$failures, $failures >= self::MAX_FAILURES ? time() + self::LOCK_SECONDS : null, $id],
+            );
+            return true;
+        });
+    }
 }

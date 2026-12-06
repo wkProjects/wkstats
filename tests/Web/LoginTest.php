@@ -87,6 +87,34 @@ final class LoginTest extends WebTestCase
         $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body);
     }
 
+    public function testFailuresAtTheSameTimeAllCount(): void
+    {
+        TestDatabase::run("UPDATE userData SET u_login_failures = 0, u_login_locked_until = NULL WHERE u_id = ?", [TestDatabase::OTHER_USER_ID]);
+        $attempt = fn (): array => [new Browser($this->server), 'POST', 'login', ['nickname' => TestDatabase::OTHER_NICK, 'password' => 'falsch'], []];
+        foreach (Browser::atOnce([$attempt(), $attempt(), $attempt()]) as $response) {
+            $this->assertSame(422, $response->status);
+        }
+        $this->assertSame(3, TestDatabase::value("SELECT u_login_failures FROM userData WHERE u_id = ?", [TestDatabase::OTHER_USER_ID]));
+
+        // Seven more at once: two are checked (the second locks the account), the others not at all
+        $responses = Browser::atOnce(array_map(fn (): array => $attempt(), range(1, 7)));
+        $this->assertSame(array_fill(0, 7, 422), array_map(fn ($r): int => $r->status, $responses));
+        $this->assertSame(
+            ['u_login_failures' => 5, 'locked' => 1],
+            TestDatabase::row("SELECT u_login_failures, u_login_locked_until > UNIX_TIMESTAMP() AS locked FROM userData WHERE u_id = ?", [TestDatabase::OTHER_USER_ID]),
+        );
+
+        // Once the lock is over, counting starts again, and the right password clears it
+        TestDatabase::run("UPDATE userData SET u_login_locked_until = UNIX_TIMESTAMP() - 1 WHERE u_id = ?", [TestDatabase::OTHER_USER_ID]);
+        $this->browser->login(TestDatabase::OTHER_NICK, 'falsch');
+        $this->assertSame(
+            ['u_login_failures' => 1, 'u_login_locked_until' => null],
+            TestDatabase::row("SELECT u_login_failures, u_login_locked_until FROM userData WHERE u_id = ?", [TestDatabase::OTHER_USER_ID]),
+        );
+        $this->assertSame(302, $this->browser->login(TestDatabase::OTHER_NICK, 'anderes123')->status);
+        $this->assertSame(0, TestDatabase::value("SELECT u_login_failures FROM userData WHERE u_id = ?", [TestDatabase::OTHER_USER_ID]));
+    }
+
     public function testBannedAccount(): void
     {
         TestDatabase::pdo()->prepare("UPDATE userData SET u_banned = 1 WHERE u_id = ?")->execute([TestDatabase::USER_ID]);

@@ -69,13 +69,63 @@ final class Browser
     }
 
     /**
+     * Requests sent at the same time (one connection each), to test what happens when they overlap. The test
+     * server runs PHP_CLI_SERVER_WORKERS requests at once; requests that call the server themselves (the fake
+     * Webkicks) need a worker left for that.
+     *
+     * @param list<array{self, 'GET'|'POST', string, array<string, mixed>, array<string, string>}> $requests
+     *        browser, method, path, POST data, request headers
+     * @return list<Response> in the order of $requests
+     */
+    public static function atOnce(array $requests): array
+    {
+        $multi = curl_multi_init();
+        $pending = [];
+        foreach ($requests as [$browser, $method, $path, $data, $requestHeaders]) {
+            $headers = [];
+            $ch = $browser->handle($method, $path, $method === 'POST' ? http_build_query($data) : null, $requestHeaders, $headers);
+            curl_multi_add_handle($multi, $ch);
+            $pending[] = [$browser, $ch, &$headers];
+            unset($headers);
+        }
+        do {
+            $status = curl_multi_exec($multi, $running);
+            if ($running > 0) {
+                curl_multi_select($multi);
+            }
+        } while ($running > 0 && $status === CURLM_OK);
+
+        $responses = [];
+        foreach ($pending as [$browser, $ch, $headers]) {
+            $responses[] = $browser->finish($ch, curl_multi_getcontent($ch), $headers);
+            curl_multi_remove_handle($multi, $ch);
+        }
+        return $responses;
+    }
+
+    /**
      * @param non-empty-string $method
      * @param array<string, string> $headers
      */
     private function request(string $method, string $path, ?string $body, array $headers): Response
     {
-        $ch = curl_init($this->server->url . ltrim($path, '/'));
         $responseHeaders = [];
+        $ch = $this->handle($method, $path, $body, $headers, $responseHeaders);
+        $responseBody = curl_exec($ch);
+        if (!is_string($responseBody)) {
+            throw new \RuntimeException("Request {$method} {$path} failed: " . curl_error($ch));
+        }
+        return $this->finish($ch, $responseBody, $responseHeaders);
+    }
+
+    /**
+     * @param non-empty-string $method
+     * @param array<string, string> $headers
+     * @param array<string, list<string>> $responseHeaders filled while the response arrives
+     */
+    private function handle(string $method, string $path, ?string $body, array $headers, array &$responseHeaders): \CurlHandle
+    {
+        $ch = curl_init($this->server->url . ltrim($path, '/'));
         $headerLines = [];
         foreach ($headers as $name => $value) {
             $headerLines[] = "{$name}: {$value}";
@@ -104,9 +154,14 @@ final class Browser
         if ($body !== null) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
         }
-        $responseBody = curl_exec($ch);
-        if (!is_string($responseBody)) {
-            throw new \RuntimeException("Request {$method} {$path} failed: " . curl_error($ch));
+        return $ch;
+    }
+
+    /** @param array<string, list<string>> $responseHeaders */
+    private function finish(\CurlHandle $ch, ?string $responseBody, array $responseHeaders): Response
+    {
+        if ($responseBody === null || curl_errno($ch) !== 0) {
+            throw new \RuntimeException('Request failed: ' . curl_error($ch));
         }
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 
