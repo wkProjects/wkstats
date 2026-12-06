@@ -63,10 +63,18 @@ final class CountingAndEmbedsTest extends WebTestCase
 
     public function testNicknameCooldownReadsOnlyTheNicknamesLogins(): void
     {
-        $sql = "SELECT 1 FROM logins WHERE l_u_id = ? AND l_user = ? AND l_valid = 1 AND l_timestamp >= NOW() - INTERVAL 1800 SECOND LIMIT 1";
-        $plan = TestDatabase::row("EXPLAIN $sql", [TestDatabase::USER_ID, 'Alice']) ?? [];
-        $this->assertSame('nickname_cooldown', $plan['key']);
-        $this->assertStringContainsString('Using index', (string)$plan['Extra']);
+        // A busy chat: with only the test data's few logins, every index looks as good to the optimizer
+        TestDatabase::run("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid)
+            SELECT ?, 1, 'testchat', CONCAT('Viele', seq % 50), 0, NOW() - INTERVAL seq MINUTE, 1 FROM seq_1_to_2000", [TestDatabase::USER_ID]);
+        try {
+            TestDatabase::run("ANALYZE TABLE logins");
+            $sql = "SELECT 1 FROM logins WHERE l_u_id = ? AND l_user = ? AND l_valid = 1 AND l_timestamp >= NOW() - INTERVAL 1800 SECOND LIMIT 1";
+            $plan = TestDatabase::row("EXPLAIN $sql", [TestDatabase::USER_ID, 'Alice']) ?? [];
+            $this->assertSame('nickname_cooldown', $plan['key']);
+            $this->assertStringContainsString('Using index', (string)$plan['Extra']);
+        } finally {
+            TestDatabase::run("DELETE FROM logins WHERE l_user LIKE 'Viele%'");
+        }
     }
 
     public function testSameNicknameFromSeveralBrowsersAtOnceCountsOnce(): void
