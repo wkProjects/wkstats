@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats\Tests\Web;
 
+use WkStats\Accounts;
+use WkStats\Tests\Support\Browser;
 use WkStats\Tests\Support\Response;
 use WkStats\Tests\Support\TestDatabase;
 use WkStats\Tests\Support\WebTestCase;
@@ -138,6 +140,28 @@ final class ProfileTest extends WebTestCase
         $response = $this->save(['email' => 'andere@example.org']);
         $this->assertSame(422, $response->status);
         $this->assertStringContainsString('Diese E-Mail-Adresse wird bereits verwendet.', $response->body);
+    }
+
+    public function testTwoAccountsTakingTheSameAddressAtTheSameTime(): void
+    {
+        $other = new Browser($this->server);
+        $this->assertSame(302, $other->login(TestDatabase::OTHER_NICK, 'anderes123')->status);
+        $form = ['email' => 'neu@example.org', 'custom' => '', 'title' => 'Geändert', 'cname' => '', 'desc' => '', 'style' => '0'];
+        $responses = Browser::atOnce([
+            [$this->browser, 'POST', 'ucp', $form + ['verify' => TestDatabase::PASSWORD, 'token' => $this->browser->csrfToken()], []],
+            [$other, 'POST', 'ucp', ['email' => 'Neu@example.org'] + $form + ['verify' => 'anderes123', 'token' => $other->csrfToken()], []],
+        ]);
+        $statuses = array_map(fn (Response $r): int => $r->status, $responses);
+        sort($statuses);
+        $this->assertSame([303, 422], $statuses);
+        foreach ($responses as $response) {
+            $this->assertClean($response);
+            if ($response->status === 422) {
+                $this->assertStringContainsString(Accounts::TAKEN['mail'], $response->body);
+            }
+        }
+        $this->assertSame(1, TestDatabase::value("SELECT COUNT(*) FROM userData WHERE u_mail = 'neu@example.org'"));
+        $this->assertSame(1, TestDatabase::value("SELECT COUNT(*) FROM userData WHERE u_title = 'Geändert'"), 'the rejected form saved nothing');
     }
 
     public function testOwnAddressInOtherCaseIsNotTaken(): void

@@ -14,6 +14,18 @@ final readonly class Accounts
     public const CHAT_NAME = '[a-zA-Z0-9_\-]{2,20}';
 
     /**
+     * What the forms say about a value another account already has, by unique key of userData. The forms check
+     * first; the keys catch what two requests at the same time both got past the check with (DuplicateKeyException).
+     * Like the keys, the checks ignore case: Webkicks chat names are case-insensitive, and so are e-mail addresses
+     * in practice.
+     */
+    public const TAKEN = [
+        'nick' => 'Der Nickname ist bereits vergeben.',
+        'mail' => 'Diese E-Mail-Adresse wird bereits verwendet.',
+        'chat' => 'Für diesen Chat gibt es schon einen Account.',
+    ];
+
+    /**
      * The chat from what someone entered at registration: the bare name, or the chat's address with or
      * without "https://", the server, slashes around it and a trailing path ("server1.webkicks.de/kaffee/chat_st/").
      *

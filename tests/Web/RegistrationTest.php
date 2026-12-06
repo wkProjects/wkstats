@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats\Tests\Web;
 
+use WkStats\Accounts;
+use WkStats\Tests\Support\Browser;
 use WkStats\Tests\Support\Response;
 use WkStats\Tests\Support\TestDatabase;
 use WkStats\Tests\Support\WebTestCase;
@@ -84,6 +86,41 @@ final class RegistrationTest extends WebTestCase
         $this->assertRejected($this->register(['nickname' => TestDatabase::NICK]), 'Der Nickname ist bereits vergeben.');
         $this->assertRejected($this->register(['email' => 'tester@example.org']), 'Diese E-Mail-Adresse wird bereits verwendet.');
         $this->assertRejected($this->register(['chatname' => 'testchat']), 'Für diesen Chat gibt es schon einen Account.');
+    }
+
+    public function testRegistrationsAtTheSameTime(): void
+    {
+        // Two workers of the test server for the registrations, the others for the fake Webkicks they ask
+        $register = fn (array $fields): array => [new Browser($this->server), 'POST', 'anmelden', $fields + [
+            'chatserver' => '1', 'passwort1' => 'geheim1234', 'passwort2' => 'geheim1234', 'agb' => 'ack', 'email' => '',
+        ], []];
+        $cases = [
+            'chatname' => [['nickname' => 'erster', 'chatname' => 'kaffee'], ['nickname' => 'zweiter', 'chatname' => 'Kaffee'], Accounts::TAKEN['chat']],
+            'nickname' => [['nickname' => 'gleich', 'chatname' => 'kaffee2'], ['nickname' => 'Gleich', 'chatname' => 'kaffee3'], Accounts::TAKEN['nick']],
+            'email' => [['nickname' => 'mail1', 'chatname' => 'kaffee4', 'email' => 'x@example.org'], ['nickname' => 'mail2', 'chatname' => 'kaffee5', 'email' => 'X@example.org'], Accounts::TAKEN['mail']],
+        ];
+        foreach ($cases as $field => [$first, $second, $message]) {
+            $responses = Browser::atOnce([$register($first), $register($second)]);
+            $statuses = array_map(fn (Response $r): int => $r->status, $responses);
+            sort($statuses);
+            $this->assertSame([303, 422], $statuses, "one account per {$field}, the other one is told why");
+            foreach ($responses as $response) {
+                $this->assertClean($response);
+                if ($response->status === 422) {
+                    $this->assertStringContainsString($message, $response->body);
+                }
+            }
+        }
+        $this->assertSame(3, TestDatabase::value("SELECT COUNT(*) FROM userData WHERE u_nick IN ('erster', 'zweiter', 'gleich', 'mail1', 'mail2')"));
+    }
+
+    public function testAnyNumberOfAccountsWithoutAddress(): void
+    {
+        $this->assertSame(303, $this->register(['email' => ''])->status);
+        $this->assertSame(303, (new Browser($this->server))->post('anmelden', [
+            'nickname' => 'nochwer', 'chatserver' => '1', 'chatname' => 'nochein', 'email' => '', 'passwort1' => 'geheim1234', 'passwort2' => 'geheim1234', 'agb' => 'ack',
+        ])->status);
+        $this->assertSame(3, TestDatabase::value("SELECT COUNT(*) FROM userData WHERE u_mail = ''"));
     }
 
     public function testChatMustExistAtWebkicks(): void

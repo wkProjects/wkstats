@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WkStats\Controller;
 
 use WkStats\Accounts;
+use WkStats\DuplicateKeyException;
 use WkStats\Http\Response;
 use WkStats\Layout;
 use WkStats\Password;
@@ -39,7 +40,7 @@ final class ProfileController extends Controller
         }
         // The database compares case-insensitively, so the own address in other case would count as taken
         if ($errors === [] && mb_strtolower($form->email) !== mb_strtolower($account['u_mail']) && $this->app->accounts->mailInUse($form->email)) {
-            $errors['email'] = 'Diese E-Mail-Adresse wird bereits verwendet.';
+            $errors['email'] = Accounts::TAKEN['mail'];
         }
         if ($errors !== []) {
             return $this->form($form, $errors, status: 422);
@@ -49,28 +50,36 @@ final class ProfileController extends Controller
         $db = $this->app->db;
         $passwordHash = $form->newPassword === null ? null : Password::hash($form->newPassword);
         $mailChanged = $form->email !== $account['u_mail'];
-        $db->transaction(function () use ($db, $form, $id, $passwordHash, $mailChanged): void {
-            if ($form->reset) {
-                $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $id]);
-                $this->app->accounts->anonymizeLogins($id);
-            }
-            $db->query(
-                "UPDATE `userData` SET `u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?",
-                [$form->email, (int)$form->invisible, $form->style, $form->page, $form->title, $form->name, $form->desc, $id],
-            );
-            if ($mailChanged) {
-                // A reset link went to the old address, which may be why it is changed: it stops working
-                $db->query("UPDATE `userData` SET `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=?", [$id]);
-            }
-            // The password only if it changes, so saving can't write back the hash read before (a reset may have
-            // replaced it meanwhile). A reset link sent before is for the old password: it stops working.
-            if ($passwordHash !== null) {
+        try {
+            $db->transaction(function () use ($db, $form, $id, $passwordHash, $mailChanged): void {
+                if ($form->reset) {
+                    $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $id]);
+                    $this->app->accounts->anonymizeLogins($id);
+                }
                 $db->query(
-                    "UPDATE `userData` SET `u_pass`=?, `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=?",
-                    [$passwordHash, $id],
+                    "UPDATE `userData` SET `u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?",
+                    [$form->email, (int)$form->invisible, $form->style, $form->page, $form->title, $form->name, $form->desc, $id],
                 );
+                if ($mailChanged) {
+                    // A reset link went to the old address, which may be why it is changed: it stops working
+                    $db->query("UPDATE `userData` SET `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=?", [$id]);
+                }
+                // The password only if it changes, so saving can't write back the hash read before (a reset may have
+                // replaced it meanwhile). A reset link sent before is for the old password: it stops working.
+                if ($passwordHash !== null) {
+                    $db->query(
+                        "UPDATE `userData` SET `u_pass`=?, `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=?",
+                        [$passwordHash, $id],
+                    );
+                }
+            });
+        } catch (DuplicateKeyException $e) {
+            if ($e->key !== 'mail') {
+                throw $e;
             }
-        });
+            // Another account took the address after the check above. Rolled back: nothing of the form is stored
+            return $this->form($form, ['email' => Accounts::TAKEN['mail']], status: 422);
+        }
         return Response::redirect('/ucp?gespeichert', 303);
     }
 

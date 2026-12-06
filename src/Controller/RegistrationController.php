@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats\Controller;
 
+use WkStats\Accounts;
+use WkStats\DuplicateKeyException;
 use WkStats\Embed;
 use WkStats\Http\Response;
 use WkStats\Mail;
@@ -19,6 +21,9 @@ use WkStats\Webkicks;
  */
 final class RegistrationController extends Controller
 {
+    /** The form field of each unique key in Accounts::TAKEN */
+    private const FIELDS = ['nick' => 'nickname', 'mail' => 'email', 'chat' => 'chatname'];
+
     public function show(): Response
     {
         return $this->alreadyLoggedIn() ?? $this->form(new RegistrationForm());
@@ -34,13 +39,13 @@ final class RegistrationController extends Controller
         $accounts = $this->app->accounts;
         // Database checks only for fields that are otherwise fine; Webkicks only when everything else is
         if (!isset($errors['nickname']) && $accounts->nickExists($form->nick)) {
-            $errors['nickname'] = 'Der Nickname ist bereits vergeben.';
+            $errors['nickname'] = Accounts::TAKEN['nick'];
         }
         if (!isset($errors['email']) && $accounts->mailInUse($form->email)) {
-            $errors['email'] = 'Diese E-Mail-Adresse wird bereits verwendet.';
+            $errors['email'] = Accounts::TAKEN['mail'];
         }
         if (!isset($errors['chatname']) && $form->chat !== null && $accounts->chatExists($form->server, $form->chat)) {
-            $errors['chatname'] = 'Für diesen Chat gibt es schon einen Account.';
+            $errors['chatname'] = Accounts::TAKEN['chat'];
         }
         if ($errors === [] && $form->chat !== null) {
             $problem = match (Webkicks::chatState($form->server, $form->chat)) {
@@ -57,10 +62,16 @@ final class RegistrationController extends Controller
             return $this->form($form, $errors, 422);
         }
 
-        $this->app->db->query(
-            "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)",
-            [$form->server, $form->chat, Password::hash($form->password), $form->email, time(), $form->nick, Embed::key($form->nick, $form->server, $form->chat)],
-        );
+        try {
+            $this->app->db->query(
+                "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)",
+                [$form->server, $form->chat, Password::hash($form->password), $form->email, time(), $form->nick, Embed::key($form->nick, $form->server, $form->chat)],
+            );
+        } catch (DuplicateKeyException $e) {
+            // Taken by a registration that was faster, after the checks above
+            $field = self::FIELDS[$e->key] ?? throw $e;
+            return $this->form($form, [$field => Accounts::TAKEN[$e->key]], 422);
+        }
         Session::login($this->app->db->insertId(), ['u_lastnews' => 0]);
         return Response::redirect('/', 303);
     }

@@ -106,14 +106,19 @@ CREATE TABLE `userData` (
   `u_login_failures` int(11) NOT NULL DEFAULT 0,
   `u_login_locked_until` int(11) DEFAULT NULL,
   `u_embed_key` char(32) NOT NULL,
+  `u_mail_key` varchar(100) GENERATED ALWAYS AS (nullif(`u_mail`,'')) VIRTUAL COMMENT 'u_mail, NULL without address: unique, but any number of accounts may have none',
   PRIMARY KEY (`u_id`),
   UNIQUE KEY `nick` (`u_nick`),
   UNIQUE KEY `embed_key` (`u_embed_key`),
+  UNIQUE KEY `chat` (`u_server`,`u_chat`),
+  UNIQUE KEY `mail` (`u_mail_key`),
   KEY `idx_users_invisible` (`u_invisible`,`u_id`),
   KEY `idx_reset_hash` (`u_reset_hash`),
   CONSTRAINT `chat_name` CHECK (`u_chat` regexp '^[a-zA-Z0-9_-]{2,20}$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=1;
 /*!40101 SET character_set_client = @saved_cs_client */;
+INSERT INTO `schema_migrations` (`name`) VALUES
+('0001-unique-chats-and-mails.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

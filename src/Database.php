@@ -74,7 +74,8 @@ final class Database
      * Runs a query. Pass user-supplied values as `?` parameters, never by concatenating them into $sql.
      *
      * @param list<mixed> $params
-     * @throws RuntimeException if the query fails. The message contains the SQL but not the
+     * @throws DuplicateKeyException if it would store a value twice in a unique key
+     * @throws RuntimeException if the query fails otherwise. The message contains the SQL but not the
      *         parameters (they can hold password hashes or e-mail addresses).
      */
     public function query(string $sql, array $params = []): PDOStatement
@@ -84,6 +85,10 @@ final class Database
             $statement->execute($params);
             return $statement;
         } catch (PDOException $e) {
+            // "Duplicate entry '<value>' for key '<key>'": not the value in the message, it can be an e-mail address
+            if (($e->errorInfo[1] ?? null) === DuplicateKeyException::ERROR && preg_match("/for key '(?:[^']*\.)?([^'.]+)'$/", $e->getMessage(), $m) === 1) {
+                throw new DuplicateKeyException("Database query failed: duplicate entry for key '{$m[1]}' -- " . $sql, $m[1]);
+            }
             throw new RuntimeException('Database query failed: ' . $e->getMessage() . ' -- ' . $sql);
         }
     }
