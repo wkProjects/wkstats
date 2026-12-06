@@ -9,7 +9,8 @@ namespace WkStats\Tests\Support;
  * lookups of WkStats\Webkicks: /{chat}/ and /{chat}/active/text.
  *
  * - chats named "gibtsnicht…" don't exist (404), chats named "gesperrt…" are blocked
- * - every other chat exists and has nobody online
+ * - every other chat exists in lower case and has nobody online
+ * - like Webkicks, an address in other case without the slash after the chat is a 404 (see webkicks.md)
  */
 final class FakeWebkicks
 {
@@ -23,7 +24,7 @@ final class FakeWebkicks
             return [404, 'text/plain', 'Not Found'];
         }
         $chat = rawurldecode($m[1]);
-        if (str_starts_with($chat, 'gibtsnicht')) {
+        if (str_starts_with($chat, 'gibtsnicht') || ($chat !== strtolower($chat) && !str_ends_with($path, '/'))) {
             return [404, 'text/plain', 'Not Found'];
         }
         if (($m[2] ?? '') !== '') {

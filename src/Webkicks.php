@@ -29,14 +29,17 @@ final class Webkicks
         return '[' . implode('', self::SERVERS) . ']';
     }
 
-    /** Address of a chat (or a page below it, e.g. "active/text") for a request from our server. */
+    /**
+     * Address of a chat (or a page below it, e.g. "active/text") for a request from our server. The chat in lower
+     * case: Webkicks has every chat in lower case only, and answers its address in other case with 404 (see webkicks.md).
+     */
     public static function fetchUrl(int $server, string $chat, string $path = ''): string
     {
         // The real environment first: the PHP CLI often has no $_ENV (variables_order without "E"), and the tests
         // must never reach the real Webkicks because of that. $_ENV for a local .env.
         $configured = getenv('WEBKICKS_FETCH_URL') ?: ($_ENV['WEBKICKS_FETCH_URL'] ?? '');
         $base = is_string($configured) && $configured !== '' ? $configured : self::DEFAULT_URL;
-        return str_replace('{server}', (string)$server, $base) . rawurlencode($chat) . ($path === '' ? '' : "/$path");
+        return str_replace('{server}', (string)$server, $base) . rawurlencode(strtolower($chat)) . ($path === '' ? '' : "/$path");
     }
 
     /**
@@ -63,9 +66,8 @@ final class Webkicks
 
     /**
      * What Webkicks says about a chat: 'ok', 'missing' (404, or a redirect away from the chat), 'locked'
-     * ("Chat gesperrt.") or 'unknown' (other status, network error). Webkicks chat names are case-sensitive.
-     * Known chats redirect /<chat> to /<chat>/, unknown ones answer /<chat> with 404 and /<chat>/ with a redirect
-     * to https://www.webkicks.de/.
+     * ("Chat gesperrt.") or 'unknown' (other status, network error). Known chats redirect /<chat> to /<chat>/,
+     * unknown ones answer /<chat> with 404 and /<chat>/ with a redirect to https://www.webkicks.de/.
      *
      * @return 'ok'|'missing'|'locked'|'unknown'
      */
@@ -84,7 +86,7 @@ final class Webkicks
     {
         ['status' => $status, 'body' => $body, 'url' => $url] = $response;
         $path = (string)parse_url($url, PHP_URL_PATH);
-        $leftChat = $url !== '' && !str_ends_with(rtrim(rawurldecode($path), '/'), "/$chat");
+        $leftChat = $url !== '' && !str_ends_with(strtolower(rtrim(rawurldecode($path), '/')), '/' . strtolower($chat));
         return match (true) {
             $status === 404 => 'missing',
             $status === 200 && $leftChat => 'missing',

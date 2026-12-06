@@ -50,7 +50,7 @@ final class RegistrationController extends Controller
         if ($errors === [] && $form->chat !== null) {
             $problem = match (Webkicks::chatState($form->server, $form->chat)) {
                 'ok' => null,
-                'missing' => 'Diesen Chat gibt es bei Webkicks nicht. Achte auf Groß- und Kleinschreibung.',
+                'missing' => 'Diesen Chat gibt es bei Webkicks nicht.',
                 'locked' => 'Dieser Chat ist bei Webkicks gesperrt.',
                 'unknown' => 'Webkicks antwortet gerade nicht. Bitte versuch es später noch einmal.',
             };

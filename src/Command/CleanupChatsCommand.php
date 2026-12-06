@@ -16,7 +16,7 @@ use WkStats\Webkicks;
  * Deletes chats that no longer exist on Webkicks (HTTP 404) or are blocked ("Chat gesperrt.").
  * Network errors, timeouts and any other status are skipped, never treated as "chat gone".
  * Chats with logins in the last ACTIVE_DAYS days are never deleted: the logins come from the chat itself,
- * so it exists (e.g. stored as "Kaffee" while Webkicks, which is case-sensitive, only knows "kaffee").
+ * so it exists, whatever Webkicks answered.
  * Every line goes to the output and (except with --dry-run) to the table cron_logs (WkStats\CronLog); a run first
  * deletes the entries older than CronLog::KEEP_DAYS.
  */

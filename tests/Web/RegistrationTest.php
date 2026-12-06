@@ -123,6 +123,16 @@ final class RegistrationTest extends WebTestCase
         $this->assertSame(3, TestDatabase::value("SELECT COUNT(*) FROM userData WHERE u_mail = ''"));
     }
 
+    public function testChatNameIsStoredInLowerCase(): void
+    {
+        // Webkicks answers https://server1.webkicks.de/NeuerChat (no slash) with 404: asked in lower case, it exists
+        $this->assertSame(303, $this->register(['chatname' => 'https://server1.webkicks.de/NeuerChat/'])->status);
+        $this->assertSame(
+            ['u_chat' => 'neuerchat', 'u_embed_key' => md5('neu%1%neuerchat')],
+            TestDatabase::row("SELECT u_chat, u_embed_key FROM userData WHERE u_nick = 'neu'"),
+        );
+    }
+
     public function testChatMustExistAtWebkicks(): void
     {
         $this->assertRejected($this->register(['chatname' => 'gibtsnicht']), 'Diesen Chat gibt es bei Webkicks nicht.');

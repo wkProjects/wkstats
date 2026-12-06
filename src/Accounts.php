@@ -28,6 +28,7 @@ final readonly class Accounts
     /**
      * The chat from what someone entered at registration: the bare name, or the chat's address with or
      * without "https://", the server, slashes around it and a trailing path ("server1.webkicks.de/kaffee/chat_st/").
+     * The name in lower case, as Webkicks creates chats (see webkicks.md).
      *
      * @return array{server: ?int, name: string}|null server: from the address, if it contains one;
      *         null if no valid chat name can be found
@@ -41,7 +42,7 @@ final readonly class Accounts
             $input = $m[2];
         }
         $name = explode('/', trim($input, '/'))[0];
-        return preg_match('/^' . self::CHAT_NAME . '$/D', $name) ? ['server' => $server, 'name' => $name] : null;
+        return preg_match('/^' . self::CHAT_NAME . '$/D', $name) ? ['server' => $server, 'name' => strtolower($name)] : null;
     }
 
     public function __construct(private Database $db)

@@ -26,6 +26,13 @@ final class WebkicksTest extends TestCase
         yield 'network error' => [['status' => 0, 'body' => '', 'url' => ''], 'unknown'];
     }
 
+    public function testAsksForTheChatInLowerCase(): void
+    {
+        self::assertStringEndsWith('/kaffee', Webkicks::fetchUrl(1, 'Kaffee'));
+        self::assertStringEndsWith('/kaffee/active/text', Webkicks::fetchUrl(1, 'KAFFEE', 'active/text'));
+        self::assertSame('ok', Webkicks::state(['status' => 200, 'body' => '', 'url' => 'https://server2.webkicks.de/testchat/'], 'TestChat'));
+    }
+
     /** @param array{status: int, body: string, url: string} $response */
     #[DataProvider('responses')]
     public function testState(array $response, string $state): void
