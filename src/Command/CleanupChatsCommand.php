@@ -30,7 +30,7 @@ final class CleanupChatsCommand
      * problems, so nothing gets deleted. Delete them with --expect if the list in the log is right.
      */
     private const MAX_DELETIONS_PER_RUN = 10;
-    private const ACTIVE_DAYS = 30;
+    private const ACTIVE_DAYS = 90;
     /** Seconds per request to Webkicks */
     private const TIMEOUT = 20;
 

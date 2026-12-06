@@ -59,7 +59,7 @@ final class CronTest extends WebTestCase
             $output = $this->runConsole('cron:cleanup-chats', '--dry-run');
             $this->assertMatchesRegularExpression('#\[dry-run\] würde löschen: \S+/gibtsnichtmehr \(404\) \(u_id 901\)#', $output);
             $this->assertMatchesRegularExpression('#\[dry-run\] würde löschen: \S+/gesperrtchat \(gesperrt\) \(u_id 902\)#', $output);
-            $this->assertStringContainsString('übersprungen, 404, aber Logins in den letzten 30 Tagen', $output, 'recent logins protect a chat');
+            $this->assertStringContainsString('übersprungen, 404, aber Logins in den letzten 90 Tagen', $output, 'recent logins protect a chat');
             $this->assertStringNotContainsString('testchat', $output, 'existing chats are not mentioned');
             // bin/console runs without $_ENV, like in production: WEBKICKS_FETCH_URL must still be used
             $this->assertStringNotContainsString('webkicks.de', $output, 'only the fake Webkicks is asked');
@@ -99,7 +99,7 @@ final class CronTest extends WebTestCase
             $log = array_map(static fn (array $row): string => "{$row['command']} {$row['message']}", $statement->fetchAll());
             $this->assertCount(4, $log, implode("\n", $log));
             $this->assertSame('cron:cleanup-chats neu', $log[0], 'entries older than 90 days are deleted');
-            $this->assertStringStartsWith('cron:cleanup-chats übersprungen, 404, aber Logins in den letzten 30 Tagen: ', $log[1]);
+            $this->assertStringStartsWith('cron:cleanup-chats übersprungen, 404, aber Logins in den letzten 90 Tagen: ', $log[1]);
             $this->assertMatchesRegularExpression('#^cron:cleanup-chats gelöscht: \S+/gibtsnichtmehr \(404\) \(u_id 901\)$#', $log[2]);
             $this->assertMatchesRegularExpression('#^cron:cleanup-chats gelöscht: \S+/gesperrtchat \(gesperrt\) \(u_id 902\)$#', $log[3]);
         } finally {
@@ -107,13 +107,13 @@ final class CronTest extends WebTestCase
         }
     }
 
-    /** 901 and 902 are gone (404, blocked), 903 too, but it has a recent login */
+    /** 901 and 902 are gone (404, blocked), 903 too, but it had a login 60 days ago */
     private function insertCleanupChats(): void
     {
         $insert = TestDatabase::pdo()->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_embed_key) VALUES (?, ?, ?, ?, '', '', 0, '', ?)");
         $insert->execute([901, 'weg', 3, 'gibtsnichtmehr', str_repeat('a', 32)]);
         $insert->execute([902, 'zu', 4, 'gesperrtchat', str_repeat('b', 32)]);
         $insert->execute([903, 'aktiv', 3, 'gibtsnichtaktiv', str_repeat('c', 32)]);
-        TestDatabase::pdo()->exec("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_valid) VALUES (903, 3, 'gibtsnichtaktiv', 'Dora', 0, 1)");
+        TestDatabase::pdo()->exec("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (903, 3, 'gibtsnichtaktiv', 'Dora', 0, NOW() - INTERVAL 60 DAY, 1)");
     }
 }
