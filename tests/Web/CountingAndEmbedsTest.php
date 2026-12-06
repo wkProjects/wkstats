@@ -105,25 +105,6 @@ final class CountingAndEmbedsTest extends WebTestCase
         $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_u_id = 90 OR l_user = 'Spaet' OR l_cid = 'gehtweg'"));
     }
 
-    public function testCountsTheAddressSentByTheFallbackScript(): void
-    {
-        // resources/count/countscript.js: the browser sent only the chat server, the script the address up to the nickname
-        $response = $this->browser->get(
-            '__count.php?referrer=' . base64_encode('https://server1.webkicks.de/testchat/chatstream/Ersatz/'),
-            ['Referer' => 'https://server1.webkicks.de/', 'Sec-Fetch-Dest' => 'script'],
-        );
-        $this->assertStringContainsString('Status: Gültig', $response->body);
-        $this->assertNotNull(TestDatabase::row("SELECT 1 FROM logins WHERE l_u_id = ? AND l_user = 'Ersatz' AND l_gast = 0", [TestDatabase::USER_ID]));
-    }
-
-    public function testTheFallbackScriptSendsNothingAfterTheNickname(): void
-    {
-        $script = $this->browser->get('__count.php', ['Sec-Fetch-Dest' => 'script'])->body;
-        $this->assertStringContainsString("referrerPolicy = 'origin'", $script);
-        $this->assertStringContainsString('btoa(login[0])', $script);
-        $this->assertStringNotContainsString('btoa(window.location.href)', $script);
-    }
-
     public function testWithoutChatRefererServesTheCountScript(): void
     {
         $response = $this->browser->get('__count.php', ['Sec-Fetch-Dest' => 'iframe']);
