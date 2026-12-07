@@ -80,38 +80,39 @@ final class PasswordResetsCommand
             $done[$key] = true;
 
             $column = str_contains($login, '@') ? 'u_mail' : 'u_nick';
-            $accounts = $db->all("SELECT `u_id`,`u_nick`,`u_mail`,`u_reset_expires` FROM `userData` WHERE `$column`=? AND `u_mail`!=''", [$login]);
-            foreach ($accounts as $account) {
-                // A link was sent less than RESEND_AFTER ago: don't send another one
-                if ($account['u_reset_expires'] !== null && $account['u_reset_expires'] - self::VALIDITY + self::RESEND_AFTER > time()) {
-                    continue;
-                }
-                $token = bin2hex(random_bytes(32));
-                $hash = hash('sha256', $token);
-                // Only while the account still has the address read above: changing it in the UCP ends the reset links,
-                // and a link mailed to the old address afterwards would undo that. Compared exactly, as the UCP does.
-                $stored = $db->query(
-                    "UPDATE `userData` SET `u_reset_hash`=?, `u_reset_expires`=? WHERE `u_id`=? AND `u_mail` COLLATE utf8mb4_bin = ?",
-                    [$hash, time() + self::VALIDITY, $account['u_id'], $account['u_mail']],
-                )->rowCount() === 1;
-                if (!$stored) {
-                    continue;
-                }
-                $text = "Hallo {$account['u_nick']},\n\n"
-                    . "für deinen Account auf {$siteUrl} wurde ein neues Passwort angefordert.\n"
-                    . "Über diesen Link kannst du innerhalb der nächsten Stunde ein neues Passwort festlegen:\n\n"
-                    . $siteUrl . "/passwort/" . $token . "\n\n"
-                    . "Der Link funktioniert nur einmal. Wenn du kein neues Passwort angefordert hast, kannst du diese Mail ignorieren – dein bisheriges Passwort bleibt gültig.";
-                try {
-                    $this->app->mail->send($account['u_mail'], "Neues Passwort für wkstats.de", $text);
-                    $sent++;
-                } catch (\Throwable $e) {
-                    error_log("cron:password-resets: mail for u_id {$account['u_id']} failed: " . $e->getMessage());
-                    $failed++;
-                    // Nobody got the link: remove it, so the RESEND_AFTER wait doesn't stop a new request (unless
-                    // something replaced it meanwhile)
-                    $db->query("UPDATE `userData` SET `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=? AND `u_reset_hash`=?", [$account['u_id'], $hash]);
-                }
+            $account = $db->one("SELECT `u_id`,`u_nick`,`u_mail`,`u_reset_expires` FROM `userData` WHERE `$column`=? AND `u_mail`!=''", [$login]);
+            if ($account === null) {
+                continue;
+            }
+            // A link was sent less than RESEND_AFTER ago: don't send another one
+            if ($account['u_reset_expires'] !== null && $account['u_reset_expires'] - self::VALIDITY + self::RESEND_AFTER > time()) {
+                continue;
+            }
+            $token = bin2hex(random_bytes(32));
+            $hash = hash('sha256', $token);
+            // Only while the account still has the address read above: changing it in the UCP ends the reset links,
+            // and a link mailed to the old address afterwards would undo that. Compared exactly, as the UCP does.
+            $stored = $db->query(
+                "UPDATE `userData` SET `u_reset_hash`=?, `u_reset_expires`=? WHERE `u_id`=? AND `u_mail` COLLATE utf8mb4_bin = ?",
+                [$hash, time() + self::VALIDITY, $account['u_id'], $account['u_mail']],
+            )->rowCount() === 1;
+            if (!$stored) {
+                continue;
+            }
+            $text = "Hallo {$account['u_nick']},\n\n"
+                . "für deinen Account auf {$siteUrl} wurde ein neues Passwort angefordert.\n"
+                . "Über diesen Link kannst du innerhalb der nächsten Stunde ein neues Passwort festlegen:\n\n"
+                . $siteUrl . "/passwort/" . $token . "\n\n"
+                . "Der Link funktioniert nur einmal. Wenn du kein neues Passwort angefordert hast, kannst du diese Mail ignorieren – dein bisheriges Passwort bleibt gültig.";
+            try {
+                $this->app->mail->send($account['u_mail'], "Neues Passwort für wkstats.de", $text);
+                $sent++;
+            } catch (\Throwable $e) {
+                error_log("cron:password-resets: mail for u_id {$account['u_id']} failed: " . $e->getMessage());
+                $failed++;
+                // Nobody got the link: remove it, so the RESEND_AFTER wait doesn't stop a new request (unless
+                // something replaced it meanwhile)
+                $db->query("UPDATE `userData` SET `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=? AND `u_reset_hash`=?", [$account['u_id'], $hash]);
             }
         }
         return [$sent, $failed];

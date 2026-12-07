@@ -38,10 +38,6 @@ final class ProfileController extends Controller
             Session::logout();
             return Response::redirect('/konto-geloescht', 303);
         }
-        // The database compares case-insensitively, so the own address in other case would count as taken
-        if ($errors === [] && mb_strtolower($form->email) !== mb_strtolower($account['u_mail']) && $this->app->accounts->mailInUse($form->email)) {
-            $errors['email'] = Accounts::TAKEN['mail'];
-        }
         if ($errors !== []) {
             return $this->form($form, $errors, status: 422);
         }
@@ -52,14 +48,14 @@ final class ProfileController extends Controller
         $mailChanged = $form->email !== $account['u_mail'];
         try {
             $db->transaction(function () use ($db, $form, $id, $passwordHash, $mailChanged): void {
-                if ($form->reset) {
-                    $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $id]);
-                    $this->app->accounts->anonymizeLogins($id);
-                }
                 $db->query(
                     "UPDATE `userData` SET `u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?",
                     [$form->email, (int)$form->invisible, $form->style, $form->page, $form->title, $form->name, $form->desc, $id],
                 );
+                if ($form->reset) {
+                    $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $id]);
+                    $this->app->accounts->anonymizeLogins($id);
+                }
                 if ($mailChanged) {
                     // A reset link went to the old address, which may be why it is changed: it stops working
                     $db->query("UPDATE `userData` SET `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=?", [$id]);
@@ -77,7 +73,7 @@ final class ProfileController extends Controller
             if ($e->key !== 'mail') {
                 throw $e;
             }
-            // Another account took the address after the check above. Rolled back: nothing of the form is stored
+            // The address belongs to another account. Rolled back: nothing of the form is stored
             return $this->form($form, ['email' => Accounts::TAKEN['mail']], status: 422);
         }
         return Response::redirect('/ucp?gespeichert', 303);

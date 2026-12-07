@@ -6,7 +6,7 @@ namespace WkStats\Tests\Web;
 
 use WkStats\Tests\Support\WebTestCase;
 
-/** Pages served by web/index.php (routes, Twig layout) next to the old pages. */
+/** Pages served by web/index.php (routes and Twig layout). */
 final class FrontControllerTest extends WebTestCase
 {
     public function testImpressumForVisitors(): void
@@ -24,11 +24,17 @@ final class FrontControllerTest extends WebTestCase
         $this->assertOk($this->browser->get('impressum/'));
     }
 
-    public function testOldPhpUrlsAreGone(): void
+    public function testFrontControllerIsTheOnlyPhpFileInWebRoot(): void
     {
-        foreach (['index', 'impressum', 'datenschutz', 'nutzungsbedingungen', 'mediadaten', 'toplist', 'passwort', 'codes', 'ucp', 'stats', 'stats_special', 'anmelden'] as $page) {
-            $this->assertSame(404, $this->browser->get("$page.php")->status, $page);
+        $root = dirname(__DIR__, 2) . '/web';
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+        $phpFiles = [];
+        foreach ($files as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                $phpFiles[] = substr($file->getPathname(), strlen($root) + 1);
+            }
         }
+        $this->assertSame(['index.php'], $phpFiles);
     }
 
     public function testLegalPages(): void
