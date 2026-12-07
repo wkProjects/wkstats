@@ -7,6 +7,7 @@ namespace WkStats;
 use Symfony\Component\Console\Application;
 use WkStats\Command\ChatOfTheWeekCommand;
 use WkStats\Command\CleanupChatsCommand;
+use WkStats\Command\CleanupSessionsCommand;
 use WkStats\Command\MigrateCommand;
 use WkStats\Command\PasswordResetsCommand;
 
@@ -19,7 +20,7 @@ final class Console
     public static function application(App $app): Application
     {
         $application = new Application('wkstats');
-        $application->addCommands([new ChatOfTheWeekCommand($app), new CleanupChatsCommand($app), new PasswordResetsCommand($app), new MigrateCommand($app)]);
+        $application->addCommands([new ChatOfTheWeekCommand($app), new CleanupChatsCommand($app), new CleanupSessionsCommand($app), new PasswordResetsCommand($app), new MigrateCommand($app)]);
         return $application;
     }
 }

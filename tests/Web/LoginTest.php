@@ -27,6 +27,26 @@ final class LoginTest extends WebTestCase
         $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body);
     }
 
+    public function testSessionIsStoredInTheDatabase(): void
+    {
+        // So logins survive a deployment (a new container) instead of living in its /tmp
+        $this->browser->login();
+        $id = (string) $this->browser->cookie('PHPSESSID');
+        $row = TestDatabase::row('SELECT sess_lifetime - UNIX_TIMESTAMP() AS remaining FROM sessions WHERE sess_id = ?', [$id]);
+        $this->assertNotNull($row, 'session row after login');
+        $this->assertEqualsWithDelta(\WkStats\Session::LIFETIME, $row['remaining'], 5);
+
+        $this->browser->logout();
+        $this->assertNull(TestDatabase::row('SELECT 1 FROM sessions WHERE sess_id = ?', [$id]), 'deleted on logout');
+    }
+
+    public function testExpiredSessionIsLoggedOut(): void
+    {
+        $this->browser->login();
+        TestDatabase::run('UPDATE sessions SET sess_lifetime = UNIX_TIMESTAMP() - 1 WHERE sess_id = ?', [$this->browser->cookie('PHPSESSID')]);
+        $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body);
+    }
+
     public function testVisitorsGetNoCookie(): void
     {
         foreach (['/', 'impressum', 'topliste', 'anmelden', 'passwort', 'codes'] as $path) {

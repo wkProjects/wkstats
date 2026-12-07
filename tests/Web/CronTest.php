@@ -18,7 +18,7 @@ final class CronTest extends WebTestCase
     /** @return array<string, array{string}> */
     public static function commands(): array
     {
-        $commands = ['cron:chatderwoche', 'cron:password-resets', 'cron:cleanup-chats'];
+        $commands = ['cron:chatderwoche', 'cron:password-resets', 'cron:cleanup-chats', 'cron:cleanup-sessions'];
         return array_combine($commands, array_map(fn ($c) => [$c], $commands));
     }
 
@@ -40,6 +40,15 @@ final class CronTest extends WebTestCase
     {
         $this->assertStringContainsString('Chat der Woche gewählt.', $this->runConsole('cron:chatderwoche'));
         $this->assertNotNull(TestDatabase::row("SELECT c_u_id FROM cotd WHERE c_time > UNIX_TIMESTAMP() - 60"));
+    }
+
+    public function testSessionCleanupDeletesOnlyExpiredSessions(): void
+    {
+        TestDatabase::pdo()->exec("DELETE FROM sessions; INSERT INTO sessions (sess_id, sess_data, sess_lifetime, sess_time) VALUES
+            ('abgelaufen', '', UNIX_TIMESTAMP() - 1, UNIX_TIMESTAMP() - 1500), ('aktiv', '', UNIX_TIMESTAMP() + 600, UNIX_TIMESTAMP())");
+        $this->assertStringContainsString('1 abgelaufene Sitzungen gelöscht', $this->runConsole('cron:cleanup-sessions'));
+        $this->assertSame('aktiv', TestDatabase::value('SELECT GROUP_CONCAT(sess_id) FROM sessions'));
+        TestDatabase::pdo()->exec('DELETE FROM sessions');
     }
 
     public function testNoChatOfTheWeekWithoutRecentLogins(): void

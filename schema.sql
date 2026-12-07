@@ -82,6 +82,18 @@ CREATE TABLE `schema_migrations` (
   PRIMARY KEY (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `sessions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sessions` (
+  `sess_id` varbinary(128) NOT NULL,
+  `sess_data` blob NOT NULL,
+  `sess_lifetime` int(10) unsigned NOT NULL COMMENT 'expires at (Unix time)',
+  `sess_time` int(10) unsigned NOT NULL COMMENT 'last written (Unix time)',
+  PRIMARY KEY (`sess_id`),
+  KEY `sess_lifetime_idx` (`sess_lifetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Login-Sitzungen (WkStats\\Session)';
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `userData`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -121,7 +133,8 @@ CREATE TABLE `userData` (
 INSERT INTO `schema_migrations` (`name`) VALUES
 ('0001-unique-chats-and-mails.sql'),
 ('0002-index-logins-by-nickname.sql'),
-('0003-tighten-chat-name-check.sql');
+('0003-tighten-chat-name-check.sql'),
+('0004-create-sessions.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
