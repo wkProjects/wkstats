@@ -9,10 +9,10 @@ use WkStats\Embed;
 
 final class EmbedKeyTest extends TestCase
 {
-    public function testKeyIsTheOldMd5Format(): void
+    public function testKeysAreRandomHexStrings(): void
     {
-        // Embedded URLs in chats use exactly this: MD5(CONCAT_WS('%', nick, server, chat))
-        $this->assertSame(md5('tester%1%testchat'), Embed::key('tester', 1, 'testchat'));
-        $this->assertSame(md5('tester%1%testchat'), Embed::key('tester', '1', 'testchat'));
+        $first = Embed::key();
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $first);
+        $this->assertNotSame($first, Embed::key());
     }
 }

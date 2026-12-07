@@ -48,11 +48,9 @@ return static function (Router $router): void {
         ->post('/logout', [AuthController::class, 'logout'])
         // Counting script: the chats have exactly this URL in their announcements
         ->get('/__count.php', [CountController::class, 'count'])
-        // Embeds: exactly what the old rewrite rules accepted, because the URLs are in the chats' announcements.
-        // Text: any case, "/today" right after the mode, anything after that ignored (".../all/today/", ".../ALL").
-        ->getMatching('#^/textausgabe/(?<key>[0-9a-z]{32})/(?<mode>all|reg|guest)(?<today>/today)?#i', [EmbedController::class, 'text'])
-        // Graphic: case-sensitive, nothing after ".png" (the old rule in graphic/.htaccess)
-        ->getMatching('#^/graphic/(?<key>[0-9a-zA-Z]{32})(?:_(?<colour>[a-z]+))?.png$#D', [EmbedController::class, 'graphic'])
+        // Embed URLs use 32 hexadecimal characters; text URLs may have a trailing slash.
+        ->getMatching('#^/textausgabe/(?<key>[0-9a-f]{32})/(?<mode>all|reg|guest)(?<today>/today)?/?$#iD', [EmbedController::class, 'text'])
+        ->getMatching('#^/graphic/(?<key>[0-9a-fA-F]{32})(?:_(?<colour>[a-z]+))?\.png$#D', [EmbedController::class, 'graphic'])
         ->redirect('/login', '/')       // the login form is in the sidebar of every page
         // Logout is a form (POST), so links and images on other sites can't log anyone out; old links just go home
         ->redirect('/logout', '/');

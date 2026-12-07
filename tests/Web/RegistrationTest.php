@@ -127,10 +127,13 @@ final class RegistrationTest extends WebTestCase
     {
         // Webkicks answers https://server1.webkicks.de/NeuerChat (no slash) with 404: asked in lower case, it exists
         $this->assertSame(303, $this->register(['chatname' => 'https://server1.webkicks.de/NeuerChat/'])->status);
-        $this->assertSame(
-            ['u_chat' => 'neuerchat', 'u_embed_key' => md5('neu%1%neuerchat')],
-            TestDatabase::row("SELECT u_chat, u_embed_key FROM userData WHERE u_nick = 'neu'"),
-        );
+        $row = TestDatabase::row("SELECT u_chat, u_embed_key FROM userData WHERE u_nick = 'neu'");
+        $this->assertNotNull($row);
+        $this->assertSame('neuerchat', $row['u_chat']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $row['u_embed_key']);
+        $this->assertNotSame(md5('neu%1%neuerchat'), $row['u_embed_key']);
+        $this->assertStringContainsString('textausgabe/' . $row['u_embed_key'] . '/all', $this->browser->get('codes')->body);
+        $this->assertSame("document.write('0');", $this->browser->get('textausgabe/' . $row['u_embed_key'] . '/all')->body);
     }
 
     public function testChatMustExistAtWebkicks(): void

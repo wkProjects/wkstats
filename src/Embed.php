@@ -16,10 +16,10 @@ final readonly class Embed
     /** Lets browsers and proxies keep a response as long as the counts are cached. */
     public const CACHE_HEADERS = ['Cache-Control' => 'public, max-age=' . self::TTL];
 
-    /** The public key in embed URLs. Must stay MD5(CONCAT_WS('%', nick, server, chat)) — existing embeds use it. */
-    public static function key(string $nick, int|string $server, string $chat): string
+    /** Generate a key for a new account. Existing keys remain stored with their accounts. */
+    public static function key(): string
     {
-        return md5($nick . '%' . $server . '%' . $chat);
+        return bin2hex(random_bytes(16));
     }
 
     public function __construct(private Database $db, private ChatStats $chatStats)

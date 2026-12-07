@@ -12,8 +12,7 @@ use WkStats\Http\Response;
  * Embeds that chats put on their pages, addressed by the chat's embed key (shown on /codes):
  *  - /textausgabe/<key>/<all|reg|guest>[/today]  JavaScript that writes the number
  *  - /graphic/<key>[_<colour>].png               image with the counts
- * The URLs are in the chats' announcements and must keep working exactly as the old rewrite rules took them
- * (see the routes in config/routes.php). Valid answers may be cached as long as the counts are (Embed::TTL).
+ * Valid answers may be cached as long as the counts are (Embed::TTL).
  */
 final class EmbedController extends Controller
 {

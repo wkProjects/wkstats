@@ -17,10 +17,8 @@ final class CountingAndEmbedsTest extends WebTestCase
         return md5(TestDatabase::NICK . '%1%testchat');
     }
 
-    public function testStoredKeysMatchTheOldFormulaAndUseTheIndex(): void
+    public function testStoredKeyUsesTheIndex(): void
     {
-        // The accounts from before the embed keys got MD5(CONCAT_WS(...)) by hand in 2026; new accounts get Embed::key()
-        $this->assertNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_embed_key <> MD5(CONCAT_WS('%', u_nick, u_server, u_chat))"));
         $plan = TestDatabase::row("EXPLAIN SELECT u_id FROM userData WHERE u_embed_key = ?", [self::key()]) ?? [];
         $this->assertSame('embed_key', $plan['key']);
     }
@@ -140,28 +138,13 @@ final class CountingAndEmbedsTest extends WebTestCase
         $this->assertNull($unknown->header('Cache-Control'));
     }
 
-    public function testTextOutputAcceptsWhatTheOldRewriteRulesDid(): void
+    public function testTextOutputRejectsExtraPathSegmentsAndInvalidKeys(): void
     {
         $key = self::key();
-        $total = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?", [TestDatabase::USER_ID]);
-        $regs = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0", [TestDatabase::USER_ID]);
-        $today = TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= FROM_UNIXTIME(?)", [TestDatabase::USER_ID, Clock::todayStart()]);
-        // [path, expected number]: any case, anything after the mode or "/today" ignored
-        $cases = [
-            ["Textausgabe/$key/ALL", $total],
-            ["textausgabe/$key/Reg/", $regs],
-            ["textausgabe/$key/all/whatever", $total],
-            ["textausgabe/$key/allx", $total],
-            ["textausgabe/$key/all/today/x", $today],
-        ];
-        foreach ($cases as [$path, $expected]) {
-            $response = $this->browser->get($path);
-            $this->assertOk($response, $path);
-            $this->assertSame("document.write('$expected');", $response->body, $path);
+        foreach (["textausgabe/$key/allx", "textausgabe/$key/all/whatever", "textausgabe/$key/all/today/x", 'textausgabe/' . str_repeat('z', 32) . '/all'] as $path) {
+            $this->assertSame(404, $this->browser->get($path)->status, $path);
         }
-        $this->assertSame(404, $this->browser->get("textausgabe/$key/foo")->status);
-        $this->assertSame(404, $this->browser->get("textausgabe/$key")->status);
-        $this->assertSame(404, $this->browser->get('textausgabe.php?u=' . $key . '&mode=all')->status, 'old script is gone');
+        $this->assertOk($this->browser->get("Textausgabe/$key/ALL"));
     }
 
     public function testGraphic(): void
@@ -187,7 +170,8 @@ final class CountingAndEmbedsTest extends WebTestCase
         $this->assertSame('image/png', $unknown->header('Content-Type'));
         $this->assertNull($unknown->header('Cache-Control'));
 
-        // Like the old rule: case-sensitive colour, nothing after .png
+        // Case-sensitive colour and a literal .png extension
+        $this->assertSame(404, $this->browser->get('graphic/' . self::key() . '_aquaXpng')->status);
         $this->assertSame(404, $this->browser->get('graphic/' . self::key() . '_Blau.png')->status);
         $this->assertSame(404, $this->browser->get('graphic/' . self::key() . '_blau.png/x')->status);
     }

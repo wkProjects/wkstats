@@ -63,7 +63,7 @@ $hash = Password::hash(LOGIN_PASSWORD);
 $start = time() - DAYS * 86400;
 $ids = [];
 foreach ($chats as [$nick, $server, $chat, $title, $name, $page, $hidden, $perDay]) {
-    $db->query($insertUser, [$nick, $server, $chat, $hash, "$nick@example.org", $start, $title, $name, $page, $hidden, Embed::key($nick, $server, $chat)]);
+    $db->query($insertUser, [$nick, $server, $chat, $hash, "$nick@example.org", $start, $title, $name, $page, $hidden, Embed::key()]);
     $ids[] = [$db->insertId(), $server, $chat, $perDay];
 }
 
