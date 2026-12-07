@@ -6,16 +6,17 @@ declare(strict_types=1);
 // Routes are in ../config/routes.php, controllers in ../src/Controller, templates in ../templates.
 
 use WkStats\App;
+use WkStats\Http\Dispatcher;
 use WkStats\Http\Response;
-use WkStats\Http\Router;
 use WkStats\Session;
 
 /** @var App $app */
 $app = require __DIR__ . '/../bootstrap.php';
 
-$router = new Router(
+$dispatcher = new Dispatcher(
+    Dispatcher::load(__DIR__ . '/../config/routes.php'),
     static fn (string $class): object => new $class($app),
-    // Routes with login: true: forms need the session's CSRF token, visitors get the "not logged in" page
+    // Routes of logged-in chats (_login): forms need the session's CSRF token, visitors get the "not logged in" page
     static fn (string $method): ?Response => match (true) {
         $method === 'POST' && !Session::isValidCsrfToken($_POST['token'] ?? null) => $app->view()->page('error.html.twig', [
             'heading' => 'Ungültige Anfrage',
@@ -25,10 +26,9 @@ $router = new Router(
         default => null,
     },
 );
-(require __DIR__ . '/../config/routes.php')($router);
 
 $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$response = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? $app->view()->page('error.html.twig', [
+$response = $dispatcher->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? $app->view()->page('error.html.twig', [
     'heading' => 'Seite nicht gefunden',
     'message' => 'Diese Seite gibt es nicht (mehr). Über die Navigation oben findest du zurück.',
 ], 404);
