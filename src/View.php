@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use Closure;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\TwigFilter;
@@ -18,8 +19,11 @@ final class View
 {
     private readonly Environment $twig;
 
-    /** @param string $siteUrl public address without trailing slash (Url::site()), '' if not configured */
-    public function __construct(private readonly string $templateDir, private readonly Layout $layout, string $siteUrl)
+    /**
+     * @param string                                               $siteUrl public address without trailing slash (Url::site()), '' if not configured
+     * @param Closure(string, array<string, string|int>): string $path    path of a named route (App::path())
+     */
+    public function __construct(private readonly string $templateDir, private readonly Layout $layout, string $siteUrl, Closure $path)
     {
         $this->twig = new Environment(new FilesystemLoader($templateDir), [
             'cache' => sys_get_temp_dir() . '/wkstats-twig',
@@ -31,6 +35,8 @@ final class View
         $this->twig->addGlobal('site_url', $siteUrl);
         $this->twig->addFilter(new TwigFilter('date_de', [Format::class, 'longDate']));
         $this->twig->addFunction(new TwigFunction('asset', $this->asset(...)));
+        // Links to pages of the site by route name (config/routes.php): {{ path('password_form', {token: token}) }}
+        $this->twig->addFunction(new TwigFunction('path', static fn (string $route, array $params = []): string => $path($route, $params)));
     }
 
     /** @param array<string, mixed> $vars */

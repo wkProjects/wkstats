@@ -13,7 +13,7 @@
             </div>
         {% endif %}
 
-        <form action="/anmelden" method="post" class="gap">
+        <form action="{{ path('register') }}" method="post" class="gap">
             <table class="ucp">
                 <tr class="hover tab1">
                     <td class="names"><label for="nick">Nickname<span class="fixed-mark">*</span>:</label></td>
@@ -52,7 +52,7 @@
             </table>
             <p class="gap"><strong>WICHTIG:</strong> Die mit einem „<span class="fixed-mark">*</span>“ gekennzeichneten Felder kannst du später nicht mehr ändern! Kontrolliere deine Eingaben also sorgfältig.</p>
             <p>Solltest du keine E-Mail-Adresse angeben und dein Passwort vergessen, ist kein Zugriff auf die Statistiken mehr möglich!</p>
-            <p class="gap"><input value="ack" name="agb" id="agb" type="checkbox"{{ form.termsAccepted ? ' checked' }} required> <label for="agb" class="plain-inline">Ich versichere, dass ich die <a href="/nutzungsbedingungen" target="_blank">Nutzungsbedingungen</a> und die <a href="/datenschutz" target="_blank">Angaben zum Datenschutz</a> gelesen, verstanden und akzeptiert habe.</label></p>
+            <p class="gap"><input value="ack" name="agb" id="agb" type="checkbox"{{ form.termsAccepted ? ' checked' }} required> <label for="agb" class="plain-inline">Ich versichere, dass ich die <a href="{{ path('nutzungsbedingungen') }}" target="_blank">Nutzungsbedingungen</a> und die <a href="{{ path('datenschutz') }}" target="_blank">Angaben zum Datenschutz</a> gelesen, verstanden und akzeptiert habe.</label></p>
             <p class="center gap"><button type="submit"><img src="/style/images/check.png" alt="">&nbsp;Ja, ich möchte mich anmelden.</button></p>
         </form>
     {% endblock %}{% endembed %}

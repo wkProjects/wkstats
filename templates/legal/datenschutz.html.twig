@@ -2,7 +2,7 @@
 {% block content %}
     {% embed '_post.html.twig' %}{% block body %}
             <h3>Datenschutz</h3>
-            <p>Verantwortlich für die Verarbeitung personenbezogener Daten auf wkstats.de ist der im <a href="/impressum">Impressum</a> genannte Betreiber, eine Privatperson. Für alle Fragen zum Datenschutz und für die unten genannten Rechte erreicht ihr ihn per Mail an bs@chainbear.de.</p>
+            <p>Verantwortlich für die Verarbeitung personenbezogener Daten auf wkstats.de ist der im <a href="{{ path('impressum') }}">Impressum</a> genannte Betreiber, eine Privatperson. Für alle Fragen zum Datenschutz und für die unten genannten Rechte erreicht ihr ihn per Mail an bs@chainbear.de.</p>
             <p class="gap"><strong>IP-Adressen werden nirgendwo gespeichert.</strong></p>
     {% endblock %}{% endembed %}
 
@@ -67,7 +67,7 @@
             </ul>
             <p>Diese Informationen können für die Zeiträume "seit Beginn der Zählung für diesen Chat" und "heute" abgerufen werden, außerdem gibt es die Möglichkeit, eigene Zeiträume festzulegen.</p>
             <p class="gap">Ein weitergehendes Tracking oder Profiling im Sinne von z.B. Erfassung der Verweildauer im Chat, typische Zeitpunkte eines Logins oder dergleichen findet <strong>nicht</strong> statt. Es gibt keine automatisierten Entscheidungen im Sinne von Art. 22 DSGVO.</p>
-            <p class="gap">Chat übergreifende Informationen werden nur insoweit verarbeitet, wie sie für die Darstellung auf der Seite <a href="/mediadaten">Mediadaten</a> erforderlich sind.</p>
+            <p class="gap">Chat übergreifende Informationen werden nur insoweit verarbeitet, wie sie für die Darstellung auf der Seite <a href="{{ path('mediadaten') }}">Mediadaten</a> erforderlich sind.</p>
     {% endblock %}{% endembed %}
 
     {% embed '_post.html.twig' %}{% block body %}

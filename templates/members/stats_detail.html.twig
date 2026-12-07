@@ -7,7 +7,7 @@
         {% if error %}
             <p class="error_text">{{ error }}</p>
         {% endif %}
-        <form method="get" action="/statistik/detail" class="stats-form">
+        <form method="get" action="{{ path('member_stats_detail') }}" class="stats-form">
             <label for="von">Startzeit:</label>
             <input type="datetime-local" name="von" id="von" value="{{ from }}" required>
             <small>Ab wann sollen die Logins gezählt werden?</small>

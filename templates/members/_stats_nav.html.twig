@@ -1,6 +1,6 @@
 {#- Switch between the two statistics pages. Variable: current ('overview' or 'detail') -#}
 {% embed '_post.html.twig' %}{% block body %}
     <p class="sites">
-        {%- if current == 'overview' %}Gesamtstatistik{% else %}<a href="/statistik">Gesamtstatistik</a>{% endif %} - {% if current == 'detail' %}Detailstatistik{% else %}<a href="/statistik/detail">Detailstatistik</a>{% endif -%}
+        {%- if current == 'overview' %}Gesamtstatistik{% else %}<a href="{{ path('member_stats') }}">Gesamtstatistik</a>{% endif %} - {% if current == 'detail' %}Detailstatistik{% else %}<a href="{{ path('member_stats_detail') }}">Detailstatistik</a>{% endif -%}
     </p>
 {% endblock %}{% endembed %}

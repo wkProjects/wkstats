@@ -15,7 +15,7 @@ final class AuthController extends Controller
     {
         $error = (new Auth($this->app->db))->attempt(self::post('nickname'), self::post('password'));
         if ($error === null) {
-            return Response::redirect('/');
+            return $this->redirectToRoute('start');
         }
         return $this->page('error.html.twig', ['heading' => 'Fehler!', 'message' => $error], 422);
     }
@@ -23,6 +23,6 @@ final class AuthController extends Controller
     public function logout(): Response
     {
         Session::logout();
-        return Response::redirect('/');
+        return $this->redirectToRoute('start');
     }
 }
