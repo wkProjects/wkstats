@@ -12,6 +12,8 @@ use WkStats\Password;
 use WkStats\ProfileForm;
 use WkStats\Session;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * /ucp: change e-mail address, password, profile, design and toplist visibility, reset the statistics or
  * delete the account. Members only. Every change needs the current password and the session's CSRF token
@@ -53,7 +55,7 @@ final class ProfileController extends Controller
                     [$form->email, (int)$form->invisible, $form->style, $form->page, $form->title, $form->name, $form->desc, $id],
                 );
                 if ($form->reset) {
-                    $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [time(), $id]);
+                    $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [now()->getTimestamp(), $id]);
                     $this->app->accounts->anonymizeLogins($id);
                 }
                 if ($mailChanged) {

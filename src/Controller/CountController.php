@@ -9,6 +9,8 @@ use WkStats\Counter;
 use WkStats\Http\Response;
 use WkStats\Webkicks;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * /__count.php: the counting script in the chats' announcements (see /codes). The URL stays as it is, the
  * chats have it. Called as a script from the chat, it stores the login; called without a chat address
@@ -53,7 +55,7 @@ final class CountController extends Controller
         $sessionKey = 'c_' . $login['server'] . '_' . strtolower($login['chat']);
         $valid = (new Counter($this->app->db))->record($login['server'], $login['chat'], $login['guest'], $user, $_SESSION[$sessionKey] ?? null);
         if ($valid === true) {
-            $_SESSION[$sessionKey] = time();
+            $_SESSION[$sessionKey] = now()->getTimestamp();
         }
         $body = '/*'
             . 'Login: ' . $user . ' in server' . $login['server'] . '/' . $login['chat'] . PHP_EOL

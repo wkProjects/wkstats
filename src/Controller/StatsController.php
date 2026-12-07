@@ -9,6 +9,8 @@ use WkStats\ChatStats;
 use WkStats\Clock;
 use WkStats\Http\Response;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * /statistik (overall and today) and /statistik/detail (chosen time range) of the logged-in chat. Members only.
  * Rendered on the server; the forms are GET forms, so every view has its own URL and can be reloaded.
@@ -47,7 +49,7 @@ final class StatsController extends Controller
         $user = $this->app->member();
         $stats = $this->app->chatStats;
         $size = self::toplistSize();
-        $now = new DateTimeImmutable();
+        $now = now();
         $from = self::time('von') ?? $now->modify('first day of this month midnight');
         $to = self::time('bis') ?? $now;
         $vars = [

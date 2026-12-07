@@ -14,6 +14,8 @@ use WkStats\RegistrationForm;
 use WkStats\Session;
 use WkStats\Webkicks;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * /anmelden: create an account for a Webkicks chat. Errors show the form again with the entered values (422).
  * After registering, the new account is logged in and lands on the start page, where the welcome notice
@@ -65,7 +67,7 @@ final class RegistrationController extends Controller
         try {
             $this->app->db->query(
                 "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)",
-                [$form->server, $form->chat, Password::hash($form->password), $form->email, time(), $form->nick, Embed::key()],
+                [$form->server, $form->chat, Password::hash($form->password), $form->email, now()->getTimestamp(), $form->nick, Embed::key()],
             );
         } catch (DuplicateKeyException $e) {
             // Taken by a registration that was faster, after the checks above

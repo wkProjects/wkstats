@@ -6,6 +6,8 @@ namespace WkStats;
 
 use wkprojects\wkapi\ChatName;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Counting a login in a chat (/__count.php, embedded by the chats). The only place that writes logins:
  * one row in `logins` per call from a chat; every statistic is counted from these rows.
@@ -60,7 +62,7 @@ final readonly class Counter
                 "SELECT 1 FROM `logins` WHERE `l_u_id` = ? AND `l_user` = ? AND `l_valid` = 1 AND `l_timestamp` >= NOW() - INTERVAL " . self::DELAY . " SECOND LIMIT 1",
                 [$id, $user],
             );
-            $valid = !$recent && ($lastCounted === null || time() >= $lastCounted + self::DELAY);
+            $valid = !$recent && ($lastCounted === null || now()->getTimestamp() >= $lastCounted + self::DELAY);
             $this->db->query(
                 "INSERT INTO `logins` (`l_user`,`l_gast`,`l_server`,`l_cid`,`l_u_id`,`l_valid`) VALUES (?,?,?,?,?,?)",
                 [$user, (int)$guest, $server, $chat, $id, (int)$valid],

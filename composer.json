@@ -10,6 +10,7 @@
     "ext-pdo": "*",
     "ext-pdo_mysql": "*",
     "ext-session": "*",
+    "symfony/clock": "^8.0",
     "symfony/config": "^8.0",
     "symfony/console": "^8.0",
     "symfony/dotenv": "^8.0",

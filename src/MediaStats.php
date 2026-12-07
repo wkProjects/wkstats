@@ -7,6 +7,8 @@ namespace WkStats;
 use DateInterval;
 use DateTimeImmutable;
 
+use function Symfony\Component\Clock\now;
+
 /** Figures for the public Mediadaten page: counts over all chats, per Webkicks server. */
 final readonly class MediaStats
 {
@@ -18,9 +20,9 @@ final readonly class MediaStats
     }
 
     /** How long wkstats has existed. */
-    public static function age(?DateTimeImmutable $now = null): DateInterval
+    public static function age(): DateInterval
     {
-        return (new DateTimeImmutable(self::FIRST_LOGIN))->diff($now ?? new DateTimeImmutable());
+        return (new DateTimeImmutable(self::FIRST_LOGIN))->diff(now());
     }
 
     /** Seconds the totals are cached: counting all logins takes seconds even from the index */
@@ -34,10 +36,10 @@ final readonly class MediaStats
      * @return list<array{label: string, chats: int, logins: int, regs: int, guests: int, regsPct: float, guestsPct: float,
      *                    perChat: float, regsPerChat: float, guestsPerChat: float, perDay: float, regsPerDay: float, guestsPerDay: float}>
      */
-    public function columns(?int $now = null): array
+    public function columns(): array
     {
         $sums = Cache::remember('media-totals', self::TOTALS_TTL, $this->totals(...));
-        $days = intdiv(($now ?? time()) - (new DateTimeImmutable(self::FIRST_LOGIN))->getTimestamp(), 86400);
+        $days = intdiv(now()->getTimestamp() - (new DateTimeImmutable(self::FIRST_LOGIN))->getTimestamp(), 86400);
         $columns = [];
         foreach ($sums as $column => $s) {
             $columns[] = [
@@ -115,9 +117,9 @@ final readonly class MediaStats
      *
      * @return array{labels: list<int>, months: list<array{label: string, data: list<?int>}>}
      */
-    public function chart(?DateTimeImmutable $now = null): array
+    public function chart(): array
     {
-        $now ??= new DateTimeImmutable();
+        $now = now();
         $current = $now->modify('first day of this month')->setTime(0, 0);
         $first = $current->modify('-' . (self::CHART_MONTHS - 1) . ' months');
         $perDay = $this->loginsPerDay($first->getTimestamp(), $now->getTimestamp());

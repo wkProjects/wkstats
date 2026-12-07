@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Login numbers of one chat: valid logins split into registered users and guests, and the registered
  * users who logged in most. Used by the statistics pages, the sidebar, the embeds and the chat of the week.
@@ -51,7 +53,7 @@ final class ChatStats
                     SUM(l_gast = 0 AND l_timestamp >= FROM_UNIXTIME(?)) AS today_regs,
                     SUM(l_timestamp >= FROM_UNIXTIME(?)) AS recent
              FROM `logins` WHERE l_valid = 1 AND l_u_id = ?",
-            [$today, $today, time() - Toplist::DAYS * 86400, $userId],
+            [$today, $today, now()->getTimestamp() - Toplist::DAYS * 86400, $userId],
         ) ?? throw new \LogicException('An aggregate query always returns a row');
         return [
             'total' => self::split((int)$row['total'], (int)$row['total_regs']),

@@ -9,6 +9,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use WkStats\App;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Processes the password reset requests queued by /passwort (PasswordController): looks up the account,
  * creates a one-time token (only its SHA-256 hash is stored) and mails the link. Run it every minute.
@@ -85,7 +87,7 @@ final class PasswordResetsCommand
                 continue;
             }
             // A link was sent less than RESEND_AFTER ago: don't send another one
-            if ($account['u_reset_expires'] !== null && $account['u_reset_expires'] - self::VALIDITY + self::RESEND_AFTER > time()) {
+            if ($account['u_reset_expires'] !== null && $account['u_reset_expires'] - self::VALIDITY + self::RESEND_AFTER > now()->getTimestamp()) {
                 continue;
             }
             $token = bin2hex(random_bytes(32));
@@ -94,7 +96,7 @@ final class PasswordResetsCommand
             // and a link mailed to the old address afterwards would undo that. Compared exactly, as the UCP does.
             $stored = $db->query(
                 "UPDATE `userData` SET `u_reset_hash`=?, `u_reset_expires`=? WHERE `u_id`=? AND `u_mail` COLLATE utf8mb4_bin = ?",
-                [$hash, time() + self::VALIDITY, $account['u_id'], $account['u_mail']],
+                [$hash, now()->getTimestamp() + self::VALIDITY, $account['u_id'], $account['u_mail']],
             )->rowCount() === 1;
             if (!$stored) {
                 continue;

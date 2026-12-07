@@ -12,6 +12,8 @@ use WkStats\App;
 use WkStats\CronLog;
 use WkStats\Webkicks;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Deletes chats that no longer exist on Webkicks (HTTP 404) or are blocked ("Chat gesperrt.").
  * Network errors, timeouts and any other status are skipped, never treated as "chat gone".
@@ -104,7 +106,7 @@ final class CleanupChatsCommand
 
     private function log(string $message): void
     {
-        $line = date(\DateTime::ATOM) . ($this->dryRun ? ' [dry-run] ' : ' ') . $message;
+        $line = now()->format(\DateTimeInterface::ATOM) . ($this->dryRun ? ' [dry-run] ' : ' ') . $message;
         // Raw: chat addresses must not be read as console formatting tags
         $this->output->writeln($line, OutputInterface::OUTPUT_RAW);
         if ($this->dryRun) {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use function Symfony\Component\Clock\now;
+
 /** Logging in with nickname and password (login box in the sidebar) and starting the login session. */
 final readonly class Auth
 {
@@ -64,13 +66,13 @@ final readonly class Auth
     {
         return $this->db->transaction(function () use ($id): bool {
             $row = $this->db->one("SELECT `u_login_failures`,`u_login_locked_until` FROM `userData` WHERE `u_id`=? FOR UPDATE", [$id]);
-            if ($row === null || $row['u_login_locked_until'] > time()) {
+            if ($row === null || $row['u_login_locked_until'] > now()->getTimestamp()) {
                 return false;
             }
             $failures = ($row['u_login_locked_until'] === null ? $row['u_login_failures'] : 0) + 1;
             $this->db->query(
                 "UPDATE `userData` SET `u_login_failures`=?, `u_login_locked_until`=? WHERE `u_id`=?",
-                [$failures, $failures >= self::MAX_FAILURES ? time() + self::LOCK_SECONDS : null, $id],
+                [$failures, $failures >= self::MAX_FAILURES ? now()->getTimestamp() + self::LOCK_SECONDS : null, $id],
             );
             return true;
         });
