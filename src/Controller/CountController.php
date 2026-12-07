@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace WkStats\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 use WkStats\ChatStats;
 use WkStats\Counter;
 use WkStats\Webkicks;
@@ -21,13 +23,27 @@ final class CountController extends Controller
 {
     private const ASSETS = __DIR__ . '/../../resources/count/';
 
+    /**
+     * The counting session "wkcount", separate from the login session (Session, never used in the same request):
+     * it lives for Counter::DELAY and is sent with the chat's requests from webkicks.de, so SameSite=None.
+     */
+    private const SESSION_OPTIONS = [
+        'name' => 'wkcount',
+        'cookie_lifetime' => Counter::DELAY,
+        'cookie_path' => '/',
+        'cookie_secure' => true,
+        'cookie_httponly' => true,
+        'cookie_samesite' => 'none',
+        // no caching headers from the session; web/index.php marks the response instead
+        'cache_limiter' => '0',
+    ];
+
     public function count(): Response
     {
         // Own session for counting (separate from the login session). Together with the nickname check,
         // it stops the same browser from being counted again within 30 minutes. It can't stop other browsers.
-        session_name('wkcount');
-        session_set_cookie_params(['lifetime' => Counter::DELAY, 'secure' => true, 'samesite' => 'None']);
-        session_start();
+        $session = new Session(new NativeSessionStorage(self::SESSION_OPTIONS));
+        $session->start();
 
         $fetchDest = $this->request->headers->get('Sec-Fetch-Dest') ?? '';
         $headers = ['Access-Control-Allow-Origin' => '*', 'Content-Type' => match ($fetchDest) {
@@ -53,14 +69,20 @@ final class CountController extends Controller
 
         $user = ($this->request->headers->get('DNT') === '1' || $this->request->headers->get('Sec-GPC') === '1') ? ChatStats::ANONYMOUS : $login['user'];
         $sessionKey = 'c_' . $login['server'] . '_' . strtolower($login['chat']);
-        $valid = (new Counter($this->app->db))->record($login['server'], $login['chat'], $login['guest'], $user, $_SESSION[$sessionKey] ?? null);
+        $valid = (new Counter($this->app->db))->record($login['server'], $login['chat'], $login['guest'], $user, self::lastCounted($session->get($sessionKey)));
         if ($valid === true) {
-            $_SESSION[$sessionKey] = now()->getTimestamp();
+            $session->set($sessionKey, now()->getTimestamp());
         }
         $body = '/*'
             . 'Login: ' . $user . ' in server' . $login['server'] . '/' . $login['chat'] . PHP_EOL
             . 'Status: ' . ($valid ? 'Gültig' : 'Ungültig') . PHP_EOL
             . '*/';
         return new Response($body, 200, $headers);
+    }
+
+    /** When this browser was last counted for the chat (a timestamp in the counting session), or null. */
+    private static function lastCounted(mixed $value): ?int
+    {
+        return is_int($value) ? $value : null;
     }
 }

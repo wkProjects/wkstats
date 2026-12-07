@@ -25,8 +25,8 @@ final readonly class Auth
     {
     }
 
-    /** Check nickname and password and log in. Returns null on success, otherwise the message to show. */
-    public function attempt(string $nick, string $password): ?string
+    /** Check nickname and password and log in to $session. Returns null on success, otherwise the message to show. */
+    public function attempt(string $nick, string $password, Session $session): ?string
     {
         $account = $this->db->one("SELECT * FROM `userData` WHERE `u_nick`=? LIMIT 1", [$nick]);
 
@@ -51,7 +51,7 @@ final readonly class Auth
             $this->db->query("UPDATE `userData` SET `u_pass` = ? WHERE `u_id` = ? AND `u_pass` = ?", [Password::hash($password), $account['u_id'], $account['u_pass']]);
         }
         // u_lastnews as it was at login: the "Neue News" notice on the start page stays for the whole session
-        Session::login($account['u_id'], ['u_lastnews' => $account['u_lastnews']]);
+        $session->login($account['u_id'], ['u_lastnews' => $account['u_lastnews']]);
         return null;
     }
 

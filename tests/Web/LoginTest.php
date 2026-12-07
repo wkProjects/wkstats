@@ -27,6 +27,20 @@ final class LoginTest extends WebTestCase
         $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body);
     }
 
+    public function testVisitorsGetNoCookie(): void
+    {
+        foreach (['/', 'impressum', 'topliste', 'anmelden', 'passwort', 'codes'] as $path) {
+            $this->assertArrayNotHasKey('set-cookie', $this->browser->get($path)->headers, $path);
+        }
+    }
+
+    public function testPagesOfTheSessionAreNotCached(): void
+    {
+        $this->browser->login();
+        $this->assertSame('no-store, private', $this->browser->get('/')->header('Cache-Control'));
+        $this->assertSame('no-cache, private', (new Browser($this->server))->get('/')->header('Cache-Control'), 'visitors');
+    }
+
     public function testSessionCookieIsSameSiteLax(): void
     {
         $cookies = $this->browser->login()->headers['set-cookie'] ?? [];

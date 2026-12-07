@@ -10,7 +10,6 @@ use WkStats\DuplicateKeyException;
 use WkStats\Layout;
 use WkStats\Password;
 use WkStats\ProfileForm;
-use WkStats\Session;
 
 use function Symfony\Component\Clock\now;
 
@@ -37,7 +36,7 @@ final class ProfileController extends Controller
         } elseif ($form->delete && !isset($errors['del'])) {
             // Deleting needs nothing else from the form
             $this->app->accounts->delete($account['u_id']);
-            Session::logout();
+            $this->app->session()->logout();
             return $this->redirectToRoute('account_deleted', status: 303);
         }
         if ($errors !== []) {

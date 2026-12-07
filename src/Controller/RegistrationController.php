@@ -11,7 +11,6 @@ use WkStats\Embed;
 use WkStats\Mail;
 use WkStats\Password;
 use WkStats\RegistrationForm;
-use WkStats\Session;
 use WkStats\Webkicks;
 
 use function Symfony\Component\Clock\now;
@@ -74,7 +73,7 @@ final class RegistrationController extends Controller
             $field = self::FIELDS[$e->key] ?? throw $e;
             return $this->form($form, [$field => Accounts::TAKEN[$e->key]], 422);
         }
-        Session::login($this->app->db->insertId(), ['u_lastnews' => 0]);
+        $this->app->session()->login($this->app->db->insertId(), ['u_lastnews' => 0]);
         return $this->redirectToRoute('start', status: 303);
     }
 

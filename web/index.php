@@ -15,13 +15,14 @@ use WkStats\Session;
 $app = require __DIR__ . '/../bootstrap.php';
 
 $request = Request::createFromGlobals();
+$app->useSession(Session::fromRequest($request));
 
 $dispatcher = new Dispatcher(
     $app->routes(),
     static fn (string $class): object => new $class($app, $request),
     // Routes of logged-in chats (_login): forms need the session's CSRF token, visitors get the "not logged in" page
     static fn (string $method): ?Response => match (true) {
-        $method === 'POST' && !Session::isValidCsrfToken($request->request->all()['token'] ?? null) => $app->view()->page('error.html.twig', [
+        $method === 'POST' && !$app->session()->isValidCsrfToken($request->request->all()['token'] ?? null) => $app->view()->page('error.html.twig', [
             'heading' => 'Ungültige Anfrage',
             'message' => 'Die Anfrage konnte nicht überprüft werden, eventuell ist deine Sitzung abgelaufen. Bitte lade die Seite neu und versuche es erneut.',
         ], 403),
@@ -36,4 +37,9 @@ $response = $dispatcher->dispatch($request->getRealMethod(), $path) ?? $app->vie
     'heading' => 'Seite nicht gefunden',
     'message' => 'Diese Seite gibt es nicht (mehr). Über die Navigation oben findest du zurück.',
 ], 404);
+// Responses of a request with a session (login, counting) are personal: no cache may keep them. PHP's
+// session.cache_limiter did this before; Symfony's session storage turns that off.
+if (session_status() === PHP_SESSION_ACTIVE) {
+    $response->headers->set('Cache-Control', 'no-store, private');
+}
 $response->prepare($request)->send();

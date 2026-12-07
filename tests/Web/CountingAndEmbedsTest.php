@@ -50,6 +50,28 @@ final class CountingAndEmbedsTest extends WebTestCase
         $this->assertStringContainsString('Status: Gültig', (new Browser($this->server))->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Neuling2/', 'Sec-Fetch-Dest' => 'script'])->body, 'other nickname counts');
     }
 
+    public function testCountingSessionStopsTheSameBrowserFor30Minutes(): void
+    {
+        $browser = new Browser($this->server);
+        $first = $browser->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Erster/', 'Sec-Fetch-Dest' => 'script']);
+        $this->assertStringContainsString('Status: Gültig', $first->body);
+
+        // Its own cookie, sent along from the chat's pages on webkicks.de; not the login session
+        $cookies = $first->headers['set-cookie'] ?? [];
+        $this->assertCount(1, $cookies);
+        $this->assertStringStartsWith('wkcount=', $cookies[0]);
+        $this->assertMatchesRegularExpression('/;\s*Max-Age=1800\b/i', $cookies[0]);
+        $this->assertMatchesRegularExpression('/;\s*secure\b/i', $cookies[0]);
+        $this->assertMatchesRegularExpression('/;\s*HttpOnly\b/i', $cookies[0]);
+        $this->assertMatchesRegularExpression('/;\s*SameSite=None\b/i', $cookies[0]);
+        $this->assertSame('no-store, private', $first->header('Cache-Control'));
+
+        // The same browser with another nickname: stored, but not valid
+        $second = $browser->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Zweiter/', 'Sec-Fetch-Dest' => 'script']);
+        $this->assertStringContainsString('Status: Ungültig', $second->body);
+        $this->assertNull($browser->cookie('PHPSESSID'), 'no login session');
+    }
+
     public function testOnlyACountedLoginStartsTheNicknameCooldown(): void
     {
         // Counted at 12:00, not counted at 12:20: at 12:31 the nickname counts again

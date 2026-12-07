@@ -17,6 +17,7 @@ use WkStats\Http\Dispatcher;
 final class App
 {
     private ?View $view = null;
+    private ?Session $session = null;
     private ?RouteCollection $routes = null;
     private ?UrlGenerator $urls = null;
     /** @var array{id: int, nick: string, server: string, chat: string, since: int, style: int}|false|null false: not loaded yet */
@@ -82,6 +83,18 @@ final class App
         return ($this->urls ??= new UrlGenerator($this->routes(), new RequestContext()))->generate($route, $params);
     }
 
+    /** Set by web/index.php for the request; there is none on the command line. */
+    public function useSession(Session $session): void
+    {
+        $this->session = $session;
+    }
+
+    /** The login session of this web request. */
+    public function session(): Session
+    {
+        return $this->session ?? throw new \LogicException('No session outside web requests');
+    }
+
     /**
      * The logged-in chat with its frame settings, or null for visitors. Read from the database once per
      * request; a banned account, or a session whose account no longer exists, is logged out.
@@ -93,10 +106,10 @@ final class App
         if ($this->user !== false) {
             return $this->user;
         }
-        $id = Session::userId();
+        $id = $this->session?->userId();
         $row = $id === null ? null : $this->db->one('SELECT `u_nick`, `u_server`, `u_chat`, `u_time`, `u_style`, `u_banned` FROM `userData` WHERE `u_id` = ?', [$id]);
         if ($id !== null && ($row === null || (int) $row['u_banned'] === 1)) {
-            Session::logout();
+            $this->session->logout();
             $row = null;
         }
         return $this->user = $id === null || $row === null ? null : [
