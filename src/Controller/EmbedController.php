@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace WkStats\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\Embed;
 use WkStats\EmbedImage;
-use WkStats\Http\Response;
 
 /**
  * Embeds that chats put on their pages, addressed by the chat's embed key (shown on /codes):

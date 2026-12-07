@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace WkStats\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\ChatStats;
 use WkStats\Counter;
-use WkStats\Http\Response;
 use WkStats\Webkicks;
 
 use function Symfony\Component\Clock\now;
@@ -29,17 +29,17 @@ final class CountController extends Controller
         session_set_cookie_params(['lifetime' => Counter::DELAY, 'secure' => true, 'samesite' => 'None']);
         session_start();
 
-        $fetchDest = $_SERVER['HTTP_SEC_FETCH_DEST'] ?? '';
+        $fetchDest = $this->request->headers->get('Sec-Fetch-Dest') ?? '';
         $headers = ['Access-Control-Allow-Origin' => '*', 'Content-Type' => match ($fetchDest) {
             'iframe' => 'text/html',
             'script' => 'text/javascript',
             default => 'text/html; charset=UTF-8',
         }];
 
-        $referrer = (string)($_SERVER['HTTP_REFERER'] ?? '');
+        $referrer = $this->request->headers->get('Referer') ?? '';
         // Only the chat server's root (referrer policy cut it off): use the address the helper script sent
         if (preg_match('%https?://server' . Webkicks::serverPattern() . '\.webkicks\.de/$%', $referrer) === 1) {
-            $referrer = (string)base64_decode((string)($_GET['referrer'] ?? ''));
+            $referrer = (string)base64_decode($this->query('referrer') ?? '');
         }
         $login = Counter::parse($referrer);
         if ($login === null || !$this->app->counting) {
@@ -51,7 +51,7 @@ final class CountController extends Controller
             return new Response($file === null ? '' : (string)file_get_contents(self::ASSETS . $file), 200, $headers);
         }
 
-        $user = (($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1') ? ChatStats::ANONYMOUS : $login['user'];
+        $user = ($this->request->headers->get('DNT') === '1' || $this->request->headers->get('Sec-GPC') === '1') ? ChatStats::ANONYMOUS : $login['user'];
         $sessionKey = 'c_' . $login['server'] . '_' . strtolower($login['chat']);
         $valid = (new Counter($this->app->db))->record($login['server'], $login['chat'], $login['guest'], $user, $_SESSION[$sessionKey] ?? null);
         if ($valid === true) {

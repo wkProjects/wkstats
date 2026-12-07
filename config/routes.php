@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use WkStats\Controller\AuthController;
 use WkStats\Controller\CodesController;
@@ -15,7 +17,6 @@ use WkStats\Controller\RegistrationController;
 use WkStats\Controller\StartController;
 use WkStats\Controller\StatsController;
 use WkStats\Controller\ToplistController;
-use WkStats\Http\Response;
 
 /*
  * All URLs of the site as Symfony routes, run by WkStats\Http\Dispatcher: controller methods
@@ -26,7 +27,7 @@ use WkStats\Http\Response;
  * password reset, registration) run without a session, so they have no token.
  */
 return static function (RoutingConfigurator $routes): void {
-    $redirect = static fn (string $to): Closure => static fn (string ...$params): Response => Response::redirect($to, 301);
+    $redirect = static fn (string $to): Closure => static fn (string ...$params): Response => new RedirectResponse($to, 301);
 
     $routes->add('start', '/')->methods(['GET'])->controller([StartController::class, 'show']);
     $routes->add('news', '/news')->methods(['GET'])->controller([StartController::class, 'show']);

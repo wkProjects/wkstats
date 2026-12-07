@@ -5,20 +5,23 @@ declare(strict_types=1);
 // Front controller: every URL that is not a file ends up here (fallback rule in .htaccess).
 // Routes are in ../config/routes.php, controllers in ../src/Controller, templates in ../templates.
 
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\App;
 use WkStats\Http\Dispatcher;
-use WkStats\Http\Response;
 use WkStats\Session;
 
 /** @var App $app */
 $app = require __DIR__ . '/../bootstrap.php';
 
+$request = Request::createFromGlobals();
+
 $dispatcher = new Dispatcher(
     $app->routes(),
-    static fn (string $class): object => new $class($app),
+    static fn (string $class): object => new $class($app, $request),
     // Routes of logged-in chats (_login): forms need the session's CSRF token, visitors get the "not logged in" page
     static fn (string $method): ?Response => match (true) {
-        $method === 'POST' && !Session::isValidCsrfToken($_POST['token'] ?? null) => $app->view()->page('error.html.twig', [
+        $method === 'POST' && !Session::isValidCsrfToken($request->request->all()['token'] ?? null) => $app->view()->page('error.html.twig', [
             'heading' => 'Ungültige Anfrage',
             'message' => 'Die Anfrage konnte nicht überprüft werden, eventuell ist deine Sitzung abgelaufen. Bitte lade die Seite neu und versuche es erneut.',
         ], 403),
@@ -27,9 +30,10 @@ $dispatcher = new Dispatcher(
     },
 );
 
-$path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$response = $dispatcher->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path) ?? $app->view()->page('error.html.twig', [
+// The real method: getMethod() would also follow an X-HTTP-Method-Override header
+$path = (string) parse_url($request->getRequestUri(), PHP_URL_PATH);
+$response = $dispatcher->dispatch($request->getRealMethod(), $path) ?? $app->view()->page('error.html.twig', [
     'heading' => 'Seite nicht gefunden',
     'message' => 'Diese Seite gibt es nicht (mehr). Über die Navigation oben findest du zurück.',
 ], 404);
-$response->send();
+$response->prepare($request)->send();

@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace WkStats\Controller;
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\App;
-use WkStats\Http\Response;
 
 /**
  * Base of the controllers. A controller method gets the route parameters and returns a Response.
  * Login is checked by the front controller (web/index.php) from the route options.
+ * Form fields and the query string come from the Request (Symfony HttpFoundation), never from $_POST or $_GET.
  */
 abstract class Controller
 {
-    public function __construct(protected readonly App $app)
+    public function __construct(protected readonly App $app, protected readonly Request $request)
     {
     }
 
@@ -33,13 +36,24 @@ abstract class Controller
      */
     protected function redirectToRoute(string $route, array $params = [], int $status = 302, string $query = ''): Response
     {
-        return Response::redirect($this->app->path($route, $params) . ($query !== '' ? "?{$query}" : ''), $status);
+        return new RedirectResponse($this->app->path($route, $params) . ($query !== '' ? "?{$query}" : ''), $status);
     }
 
-    /** A text field of the submitted form ('' if missing or not a string, e.g. name[]). */
-    protected static function post(string $name): string
+    /**
+     * A text field of the submitted form ('' if missing or not a string, e.g. name[]). Read through all(), as
+     * InputBag::get() throws on arrays.
+     */
+    protected function post(string $name): string
     {
-        return is_string($_POST[$name] ?? null) ? $_POST[$name] : '';
+        $value = $this->request->request->all()[$name] ?? null;
+        return is_string($value) ? $value : '';
+    }
+
+    /** A parameter of the query string, or null if missing or not a string (e.g. name[]). */
+    protected function query(string $name): ?string
+    {
+        $value = $this->request->query->all()[$name] ?? null;
+        return is_string($value) ? $value : null;
     }
 
     /**
@@ -48,15 +62,15 @@ abstract class Controller
      *
      * @return array<int|string, string>
      */
-    protected static function postList(string $name): array
+    protected function postList(string $name): array
     {
-        $value = $_POST[$name] ?? [];
+        $value = $this->request->request->all()[$name] ?? [];
         return is_array($value) ? array_map(static fn (mixed $v): string => is_string($v) ? $v : '', $value) : [];
     }
 
     /** 1 if the checkbox was submitted as checked, else 0 (empty('') and empty('0') are false, as in the old pages). */
-    protected static function checked(string $name): int
+    protected function checked(string $name): int
     {
-        return !empty(self::post($name)) ? 1 : 0;
+        return !empty($this->post($name)) ? 1 : 0;
     }
 }

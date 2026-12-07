@@ -13,7 +13,7 @@ final class FrontControllerTest extends WebTestCase
     {
         $response = $this->browser->get('impressum');
         $this->assertOk($response);
-        $this->assertStringContainsString('text/html; charset=UTF-8', (string)$response->header('Content-Type'));
+        $this->assertStringContainsStringIgnoringCase('text/html; charset=UTF-8', (string)$response->header('Content-Type'));
         $this->assertStringContainsString('<h3>Impressum</h3>', $response->body);
         $this->assertStringContainsString('<meta name="robots" content="noindex">', $response->body);
         $this->assertStringNotContainsString('<base', $response->body, 'links are root-relative');

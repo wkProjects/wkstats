@@ -6,13 +6,13 @@ namespace WkStats\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use WkStats\Controller\CountController;
 use WkStats\Controller\EmbedController;
 use WkStats\EmbedImage;
 use WkStats\Http\Dispatcher;
-use WkStats\Http\Response;
 
 /**
  * The routes of config/routes.php. The embed URLs (counting script, text output, graphic) are in chats' announcements
@@ -69,8 +69,8 @@ final class RoutesTest extends TestCase
     #[DataProvider('embedUrls')]
     public function testEmbedUrls(string $path, string $expected): void
     {
-        $this->assertSame($expected, self::dispatcher()->dispatch('GET', $path)?->body);
-        $this->assertSame($expected, self::dispatcher()->dispatch('HEAD', $path)?->body);
+        $this->assertSame($expected, self::dispatcher()->dispatch('GET', $path)?->getContent());
+        $this->assertSame($expected, self::dispatcher()->dispatch('HEAD', $path)?->getContent());
     }
 
     /** @return iterable<string, array{string}> */
@@ -97,7 +97,7 @@ final class RoutesTest extends TestCase
 
     public function testEmbedUrlsAreGetOnly(): void
     {
-        $this->assertSame(405, self::dispatcher()->dispatch('POST', '/textausgabe/' . self::KEY . '/all')?->status);
+        $this->assertSame(405, self::dispatcher()->dispatch('POST', '/textausgabe/' . self::KEY . '/all')?->getStatusCode());
     }
 
     /** @return iterable<string, array{string, array<string, string>, string}> */

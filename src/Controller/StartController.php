@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\FeaturedChat;
-use WkStats\Http\Response;
 use WkStats\News;
 use WkStats\Session;
 

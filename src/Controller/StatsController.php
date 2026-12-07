@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace WkStats\Controller;
 
 use DateTimeImmutable;
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\ChatStats;
 use WkStats\Clock;
-use WkStats\Http\Response;
 
 use function Symfony\Component\Clock\now;
 
@@ -27,7 +27,7 @@ final class StatsController extends Controller
     {
         $user = $this->app->member();
         $stats = $this->app->chatStats;
-        $size = self::toplistSize();
+        $size = $this->toplistSize();
         $since = $user['since'];
         $counts = $stats->summary($user['id']);
         $columns = [
@@ -48,10 +48,10 @@ final class StatsController extends Controller
     {
         $user = $this->app->member();
         $stats = $this->app->chatStats;
-        $size = self::toplistSize();
+        $size = $this->toplistSize();
         $now = now();
-        $from = self::time('von') ?? $now->modify('first day of this month midnight');
-        $to = self::time('bis') ?? $now;
+        $from = $this->time('von') ?? $now->modify('first day of this month midnight');
+        $to = $this->time('bis') ?? $now;
         $vars = [
             'from' => $from->format(self::INPUT_FORMAT),
             'to' => $to->format(self::INPUT_FORMAT),
@@ -63,7 +63,7 @@ final class StatsController extends Controller
         ];
 
         $error = match (true) {
-            (isset($_GET['von']) && self::time('von') === null) || (isset($_GET['bis']) && self::time('bis') === null) => 'Bitte gib Start- und Endzeit vollständig an.',
+            ($this->request->query->has('von') && $this->time('von') === null) || ($this->request->query->has('bis') && $this->time('bis') === null) => 'Bitte gib Start- und Endzeit vollständig an.',
             $from > $to => 'Die Startzeit liegt nach der Endzeit.',
             default => null,
         };
@@ -81,16 +81,16 @@ final class StatsController extends Controller
         ] + $vars);
     }
 
-    private static function toplistSize(): int
+    private function toplistSize(): int
     {
-        $size = filter_var($_GET['anzahl'] ?? null, FILTER_VALIDATE_INT);
+        $size = filter_var($this->query('anzahl'), FILTER_VALIDATE_INT);
         return in_array($size, self::TOPLIST_SIZES, true) ? $size : self::TOPLIST_DEFAULT;
     }
 
     /** Time from a datetime-local field of the query string (site time zone), or null if missing/invalid. */
-    private static function time(string $key): ?DateTimeImmutable
+    private function time(string $key): ?DateTimeImmutable
     {
-        $value = $_GET[$key] ?? null;
+        $value = $this->query($key);
         if (!is_string($value)) {
             return null;
         }

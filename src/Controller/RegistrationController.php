@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace WkStats\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\Accounts;
 use WkStats\DuplicateKeyException;
 use WkStats\Embed;
-use WkStats\Http\Response;
 use WkStats\Mail;
 use WkStats\Password;
 use WkStats\RegistrationForm;
@@ -36,7 +36,7 @@ final class RegistrationController extends Controller
         if ($response = $this->alreadyLoggedIn()) {
             return $response;
         }
-        $form = RegistrationForm::fromPost($_POST);
+        $form = RegistrationForm::fromPost($this->request->request->all());
         $errors = $form->errors;
         $accounts = $this->app->accounts;
         // Database checks only for fields that are otherwise fine; Webkicks only when everything else is

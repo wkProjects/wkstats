@@ -15,6 +15,7 @@
     "symfony/console": "^8.0",
     "symfony/dotenv": "^8.0",
     "symfony/http-client": "^8.0",
+    "symfony/http-foundation": "^8.0",
     "symfony/mailer": "^8.0",
     "symfony/routing": "^8.0",
     "twig/twig": "^3",

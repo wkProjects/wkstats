@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\EmbedImage;
-use WkStats\Http\Response;
 
 /** /codes: the counting script and the embed codes (text output, graphic) for the logged-in chat. Members only. */
 final class CodesController extends Controller

@@ -130,12 +130,12 @@ final class CountingAndEmbedsTest extends WebTestCase
             $expected = TestDatabase::value($countSql, [TestDatabase::USER_ID]);
             $this->assertSame("document.write('$expected');", $response->body, $path);
             $this->assertSame('text/javascript; charset=utf-8', $response->header('Content-Type'), $path);
-            $this->assertSame('public, max-age=60', $response->header('Cache-Control'), $path);
+            $this->assertSame('max-age=60, public', $response->header('Cache-Control'), $path);
         }
 
         $unknown = $this->browser->get('textausgabe/' . str_repeat('0', 32) . '/all');
         $this->assertSame("document.write('Ungültiger Chat!');", $unknown->body);
-        $this->assertNull($unknown->header('Cache-Control'));
+        $this->assertSame('no-cache, private', $unknown->header('Cache-Control'), 'not cached');
     }
 
     public function testTextOutputRejectsExtraPathSegmentsAndInvalidKeys(): void
@@ -157,7 +157,7 @@ final class CountingAndEmbedsTest extends WebTestCase
             $image = @imagecreatefromstring($response->body);
             $this->assertNotFalse($image, "$suffix: valid image");
             $this->assertSame([250, 100], [imagesx($image), imagesy($image)], $suffix);
-            $this->assertSame('public, max-age=60', $response->header('Cache-Control'), $suffix);
+            $this->assertSame('max-age=60, public', $response->header('Cache-Control'), $suffix);
         }
         // Different colours give different images; an unknown colour falls back to aqua
         $aqua = $this->browser->get('graphic/' . self::key() . '_aqua.png')->body;
@@ -168,7 +168,7 @@ final class CountingAndEmbedsTest extends WebTestCase
         $unknown = $this->browser->get('graphic/' . str_repeat('0', 32) . '_blau.png');
         $this->assertClean($unknown);
         $this->assertSame('image/png', $unknown->header('Content-Type'));
-        $this->assertNull($unknown->header('Cache-Control'));
+        $this->assertSame('no-cache, private', $unknown->header('Cache-Control'), 'not cached');
 
         // Case-sensitive colour and a literal .png extension
         $this->assertSame(404, $this->browser->get('graphic/' . self::key() . '_aquaXpng')->status);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace WkStats\Controller;
 
-use WkStats\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\Toplist;
 
 /** /topliste: the most active visible chats of the last Toplist::DAYS days. */

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace WkStats\Controller;
 
+use Symfony\Component\HttpFoundation\Response;
 use WkStats\Accounts;
 use WkStats\DuplicateKeyException;
-use WkStats\Http\Response;
 use WkStats\Layout;
 use WkStats\Password;
 use WkStats\ProfileForm;
@@ -24,15 +24,15 @@ final class ProfileController extends Controller
 {
     public function show(): Response
     {
-        return $this->form(ProfileForm::fromAccount($this->account()), saved: isset($_GET['gespeichert']));
+        return $this->form(ProfileForm::fromAccount($this->account()), saved: $this->request->query->has('gespeichert'));
     }
 
     public function save(): Response
     {
         $account = $this->account();
-        $form = ProfileForm::fromPost($_POST, $account['u_style']);
+        $form = ProfileForm::fromPost($this->request->request->all(), $account['u_style']);
         $errors = $form->errors;
-        if (!password_verify(self::post('verify'), $account['u_pass'])) {
+        if (!password_verify($this->post('verify'), $account['u_pass'])) {
             $errors = ['verify' => 'Das angegebene Passwort ist falsch.'] + $errors;
         } elseif ($form->delete && !isset($errors['del'])) {
             // Deleting needs nothing else from the form
