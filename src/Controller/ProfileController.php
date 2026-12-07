@@ -36,7 +36,7 @@ final class ProfileController extends Controller
             // Deleting needs nothing else from the form
             $this->app->accounts->delete($account['u_id']);
             Session::logout();
-            return Response::redirect('/konto-geloescht', 303);
+            return $this->redirectToRoute('account_deleted', status: 303);
         }
         if ($errors !== []) {
             return $this->form($form, $errors, status: 422);
@@ -76,7 +76,7 @@ final class ProfileController extends Controller
             // The address belongs to another account. Rolled back: nothing of the form is stored
             return $this->form($form, ['email' => Accounts::TAKEN['mail']], status: 422);
         }
-        return Response::redirect('/ucp?gespeichert', 303);
+        return $this->redirectToRoute('member_profile', status: 303, query: 'gespeichert');
     }
 
     /** After deleting the account (public: the session is gone by then). */

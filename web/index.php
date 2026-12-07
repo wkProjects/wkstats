@@ -14,7 +14,7 @@ use WkStats\Session;
 $app = require __DIR__ . '/../bootstrap.php';
 
 $dispatcher = new Dispatcher(
-    Dispatcher::load(__DIR__ . '/../config/routes.php'),
+    $app->routes(),
     static fn (string $class): object => new $class($app),
     // Routes of logged-in chats (_login): forms need the session's CSRF token, visitors get the "not logged in" page
     static fn (string $method): ?Response => match (true) {

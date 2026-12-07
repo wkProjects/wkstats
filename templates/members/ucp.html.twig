@@ -16,7 +16,7 @@
             </div>
         {% endif %}
 
-        <form method="post" action="/ucp" class="ucp-form">
+        <form method="post" action="{{ path('member_profile_save') }}" class="ucp-form">
             <input type="hidden" name="token" value="{{ layout.csrfToken }}">
             <details{{ errors.email is defined or errors.newpass1 is defined ? ' open' }}>
                 <summary>Daten</summary>

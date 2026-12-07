@@ -73,7 +73,7 @@ final class RegistrationController extends Controller
             return $this->form($form, [$field => Accounts::TAKEN[$e->key]], 422);
         }
         Session::login($this->app->db->insertId(), ['u_lastnews' => 0]);
-        return Response::redirect('/', 303);
+        return $this->redirectToRoute('start', status: 303);
     }
 
     private function alreadyLoggedIn(): ?Response

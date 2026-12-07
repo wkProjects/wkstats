@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace WkStats;
 
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\RouteCollection;
+use WkStats\Http\Dispatcher;
 
 /**
  * The services of a request, created once by bootstrap.php and handed to the controllers and commands.
@@ -13,6 +17,8 @@ use Symfony\Component\Mime\Address;
 final class App
 {
     private ?View $view = null;
+    private ?RouteCollection $routes = null;
+    private ?UrlGenerator $urls = null;
     /** @var array{id: int, nick: string, server: string, chat: string, since: int, style: int}|false|null false: not loaded yet */
     private array|false|null $user = false;
 
@@ -54,7 +60,26 @@ final class App
 
     public function view(): View
     {
-        return $this->view ??= new View(dirname(__DIR__) . '/templates', new Layout($this), $this->siteUrl);
+        return $this->view ??= new View(dirname(__DIR__) . '/templates', new Layout($this), $this->siteUrl, $this->path(...));
+    }
+
+    /** The routes of config/routes.php, loaded once per request. */
+    public function routes(): RouteCollection
+    {
+        return $this->routes ??= Dispatcher::load(dirname(__DIR__) . '/config/routes.php');
+    }
+
+    /**
+     * Path of a named route, e.g. path('password_form', ['token' => $token]) gives "/passwort/<token>"; in
+     * templates {{ path('password_form', {token: token}) }}. Parameters that aren't path variables become the
+     * query string. Throws if the route doesn't exist, or a parameter is missing or doesn't match its
+     * requirement, so a renamed or removed route can't leave a dead link behind.
+     *
+     * @param array<string, string|int> $params
+     */
+    public function path(string $route, array $params = []): string
+    {
+        return ($this->urls ??= new UrlGenerator($this->routes(), new RequestContext()))->generate($route, $params);
     }
 
     /**

@@ -102,7 +102,7 @@ final class PasswordResetsCommand
             $text = "Hallo {$account['u_nick']},\n\n"
                 . "für deinen Account auf {$siteUrl} wurde ein neues Passwort angefordert.\n"
                 . "Über diesen Link kannst du innerhalb der nächsten Stunde ein neues Passwort festlegen:\n\n"
-                . $siteUrl . "/passwort/" . $token . "\n\n"
+                . $siteUrl . $this->app->path('password_form', ['token' => $token]) . "\n\n"
                 . "Der Link funktioniert nur einmal. Wenn du kein neues Passwort angefordert hast, kannst du diese Mail ignorieren – dein bisheriges Passwort bleibt gültig.";
             try {
                 $this->app->mail->send($account['u_mail'], "Neues Passwort für wkstats.de", $text);
