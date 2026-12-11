@@ -62,8 +62,7 @@ final class CleanupChatsCommand
             FROM `userData` ORDER BY `u_id`");
         foreach ($users as $data) {
             $url = Webkicks::fetchUrl($data['u_server'], $data['u_chat']);
-            $response = Webkicks::get($url, self::TIMEOUT);
-            $state = Webkicks::state($response, $data['u_chat']);
+            $state = Webkicks::chatState($data['u_server'], $data['u_chat'], self::TIMEOUT);
             $reason = match ($state) {
                 'missing' => "404",
                 'locked' => "gesperrt",
@@ -74,7 +73,7 @@ final class CleanupChatsCommand
             } elseif ($reason !== null) {
                 $gone[$data['u_id']] = "$url ($reason)";
             } elseif ($state === 'unknown') {
-                $this->log("übersprungen, Status {$response['status']}: $url");
+                $this->log("übersprungen, Webkicks antwortet nicht wie erwartet: $url");
             }
         }
 

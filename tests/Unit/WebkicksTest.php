@@ -4,39 +4,77 @@ declare(strict_types=1);
 
 namespace WkStats\Tests\Unit;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use WkStats\Webkicks;
 
 final class WebkicksTest extends TestCase
 {
-    /** @return iterable<string, array{array{status: int, body: string, url: string}, string}> as recorded on Webkicks */
+    /** @return iterable<string, array{list<Response|\Throwable>, string}> as recorded on Webkicks */
     public static function responses(): iterable
     {
-        $chat = 'https://server2.webkicks.de/testchat/';
+        $toChat = new Response(301, ['Location' => 'https://server2.webkicks.de/testchat/']);
+        $toStart = new Response(301, ['Location' => 'https://www.webkicks.de/']);
         // known chats redirect /testchat to /testchat/
-        yield 'known chat' => [['status' => 200, 'body' => '<title>testchat</title>', 'url' => $chat], 'ok'];
-        yield 'without redirect' => [['status' => 200, 'body' => '', 'url' => 'http://127.0.0.1/__webkicks/2/testchat'], 'ok'];
-        yield 'locked' => [['status' => 200, 'body' => 'Chat gesperrt.', 'url' => $chat], 'locked'];
-        yield 'unknown chat' => [['status' => 404, 'body' => '', 'url' => 'https://server2.webkicks.de/testchat'], 'missing'];
+        yield 'known chat' => [[$toChat, new Response(200, [], '<title>testchat</title>')], 'ok'];
+        yield 'without redirect' => [[new Response(200, [], '')], 'ok'];
+        yield 'locked' => [[$toChat, new Response(200, [], 'Chat gesperrt.')], 'locked'];
+        yield 'unknown chat' => [[new Response(404)], 'missing'];
         // unknown chats redirect /testchat/ to the start page
-        yield 'redirect to the start page' => [['status' => 200, 'body' => '<title>Webkicks</title>', 'url' => 'https://www.webkicks.de/'], 'missing'];
-        yield 'other chat' => [['status' => 200, 'body' => '', 'url' => 'https://server2.webkicks.de/othertestchat/'], 'missing'];
-        yield 'server error' => [['status' => 503, 'body' => '', 'url' => $chat], 'unknown'];
-        yield 'network error' => [['status' => 0, 'body' => '', 'url' => ''], 'unknown'];
+        yield 'redirect to the start page' => [[$toStart, new Response(200, [], '<title>Webkicks</title>')], 'missing'];
+        yield 'other chat' => [[new Response(301, ['Location' => 'https://server2.webkicks.de/othertestchat/']), new Response(200)], 'missing'];
+        yield 'server error' => [[new Response(503)], 'unknown'];
+        yield 'network error' => [[new ConnectException('timeout', new Request('GET', '/'))], 'unknown'];
     }
 
     public function testAsksForTheChatInLowerCase(): void
     {
         self::assertStringEndsWith('/kaffee', Webkicks::fetchUrl(1, 'Kaffee'));
         self::assertStringEndsWith('/kaffee/active/text', Webkicks::fetchUrl(1, 'KAFFEE', 'active/text'));
-        self::assertSame('ok', Webkicks::state(['status' => 200, 'body' => '', 'url' => 'https://server2.webkicks.de/testchat/'], 'TestChat'));
+
+        $mock = new MockHandler([
+            new Response(301, ['Location' => 'https://server2.webkicks.de/testchat/']),
+            new Response(200, [], '<title>testchat</title>'),
+        ]);
+        $client = new Client(['handler' => HandlerStack::create($mock)]);
+        self::assertSame('ok', Webkicks::chatState(2, 'TestChat', client: $client));
+        self::assertSame('/testchat/', (string) $mock->getLastRequest()?->getUri()->getPath());
     }
 
-    /** @param array{status: int, body: string, url: string} $response */
+    /** @param list<Response|\Throwable> $answers */
     #[DataProvider('responses')]
-    public function testState(array $response, string $state): void
+    public function testChatState(array $answers, string $state): void
     {
-        self::assertSame($state, Webkicks::state($response, 'testchat'));
+        $client = new Client(['handler' => HandlerStack::create(new MockHandler($answers))]);
+        self::assertSame($state, Webkicks::chatState(2, 'testchat', client: $client));
+    }
+
+    public function testChatStateRejectsUnknownServerAndInvalidChat(): void
+    {
+        $client = new Client(['handler' => HandlerStack::create(new MockHandler())]);
+        self::assertSame('unknown', Webkicks::chatState(5, 'testchat', client: $client));
+        self::assertSame('unknown', Webkicks::chatState(2, 'ab', client: $client));
+    }
+
+    public function testOnlineCount(): void
+    {
+        $mock = new MockHandler([
+            new Response(200, [], " 14\n"),
+            new Response(200, [], 'Ungültiger Chatname'),
+            new Response(503),
+        ]);
+        $client = new Client(['handler' => HandlerStack::create($mock)]);
+
+        self::assertSame(14, Webkicks::onlineCount(2, 'TestChat', client: $client));
+        self::assertSame('/testchat/active/text', (string) $mock->getLastRequest()?->getUri()->getPath());
+        self::assertNull(Webkicks::onlineCount(2, 'nochat', client: $client));
+        self::assertNull(Webkicks::onlineCount(2, 'testchat', client: $client));
+        self::assertNull(Webkicks::onlineCount(5, 'testchat', client: $client));
     }
 }

@@ -44,10 +44,6 @@ final readonly class FeaturedChat
      */
     private static function online(int $server, string $chat): ?int
     {
-        return Cache::remember("featured-online:$server:$chat", self::ONLINE_TTL, function () use ($server, $chat): ?int {
-            $text = trim(Webkicks::get(Webkicks::fetchUrl($server, $chat, 'active/text'), 2)['body']);
-            // Unknown chats answer with status 200 and a text ("Ungültiger Chatname"), not with a number
-            return ctype_digit($text) ? (int)$text : null;
-        });
+        return Cache::remember("featured-online:$server:$chat", self::ONLINE_TTL, fn (): ?int => Webkicks::onlineCount($server, $chat, 2));
     }
 }

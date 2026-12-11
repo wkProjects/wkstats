@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace WkStats;
 
-use Symfony\Component\HttpClient\HttpClient;
-use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
+use GuzzleHttp\Client;
+use GuzzleHttp\ClientInterface;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Uri;
+use Psr\Http\Message\RequestInterface;
+use wkprojects\wkapi\Chat;
+use wkprojects\wkapi\ChatName;
 
 /**
  * Requests from our server to Webkicks: does a chat exist (registration, cron:cleanup-chats), how many
@@ -21,7 +25,8 @@ final class Webkicks
 
     private const DEFAULT_URL = 'https://server{server}.webkicks.de/';
 
-    private static ?HttpClientInterface $client = null;
+    private static ?ClientInterface $client = null;
+    private static ?string $clientFetchUrl = null;
 
     /** Regex character class for the server number in a chat address, e.g. "[1234]" */
     public static function serverPattern(): string
@@ -35,64 +40,80 @@ final class Webkicks
      */
     public static function fetchUrl(int $server, string $chat, string $path = ''): string
     {
-        // The real environment first: the PHP CLI often has no $_ENV (variables_order without "E"), and the tests
-        // must never reach the real Webkicks because of that. $_ENV for a local .env.
-        $configured = getenv('WEBKICKS_FETCH_URL') ?: ($_ENV['WEBKICKS_FETCH_URL'] ?? '');
-        $base = is_string($configured) && $configured !== '' ? $configured : self::DEFAULT_URL;
+        $configured = self::configuredFetchUrl();
+        $base = $configured !== '' ? $configured : self::DEFAULT_URL;
         return str_replace('{server}', (string)$server, $base) . rawurlencode(strtolower($chat)) . ($path === '' ? '' : "/$path");
     }
 
     /**
-     * GET with redirects. Returns the status of the last response (0 on a network error or timeout), the body and
-     * the address of the last response ('' on a network error or timeout).
-     * $timeout limits the whole request, connecting and redirects included, so a page waits at most that long.
-     *
-     * @return array{status: int, body: string, url: string}
-     */
-    public static function get(string $url, float $timeout): array
-    {
-        // One client per process: cron:cleanup-chats asks about every chat and can reuse connections
-        self::$client ??= HttpClient::create();
-        try {
-            $response = self::$client->request('GET', $url, ['timeout' => $timeout, 'max_duration' => $timeout]);
-            // false: 4xx/5xx are answers too (404 = chat doesn't exist), not exceptions
-            $body = $response->getContent(false);
-            $url = $response->getInfo('url');
-            return ['status' => $response->getStatusCode(), 'body' => $body, 'url' => is_string($url) ? $url : ''];
-        } catch (TransportExceptionInterface) {
-            return ['status' => 0, 'body' => '', 'url' => ''];
-        }
-    }
-
-    /**
      * What Webkicks says about a chat: 'ok', 'missing' (404, or a redirect away from the chat), 'locked'
-     * ("Chat gesperrt.") or 'unknown' (other status, network error). Known chats redirect /<chat> to /<chat>/,
-     * unknown ones answer /<chat> with 404 and /<chat>/ with a redirect to https://www.webkicks.de/.
+     * ("Chat gesperrt.") or 'unknown' (other status, network error, unknown server, invalid chat name).
      *
      * @return 'ok'|'missing'|'locked'|'unknown'
      */
-    public static function chatState(int $server, string $chat, float $timeout = 5): string
+    public static function chatState(int $server, string $chat, float $timeout = 5, ?ClientInterface $client = null): string
     {
-        return self::state(self::get(self::fetchUrl($server, $chat), $timeout), $chat);
+        if (!in_array($server, self::SERVERS, true) || !ChatName::isValid($chat)) {
+            return 'unknown';
+        }
+        return Chat::state('server' . $server, $chat, $client ?? self::client(), $timeout)->value;
     }
 
     /**
-     * chatState() of a response from get() for the address of $chat.
-     *
-     * @param array{status: int, body: string, url: string} $response
-     * @return 'ok'|'missing'|'locked'|'unknown'
+     * How many users are in the chat right now (/<chat>/active/text), or null if Webkicks doesn't return a number.
      */
-    public static function state(array $response, string $chat): string
+    public static function onlineCount(int $server, string $chat, float $timeout = 2, ?ClientInterface $client = null): ?int
     {
-        ['status' => $status, 'body' => $body, 'url' => $url] = $response;
-        $path = (string)parse_url($url, PHP_URL_PATH);
-        $leftChat = $url !== '' && !str_ends_with(strtolower(rtrim(rawurldecode($path), '/')), '/' . strtolower($chat));
-        return match (true) {
-            $status === 404 => 'missing',
-            $status === 200 && $leftChat => 'missing',
-            $status === 200 && str_contains($body, 'Chat gesperrt.') => 'locked',
-            $status === 200 => 'ok',
-            default => 'unknown',
-        };
+        if (!in_array($server, self::SERVERS, true) || !ChatName::isValid($chat)) {
+            return null;
+        }
+        return Chat::onlineCount('server' . $server, $chat, $client ?? self::client(), $timeout);
+    }
+
+    private static function configuredFetchUrl(): string
+    {
+        // The real environment first: the PHP CLI often has no $_ENV (variables_order without "E"), and the tests
+        // must never reach the real Webkicks because of that. $_ENV for a local .env.
+        $configured = getenv('WEBKICKS_FETCH_URL') ?: ($_ENV['WEBKICKS_FETCH_URL'] ?? '');
+        return is_string($configured) ? $configured : '';
+    }
+
+    /**
+     * One Guzzle client per process (so cron:cleanup-chats reuses connections); rebuilt if WEBKICKS_FETCH_URL changes.
+     */
+    private static function client(): ClientInterface
+    {
+        $fetchUrl = self::configuredFetchUrl();
+        if (self::$client !== null && self::$clientFetchUrl === $fetchUrl) {
+            return self::$client;
+        }
+        $stack = HandlerStack::create();
+        if ($fetchUrl !== '') {
+            $stack->push(static function (callable $handler) use ($fetchUrl): callable {
+                return static function (RequestInterface $request, array $options) use ($handler, $fetchUrl) {
+                    return $handler(self::redirect($request, $fetchUrl), $options);
+                };
+            });
+        }
+        self::$clientFetchUrl = $fetchUrl;
+        return self::$client = new Client([
+            'handler' => $stack,
+            'connect_timeout' => 5,
+            'headers' => ['User-Agent' => 'wkStats (https://wkstats.de)'],
+        ]);
+    }
+
+    /** https://server3.webkicks.de/chat/active/text → {fetchUrl with 3}chat/active/text */
+    private static function redirect(RequestInterface $request, string $fetchUrl): RequestInterface
+    {
+        $uri = $request->getUri();
+        if (preg_match('/^server(\d)\.webkicks\.de$/', $uri->getHost(), $m) !== 1) {
+            return $request;
+        }
+        $target = str_replace('{server}', $m[1], $fetchUrl) . ltrim($uri->getPath(), '/');
+        if ($uri->getQuery() !== '') {
+            $target .= '?' . $uri->getQuery();
+        }
+        return $request->withUri(new Uri($target));
     }
 }
