@@ -9,7 +9,7 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use WkStats\App;
-use WkStats\CronLog;
+use WkProjects\WebCore\CronLog;
 use WkStats\Webkicks;
 
 use function Symfony\Component\Clock\now;

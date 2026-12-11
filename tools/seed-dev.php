@@ -6,10 +6,10 @@ declare(strict_types=1);
 // chat of the week. No real data. Run: ddev seed
 // Deletes the existing content of these tables first, so it refuses to run outside DDEV.
 
+use WkProjects\WebCore\Database;
+use WkProjects\WebCore\Password;
 use WkStats\App;
-use WkStats\Database;
 use WkStats\Embed;
-use WkStats\Password;
 
 /**
  * Insert the collected login rows in one statement and empty the list.

@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace WkStats\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
-use WkStats\Auth;
 
 /** Login box in the sidebar (POST /login) and logout button (POST /logout). */
 final class AuthController extends Controller
 {
     public function login(): Response
     {
-        $error = (new Auth($this->app->db))->attempt($this->post('nickname'), $this->post('password'), $this->app->session());
+        $error = $this->app->auth()->attempt($this->post('nickname'), $this->post('password'), $this->app->session());
         if ($error === null) {
             return $this->redirectToRoute('start');
         }

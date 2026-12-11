@@ -7,9 +7,9 @@ declare(strict_types=1);
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use WkProjects\WebCore\Http\Dispatcher;
+use WkProjects\WebCore\Session;
 use WkStats\App;
-use WkStats\Http\Dispatcher;
-use WkStats\Session;
 
 /** @var App $app */
 $app = require __DIR__ . '/../bootstrap.php';
@@ -41,5 +41,8 @@ $response = $dispatcher->dispatch($request->getRealMethod(), $path) ?? $app->vie
 // session.cache_limiter did this before; Symfony's session storage turns that off.
 if (session_status() === PHP_SESSION_ACTIVE) {
     $response->headers->set('Cache-Control', 'no-store, private');
+}
+if ($response->headers->has('Content-Security-Policy')) {
+    header_remove('Content-Security-Policy');
 }
 $response->prepare($request)->send();

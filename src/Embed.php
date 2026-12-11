@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use WkProjects\WebCore\Database;
+
 /**
  * Data for the embeds that chats put on their pages (Controller\\EmbedController).
  * These URLs are requested on every page view of every chat that uses them, so they must be cheap:

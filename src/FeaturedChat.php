@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use WkProjects\WebCore\Database;
+
 /** "Chat der Woche" box on the start page (chosen by cron:chatderwoche into table cotd). */
 final readonly class FeaturedChat
 {

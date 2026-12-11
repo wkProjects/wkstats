@@ -46,11 +46,16 @@ final class CountController extends Controller
         $session->start();
 
         $fetchDest = $this->request->headers->get('Sec-Fetch-Dest') ?? '';
-        $headers = ['Access-Control-Allow-Origin' => '*', 'Content-Type' => match ($fetchDest) {
-            'iframe' => 'text/html',
-            'script' => 'text/javascript',
-            default => 'text/html; charset=UTF-8',
-        }];
+        $headers = [
+            'Access-Control-Allow-Origin' => '*',
+            // Only the counting endpoint may be framed by Webkicks chats; all other pages use frame-ancestors 'none'
+            'Content-Security-Policy' => "default-src 'self'; script-src 'self'; style-src 'self'; img-src * data:; object-src 'none'; frame-ancestors https://*.webkicks.de; form-action 'self'; base-uri 'self'; manifest-src 'self'",
+            'Content-Type' => match ($fetchDest) {
+                'iframe' => 'text/html',
+                'script' => 'text/javascript',
+                default => 'text/html; charset=UTF-8',
+            },
+        ];
 
         $referrer = $this->request->headers->get('Referer') ?? '';
         // Only the chat server's root (referrer policy cut it off): use the address the helper script sent

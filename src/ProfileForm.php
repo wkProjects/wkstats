@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use WkProjects\WebCore\Mail;
+use WkProjects\WebCore\Password;
+use WkProjects\WebCore\Url;
+
 /**
  * The profile page's form (/ucp): the saved values of an account (fromAccount) or the submitted input,
  * checked without touching the database (fromPost); the controller verifies the current password and

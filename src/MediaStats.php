@@ -6,6 +6,7 @@ namespace WkStats;
 
 use DateInterval;
 use DateTimeImmutable;
+use WkProjects\WebCore\Database;
 
 use function Symfony\Component\Clock\now;
 
