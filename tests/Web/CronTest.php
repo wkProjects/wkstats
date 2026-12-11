@@ -119,7 +119,7 @@ final class CronTest extends WebTestCase
     /** 901 and 902 are gone (404, blocked), 903 too, but it had a login 60 days ago */
     private function insertCleanupChats(): void
     {
-        $insert = TestDatabase::pdo()->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_embed_key) VALUES (?, ?, ?, ?, '', '', 0, '', ?)");
+        $insert = TestDatabase::pdo()->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_embed_key) VALUES (?, ?, ?, ?, '', '', 0, ?)");
         $insert->execute([901, 'weg', 3, 'gibtsnichtmehr', str_repeat('a', 32)]);
         $insert->execute([902, 'zu', 4, 'gesperrtchat', str_repeat('b', 32)]);
         $insert->execute([903, 'aktiv', 3, 'gibtsnichtaktiv', str_repeat('c', 32)]);

@@ -64,6 +64,5 @@ final class MemberPagesTest extends WebTestCase
     {
         $body = $this->browser->get('ucp')->body;
         $this->assertStringContainsString('value="Test &amp; Co"', $body);
-        $this->assertStringContainsString('Beschreibung &lt;b&gt;fett&lt;/b&gt;', $body);
     }
 }

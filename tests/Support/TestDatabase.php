@@ -101,9 +101,9 @@ final class TestDatabase
     private static function seed(PDO $pdo): void
     {
         $now = time();
-        $insertUser = $pdo->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_title, u_name, u_page, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
-        $insertUser->execute([self::USER_ID, self::NICK, 1, 'testchat', Password::hash(self::PASSWORD), 'tester@example.org', $now - 400 * 86400, 'Beschreibung <b>fett</b>', 'Test & Co', 'Testchat', 'https://example.org/login?a=1&b=2', md5(self::NICK . '%1%testchat')]);
-        $insertUser->execute([self::OTHER_USER_ID, self::OTHER_NICK, 2, 'anderer', Password::hash('anderes123'), '', $now - 100 * 86400, '', '', '', '', Embed::key()]);
+        $insertUser = $pdo->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_title, u_name, u_page, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
+        $insertUser->execute([self::USER_ID, self::NICK, 1, 'testchat', Password::hash(self::PASSWORD), 'tester@example.org', $now - 400 * 86400, 'Test & Co', 'Testchat', 'https://example.org/login?a=1&b=2', md5(self::NICK . '%1%testchat')]);
+        $insertUser->execute([self::OTHER_USER_ID, self::OTHER_NICK, 2, 'anderer', Password::hash('anderes123'), '', $now - 100 * 86400, '', '', '', Embed::key()]);
 
         $insertLogin = $pdo->prepare("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (?,?,?,?,?,FROM_UNIXTIME(?),1)");
         // [account, server, chat, nickname, guest, days ago]

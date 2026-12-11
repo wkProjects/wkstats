@@ -58,7 +58,7 @@ for ($i = 1; $i <= 14; $i++) {
     $chats[] = ["chatter$i", 1 + $i % 4, "chat$i", $i % 3 ? "Chat Nummer $i" : '', '', '', 0, max(1, 25 - $i)];
 }
 
-$insertUser = "INSERT INTO userData (u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_title, u_name, u_page, u_invisible, u_desc, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,'',?)";
+$insertUser = "INSERT INTO userData (u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_title, u_name, u_page, u_invisible, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 $hash = Password::hash(LOGIN_PASSWORD);
 $start = time() - DAYS * 86400;
 $ids = [];

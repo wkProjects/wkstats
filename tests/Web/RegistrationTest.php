@@ -145,6 +145,6 @@ final class RegistrationTest extends WebTestCase
     public function testDatabaseRejectsInvalidChatNames(): void
     {
         $this->expectException(\PDOException::class);
-        TestDatabase::pdo()->exec("INSERT INTO userData (u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_embed_key) VALUES ('kaputt', 1, 'kaffee/', 'x', '', 0, '', 'k-kaputt')");
+        TestDatabase::pdo()->exec("INSERT INTO userData (u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_embed_key) VALUES ('kaputt', 1, 'kaffee/', 'x', '', 0, 'k-kaputt')");
     }
 }

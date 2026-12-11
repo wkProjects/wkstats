@@ -30,7 +30,7 @@ final class ProfileFormTest extends TestCase
     {
         $form = $this->form([
             'email' => ' neu@beispiel.online ', 'newpass1' => 'langgenug1', 'newpass2' => 'langgenug1',
-            'custom' => 'https://example.org/chat', 'title' => 'Mein <b>Chat</b>', 'cname' => 'Chatname', 'desc' => 'Text',
+            'custom' => 'https://example.org/chat', 'title' => 'Mein <b>Chat</b>', 'cname' => 'Chatname',
             'style' => '3', 'invisible' => '1',
         ]);
         $this->assertSame([], $form->errors);
@@ -45,9 +45,9 @@ final class ProfileFormTest extends TestCase
     {
         $form = $this->form([
             'email' => 'keine-adresse', 'newpass1' => 'kurz', 'newpass2' => 'kurz', 'custom' => 'javascript:alert(1)',
-            'cname' => str_repeat('x', 13), 'desc' => str_repeat('ä', 501),
+            'cname' => str_repeat('x', 13),
         ]);
-        $this->assertSame(['email', 'newpass1', 'custom', 'cname', 'desc'], array_keys($form->errors));
+        $this->assertSame(['email', 'newpass1', 'custom', 'cname'], array_keys($form->errors));
         $this->assertSame('javascript:alert(1)', $form->page, 'shown again as entered');
         $this->assertStringContainsString('nicht identisch', $this->form(['newpass1' => 'langgenug1', 'newpass2' => 'langgenug2'])->errors['newpass1']);
         $this->assertStringContainsString('nicht identisch', $this->form(['newpass2' => 'langgenug1'])->errors['newpass1']);

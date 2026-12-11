@@ -39,7 +39,7 @@
                 </table>
             </details>
 
-            <details{{ errors.custom is defined or errors.title is defined or errors.cname is defined or errors.desc is defined ? ' open' }}>
+            <details{{ errors.custom is defined or errors.title is defined or errors.cname is defined ? ' open' }}>
                 <summary>Profileinstellungen</summary>
                 <table class="ucp">
                     <tr class="hover tab2">
@@ -56,11 +56,6 @@
                         <td class="names"><label for="cname">Chat-Name:</label></td>
                         <td class="inputs"><input type="text" name="cname" value="{{ form.name }}" id="cname" maxlength="{{ maxLength.cname }}"></td>
                         <td class="description">Dein Chatname wird auf den Statistik- und Verlaufsgraphiken für deine Homepage angezeigt.</td>
-                    </tr>
-                    <tr class="hover tab1">
-                        <td class="names"><label for="desc">Beschreibung:</label></td>
-                        <td class="inputs"><textarea name="desc" id="desc" maxlength="{{ maxLength.desc }}" data-counter="desc-counter">{{ form.desc }}</textarea></td>
-                        <td class="description">Du hast hier die Möglichkeit, deinen Chat zu beschreiben. Wird noch nicht verwendet!<br><br>Noch übrig: <strong id="desc-counter">{{ max(0, maxLength.desc - form.desc|length) }}</strong> Zeichen!</td>
                     </tr>
                 </table>
             </details>
@@ -114,6 +109,5 @@
             </table>
             <p class="center gap"><button type="submit"><img src="/style/images/check.png" alt="">&nbsp;Ja, ich möchte meine Daten ändern.</button></p>
         </form>
-        <script src="{{ asset('scripts/ucp.js') }}"></script>
     {% endblock %}{% endembed %}
 {% endblock %}

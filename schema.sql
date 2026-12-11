@@ -113,7 +113,6 @@ CREATE TABLE `userData` (
   `u_page` varchar(200) NOT NULL DEFAULT '',
   `u_title` varchar(100) NOT NULL DEFAULT '',
   `u_name` varchar(12) NOT NULL DEFAULT '',
-  `u_desc` mediumtext NOT NULL,
   `u_reset_hash` char(64) DEFAULT NULL,
   `u_reset_expires` int(11) DEFAULT NULL,
   `u_login_failures` int(11) NOT NULL DEFAULT 0,
@@ -134,7 +133,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0001-unique-chats-and-mails.sql'),
 ('0002-index-logins-by-nickname.sql'),
 ('0003-tighten-chat-name-check.sql'),
-('0004-create-sessions.sql');
+('0004-create-sessions.sql'),
+('0005-drop-user-desc.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

@@ -108,9 +108,9 @@ final class PublicPagesTest extends WebTestCase
     {
         // The highest account ID, rounded down to tens; deleted accounts (gaps) still count
         $pdo = TestDatabase::pdo();
-        $pdo->exec("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_embed_key) VALUES (747, 'hoch', 3, 'hochchat', 'x', '', 0, '', 'k-hoch')");
+        $pdo->exec("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_embed_key) VALUES (747, 'hoch', 3, 'hochchat', 'x', '', 0, 'k-hoch')");
         $pdo->exec("DELETE FROM userData WHERE u_id = 747");
-        $pdo->exec("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_embed_key) VALUES (746, 'hoch2', 3, 'hochchat2', 'x', '', 0, '', 'k-hoch2')");
+        $pdo->exec("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_embed_key) VALUES (746, 'hoch2', 3, 'hochchat2', 'x', '', 0, 'k-hoch2')");
         try {
             $this->assertStringContainsString('Seit 2009 haben sich insgesamt über <strong>740</strong> Chats', $this->browser->get('mediadaten')->body);
         } finally {

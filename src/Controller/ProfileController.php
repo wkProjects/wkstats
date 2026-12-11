@@ -50,8 +50,8 @@ final class ProfileController extends Controller
         try {
             $db->transaction(function () use ($db, $form, $id, $passwordHash, $mailChanged): void {
                 $db->query(
-                    "UPDATE `userData` SET `u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=?,`u_desc`=? WHERE `u_id`=?",
-                    [$form->email, (int)$form->invisible, $form->style, $form->page, $form->title, $form->name, $form->desc, $id],
+                    "UPDATE `userData` SET `u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=? WHERE `u_id`=?",
+                    [$form->email, (int)$form->invisible, $form->style, $form->page, $form->title, $form->name, $id],
                 );
                 if ($form->reset) {
                     $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [now()->getTimestamp(), $id]);
@@ -93,7 +93,7 @@ final class ProfileController extends Controller
     private function account(): array
     {
         return $this->app->db->one(
-            "SELECT `u_id`,`u_pass`,`u_mail`,`u_style`,`u_invisible`,`u_page`,`u_title`,`u_name`,`u_desc` FROM `userData` WHERE `u_id`=?",
+            "SELECT `u_id`,`u_pass`,`u_mail`,`u_style`,`u_invisible`,`u_page`,`u_title`,`u_name` FROM `userData` WHERE `u_id`=?",
             [$this->app->member()['id']],
         ) ?? throw new \LogicException('Logged-in account not found');   // App::user() already checked it exists
     }

@@ -65,7 +65,7 @@ final class RegistrationController extends Controller
 
         try {
             $this->app->db->query(
-                "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_desc`,`u_embed_key`) VALUES (?,?,?,?,?,?,'',?)",
+                "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_embed_key`) VALUES (?,?,?,?,?,?,?)",
                 [$form->server, $form->chat, Password::hash($form->password), $form->email, now()->getTimestamp(), $form->nick, Embed::key()],
             );
         } catch (DuplicateKeyException $e) {

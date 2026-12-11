@@ -11,8 +11,8 @@ namespace WkStats;
  */
 final class ProfileForm
 {
-    /** Maximum lengths, as in the database (u_mail, u_page, u_title, u_name) and the old form (u_desc) */
-    public const MAX_LENGTH = ['email' => Mail::MAX_LENGTH, 'custom' => 200, 'title' => 100, 'cname' => 12, 'desc' => 500];
+    /** Maximum lengths, as in the database (u_mail, u_page, u_title, u_name) */
+    public const MAX_LENGTH = ['email' => Mail::MAX_LENGTH, 'custom' => 200, 'title' => 100, 'cname' => 12];
 
     /**
      * @param ?string $newPassword new password in plain text, or null to keep the current one
@@ -24,7 +24,6 @@ final class ProfileForm
         public readonly string $page,
         public readonly string $title,
         public readonly string $name,
-        public readonly string $desc,
         public readonly int $style,
         public readonly bool $invisible,
         public readonly ?string $newPassword = null,
@@ -43,7 +42,6 @@ final class ProfileForm
             page: html_entity_decode($account['u_page'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             title: $account['u_title'],
             name: $account['u_name'],
-            desc: $account['u_desc'],
             style: $account['u_style'],
             invisible: $account['u_invisible'] === 1,
         );
@@ -77,8 +75,7 @@ final class ProfileForm
 
         $title = strip_tags($in('title'));
         $name = $in('cname');
-        $desc = strip_tags($in('desc'));
-        foreach (['custom' => $page, 'title' => $title, 'cname' => $name, 'desc' => $desc] as $field => $value) {
+        foreach (['custom' => $page, 'title' => $title, 'cname' => $name] as $field => $value) {
             if (!isset($errors[$field]) && mb_strlen($value) > self::MAX_LENGTH[$field]) {
                 $errors[$field] = 'Höchstens ' . self::MAX_LENGTH[$field] . ' Zeichen erlaubt.';
             }
@@ -100,7 +97,6 @@ final class ProfileForm
             page: $page,
             title: $title,
             name: $name,
-            desc: $desc,
             style: ctype_digit($style) && array_key_exists((int)$style, Layout::DESIGNS) ? (int)$style : $currentStyle,
             invisible: $in('invisible') === '1',
             newPassword: $newPassword,

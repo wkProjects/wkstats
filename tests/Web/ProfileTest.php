@@ -23,14 +23,14 @@ final class ProfileTest extends WebTestCase
     /** @param array<string, string> $changes */
     private function save(array $changes): Response
     {
-        $form = ['verify' => TestDatabase::PASSWORD, 'email' => 'tester@example.org', 'custom' => '', 'title' => '', 'cname' => '', 'desc' => '', 'style' => '0'];
+        $form = ['verify' => TestDatabase::PASSWORD, 'email' => 'tester@example.org', 'custom' => '', 'title' => '', 'cname' => '', 'style' => '0'];
         return $this->browser->submit('ucp', array_merge($form, $changes));
     }
 
     public function testSaveNeedsCsrfToken(): void
     {
         $before = TestDatabase::row("SELECT * FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]);
-        $form = ['verify' => TestDatabase::PASSWORD, 'email' => 'neu@example.org', 'custom' => '', 'title' => 'Neu', 'cname' => '', 'desc' => '', 'style' => '0'];
+        $form = ['verify' => TestDatabase::PASSWORD, 'email' => 'neu@example.org', 'custom' => '', 'title' => 'Neu', 'cname' => '', 'style' => '0'];
         foreach ([[], ['token' => 'falsch'], ['token' => ['x']]] as $token) {
             $response = $this->browser->post('ucp', $form + $token);
             $this->assertClean($response);
@@ -46,7 +46,6 @@ final class ProfileTest extends WebTestCase
         $this->assertOk($response);
         $this->assertStringContainsString('value="tester@example.org"', $response->body);
         $this->assertStringContainsString('value="Test &amp; Co"', $response->body);
-        $this->assertStringContainsString('Beschreibung &lt;b&gt;fett&lt;/b&gt;</textarea>', $response->body);
         $this->assertStringContainsString('<option value="0" selected>Blau</option>', $response->body);
     }
 
@@ -146,7 +145,7 @@ final class ProfileTest extends WebTestCase
     {
         $other = new Browser($this->server);
         $this->assertSame(302, $other->login(TestDatabase::OTHER_NICK, 'anderes123')->status);
-        $form = ['email' => 'neu@example.org', 'custom' => '', 'title' => 'Geändert', 'cname' => '', 'desc' => '', 'style' => '0'];
+        $form = ['email' => 'neu@example.org', 'custom' => '', 'title' => 'Geändert', 'cname' => '', 'style' => '0'];
         $responses = Browser::atOnce([
             [$this->browser, 'POST', 'ucp', $form + ['verify' => TestDatabase::PASSWORD, 'token' => $this->browser->csrfToken()], []],
             [$other, 'POST', 'ucp', ['email' => 'Neu@example.org'] + $form + ['verify' => 'anderes123', 'token' => $other->csrfToken()], []],

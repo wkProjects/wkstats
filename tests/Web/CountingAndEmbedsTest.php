@@ -112,7 +112,7 @@ final class CountingAndEmbedsTest extends WebTestCase
 
     public function testLoginDuringAccountDeletionDoesNotKeepItsNickname(): void
     {
-        TestDatabase::run("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_desc, u_embed_key) VALUES (90, 'geht', 3, 'gehtweg', 'x', '', 0, '', 'k-geht')");
+        TestDatabase::run("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_embed_key) VALUES (90, 'geht', 3, 'gehtweg', 'x', '', 0, 'k-geht')");
         // What Accounts::delete() does, with the transaction held open while a login of the chat arrives
         $pdo = TestDatabase::pdo();
         $pdo->beginTransaction();
