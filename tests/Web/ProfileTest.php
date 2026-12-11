@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WkStats\Tests\Web;
 
+use WkProjects\WebCore\Auth;
 use WkStats\Accounts;
 use WkStats\Tests\Support\Browser;
 use WkStats\Tests\Support\Response;
@@ -131,6 +132,21 @@ final class ProfileTest extends WebTestCase
         $this->assertStringContainsString('<details open>', $invalid->body, 'section with the error is open');
 
         $this->assertSame($before, TestDatabase::row("SELECT * FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]), 'nothing saved');
+    }
+
+    public function testWrongCurrentPasswordsLockTheAccount(): void
+    {
+        for ($i = 0; $i < Auth::MAX_FAILURES; $i++) {
+            $this->save(['verify' => 'falsch', 'email' => 'neu@example.org']);
+        }
+        $response = $this->save(['verify' => TestDatabase::PASSWORD, 'email' => 'neu@example.org']);
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('Das angegebene Passwort ist falsch.', $response->body);
+        $this->assertSame('tester@example.org', TestDatabase::value("SELECT u_mail FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]));
+
+        $other = new Browser($this->server);
+        $other->login();
+        $this->assertNull($other->cookie('PHPSESSID'), 'login is locked too');
     }
 
     public function testMailAddressOfAnotherAccountIsRejected(): void

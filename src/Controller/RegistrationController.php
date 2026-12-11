@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace WkStats\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
+use WkProjects\WebCore\DuplicateKeyException;
+use WkProjects\WebCore\Mail;
+use WkProjects\WebCore\Password;
 use WkStats\Accounts;
-use WkStats\DuplicateKeyException;
 use WkStats\Embed;
-use WkStats\Mail;
-use WkStats\Password;
 use WkStats\RegistrationForm;
 use WkStats\Webkicks;
 

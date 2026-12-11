@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use WkProjects\WebCore\Database;
+
 /**
  * News on the start page (logged-in users only). They are written by the operator directly in the
  * database (there is no admin interface), so title and text are trusted HTML.

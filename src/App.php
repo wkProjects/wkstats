@@ -8,7 +8,16 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
-use WkStats\Http\Dispatcher;
+use Twig\TwigFilter;
+use WkProjects\WebCore\Auth;
+use WkProjects\WebCore\Database;
+use WkProjects\WebCore\Http\Dispatcher;
+use WkProjects\WebCore\Mail;
+use WkProjects\WebCore\Migrations;
+use WkProjects\WebCore\PasswordReset;
+use WkProjects\WebCore\Session;
+use WkProjects\WebCore\Url;
+use WkProjects\WebCore\View;
 
 /**
  * The services of a request, created once by bootstrap.php and handed to the controllers and commands.
@@ -59,9 +68,31 @@ final class App
         );
     }
 
+    public function auth(): Auth
+    {
+        return new Auth($this->db, table: 'userData', bannedColumn: 'u_banned', sessionColumns: ['u_lastnews']);
+    }
+
+    public function migrations(): Migrations
+    {
+        return new Migrations($this->db, dirname(__DIR__) . '/migrations');
+    }
+
+    public function passwordReset(): PasswordReset
+    {
+        return new PasswordReset($this->db, usersTable: 'userData', requestsTable: 'resetRequests');
+    }
+
     public function view(): View
     {
-        return $this->view ??= new View(dirname(__DIR__) . '/templates', new Layout($this), $this->siteUrl, $this->path(...));
+        return $this->view ??= new View(
+            templateDir: dirname(__DIR__) . '/templates',
+            layout: (new Layout($this))->data(...),
+            siteUrl: $this->siteUrl,
+            path: $this->path(...),
+            cacheDir: sys_get_temp_dir() . '/wkstats-twig',
+            filters: [new TwigFilter('date_de', Format::longDate(...))],
+        );
     }
 
     /** The routes of config/routes.php, loaded once per request. */

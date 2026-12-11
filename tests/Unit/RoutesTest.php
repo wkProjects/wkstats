@@ -12,7 +12,7 @@ use Symfony\Component\Routing\RequestContext;
 use WkStats\Controller\CountController;
 use WkStats\Controller\EmbedController;
 use WkStats\EmbedImage;
-use WkStats\Http\Dispatcher;
+use WkProjects\WebCore\Http\Dispatcher;
 
 /**
  * The routes of config/routes.php. The embed URLs (counting script, text output, graphic) are in chats' announcements

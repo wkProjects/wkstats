@@ -35,9 +35,13 @@ final class PublicPagesTest extends WebTestCase
         $csp = (string)$response->header('Content-Security-Policy');
         $this->assertStringContainsString("script-src 'self';", $csp);
         $this->assertStringContainsString("style-src 'self';", $csp);
+        $this->assertStringContainsString("frame-ancestors 'none';", $csp);
         $this->assertStringNotContainsString('unsafe-inline', $csp);
         $this->assertSame('nosniff', $response->header('X-Content-Type-Options'));
         $this->assertStringNotContainsString('<base', $response->body, 'links are root-relative');
+
+        $countCsp = (string)$this->browser->get('__count.php')->header('Content-Security-Policy');
+        $this->assertStringContainsString('frame-ancestors https://*.webkicks.de;', $countCsp);
     }
 
     public function testMembersOnlyPagesAskForLogin(): void

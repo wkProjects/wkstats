@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace WkStats\Tests\Support;
 
 use PDO;
-use WkStats\Database;
+use WkProjects\WebCore\Database;
 use WkStats\Embed;
-use WkStats\Password;
+use WkProjects\WebCore\Password;
 
 /** Creates the test database from schema.sql and fills it with a small, known data set. */
 final class TestDatabase

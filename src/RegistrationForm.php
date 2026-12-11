@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use WkProjects\WebCore\Mail;
+use WkProjects\WebCore\Password;
+
 /**
  * The registration form (/anmelden): empty (new self()) or the submitted input, checked without the database
  * and without asking Webkicks (fromPost); the controller then checks whether nickname, address and chat are

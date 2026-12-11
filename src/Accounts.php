@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WkStats;
 
+use WkProjects\WebCore\Database;
 use wkprojects\wkapi\ChatName;
 
 /** Lookups on registered chats (table userData). */

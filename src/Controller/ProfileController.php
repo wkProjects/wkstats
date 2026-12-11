@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace WkStats\Controller;
 
 use Symfony\Component\HttpFoundation\Response;
+use WkProjects\WebCore\DuplicateKeyException;
+use WkProjects\WebCore\Password;
 use WkStats\Accounts;
-use WkStats\DuplicateKeyException;
 use WkStats\Layout;
-use WkStats\Password;
 use WkStats\ProfileForm;
 
 use function Symfony\Component\Clock\now;
@@ -31,8 +31,8 @@ final class ProfileController extends Controller
         $account = $this->account();
         $form = ProfileForm::fromPost($this->request->request->all(), $account['u_style']);
         $errors = $form->errors;
-        if (!password_verify($this->post('verify'), $account['u_pass'])) {
-            $errors = ['verify' => 'Das angegebene Passwort ist falsch.'] + $errors;
+        if (!$this->app->auth()->confirm((int) $account['u_id'], $this->post('verify'))) {
+            $errors = ['verify' => 'Das angegebene Passwort ist falsch. Nach mehreren Fehlversuchen sind Login und Änderungen für 15 Minuten gesperrt.'] + $errors;
         } elseif ($form->delete && !isset($errors['del'])) {
             // Deleting needs nothing else from the form
             $this->app->accounts->delete($account['u_id']);
