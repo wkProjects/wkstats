@@ -8,6 +8,15 @@
 
     {% embed '_post.html.twig' %}{% block body %}
         <h3>Tägliche Logins in allen Chats</h3>
+        <div class="chart-months" role="group" aria-label="Angezeigte Monate">
+            {% for month in chart.months %}
+                <label class="chart-month">
+                    <input type="checkbox"{{ month.active ? ' checked' }} data-month="{{ loop.index0 }}">
+                    <span class="chart-swatch" aria-hidden="true"></span>
+                    {{ month.label }}
+                </label>
+            {% endfor %}
+        </div>
         <div class="chart">
             <canvas id="loginChart" role="img" aria-label="Tägliche Logins {{ chart.months|map(m => m.label)|join(', ', ' und ') }}" data-chart="{{ chart|json_encode }}"></canvas>
         </div>

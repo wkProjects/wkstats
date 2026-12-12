@@ -71,14 +71,32 @@ final class PublicPagesTest extends WebTestCase
         $body = $this->browser->get('mediadaten')->body;
         $this->assertSame(1, preg_match('#<canvas id="loginChart"[^>]* data-chart="([^"]+)"#', $body, $m), 'chart data attribute');
         $data = json_decode(html_entity_decode($m[1] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'), true, flags: JSON_THROW_ON_ERROR);
-        // The current month last, the two months before it first
+        // The current month last, the five months before it first
         $current = new \DateTimeImmutable('first day of this month');
+        $expectedMonths = array_map(
+            static fn (int $offset): string => Format::monthName($current->modify("-$offset months")),
+            range(5, 0),
+        );
         $this->assertSame(
-            [Format::monthName($current->modify('-2 months')), Format::monthName($current->modify('-1 month')), Format::monthName($current)],
+            $expectedMonths,
             array_column($data['months'], 'label'),
             'German month names',
         );
-        $cur = $data['months'][2]['data'];
+        $this->assertSame(
+            [false, false, false, true, true, true],
+            array_column($data['months'], 'active'),
+            'only the latest 3 months active by default',
+        );
+        // One checkbox per month in dataset order, only the latest 3 checked by default
+        $this->assertSame(
+            6,
+            preg_match_all('#<label class="chart-month">\s*<input type="checkbox"( checked)? data-month="(\d+)">\s*<span class="chart-swatch" aria-hidden="true"></span>\s*([^<]+?)\s*</label>#', $body, $checkboxes),
+            'month toggle checkboxes',
+        );
+        $this->assertSame(['', '', '', ' checked', ' checked', ' checked'], $checkboxes[1]);
+        $this->assertSame(['0', '1', '2', '3', '4', '5'], $checkboxes[2]);
+        $this->assertSame($expectedMonths, $checkboxes[3]);
+        $cur = $data['months'][5]['data'];
         $this->assertCount(31, $cur);
         // Counted from `logins`: 3 valid logins today (TestDatabase), days after today are empty
         $this->assertSame(3, $cur[(int)date('j') - 1]);
@@ -86,7 +104,7 @@ final class PublicPagesTest extends WebTestCase
             $this->assertNull($cur[(int)date('j')]);
         }
         // Earlier months end with their last day
-        $before = $data['months'][1]['data'];
+        $before = $data['months'][4]['data'];
         $lastDay = (int)$current->modify('-1 month')->format('t');
         $this->assertNotNull($before[$lastDay - 1]);
         if ($lastDay < 31) {

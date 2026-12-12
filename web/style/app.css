@@ -23,7 +23,21 @@ ol.terms ol > li::before { content: counters(term, ".") " "; }
 .featured { width: 468px; margin: 1lh auto 0; }
 .featured-stats { margin: 1lh auto 0; }
 /* Mediadaten: chart area and the per-server tables (replace cellpadding/cellspacing and inline styles) */
+.chart-months { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; margin-top: 1lh; }
+.chart-month { display: inline-flex; align-items: center; gap: 5px; font-weight: normal; }
+.chart-month input { margin: 0; accent-color: var(--chart-color); }
+.chart-swatch { display: inline-block; width: 12px; height: 3px; border-radius: 1px; background: var(--chart-color); }
+/* Colours match web/scripts/mediadaten.js (newest month last) */
+.chart-month:nth-last-child(1) { --chart-color: #2a78d6; }
+.chart-month:nth-last-child(2) { --chart-color: #eb6834; }
+.chart-month:nth-last-child(3) { --chart-color: #a0a0a0; }
+.chart-month:nth-last-child(4) { --chart-color: #3b9a72; }
+.chart-month:nth-last-child(5) { --chart-color: #8b6bbf; }
+.chart-month:nth-last-child(6) { --chart-color: #c79a2b; }
+.chart-month:has(input:not(:checked)) { color: #898989; }
+.chart-month:has(input:not(:checked)) .chart-swatch { opacity: 0.4; }
 .chart { position: relative; width: 100%; height: 260px; margin-top: 1lh; }
+.chart-months + .chart { margin-top: 6px; }
 table.facts_table { width: 100%; border: 0; border-collapse: collapse; }
 table.facts_table td { padding: 3px; }
 table.facts_table td.indent { padding-left: 10px; }

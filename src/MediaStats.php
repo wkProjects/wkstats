@@ -109,25 +109,33 @@ final readonly class MediaStats
     }
 
     /** Months in the chart: the current month and the ones before it. */
-    public const CHART_MONTHS = 3;
+    public const CHART_MONTHS = 6;
+
+    /** Latest months enabled by default; older months can be toggled on via the checkboxes. */
+    public const CHART_DEFAULT_ACTIVE = 3;
 
     /**
      * Logins per day in the last CHART_MONTHS months, oldest first and the current month last, for the chart
      * (Chart.js, web/scripts/mediadaten.js). Days after today and after the end of a month are null, so the
      * line stops there.
      *
-     * @return array{labels: list<int>, months: list<array{label: string, data: list<?int>}>}
+     * @return array{labels: list<int>, months: list<array{label: string, data: list<?int>, active: bool}>}
      */
     public function chart(): array
     {
         $now = now();
         $current = $now->modify('first day of this month')->setTime(0, 0);
         $first = $current->modify('-' . (self::CHART_MONTHS - 1) . ' months');
+        $firstActive = $current->modify('-' . (self::CHART_DEFAULT_ACTIVE - 1) . ' months');
         $perDay = $this->loginsPerDay($first->getTimestamp(), $now->getTimestamp());
         $months = [];
         for ($month = $first; $month <= $current; $month = $month->modify('+1 month')) {
             $lastDay = $month == $current ? (int)$now->format('j') : (int)$month->format('t');
-            $months[] = ['label' => Format::monthName($month), 'data' => self::month($perDay, $month, $lastDay)];
+            $months[] = [
+                'label' => Format::monthName($month),
+                'data' => self::month($perDay, $month, $lastDay),
+                'active' => $month >= $firstActive,
+            ];
         }
         return ['labels' => range(1, 31), 'months' => $months];
     }

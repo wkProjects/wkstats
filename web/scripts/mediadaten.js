@@ -4,13 +4,25 @@
 	var d = JSON.parse(canvas.dataset.chart);
 	var fmt = new Intl.NumberFormat("de-DE");
 	// Oldest month first, the current month last: the newest months get the strongest colours
-	var colors = ["#a0a0a0", "#eb6834", "#2a78d6"].slice(-d.months.length);
-	new Chart(canvas, {
+	var colors = ["#c79a2b", "#8b6bbf", "#3b9a72", "#a0a0a0", "#eb6834", "#2a78d6"].slice(-d.months.length);
+	var checkboxes = document.querySelectorAll(".chart-months input[type='checkbox'][data-month]");
+	var byMonth = {};
+	checkboxes.forEach(function (cb) {
+		byMonth[Number(cb.dataset.month)] = cb;
+	});
+	var chart = new Chart(canvas, {
 		type: "line",
 		data: {
 			labels: d.labels,
 			datasets: d.months.map(function (m, i) {
-				return { label: m.label, data: m.data, borderColor: colors[i], backgroundColor: colors[i] };
+				var cb = byMonth[i];
+				return {
+					label: m.label,
+					data: m.data,
+					borderColor: colors[i],
+					backgroundColor: colors[i],
+					hidden: cb ? !cb.checked : !m.active
+				};
 			})
 		},
 		options: {
@@ -27,7 +39,8 @@
 					grid: { color: "rgba(0,0,0,0.08)" } }
 			},
 			plugins: {
-				legend: { position: "top", align: "end", labels: { boxWidth: 12, boxHeight: 2 } },
+				// Replaced by the checkboxes in templates/media/show.html.twig
+				legend: { display: false },
 				tooltip: {
 					callbacks: {
 						title: function (items) { return "Tag " + items[0].label; },
@@ -36,5 +49,11 @@
 				}
 			}
 		}
+	});
+	checkboxes.forEach(function (cb) {
+		cb.addEventListener("change", function () {
+			chart.setDatasetVisibility(Number(cb.dataset.month), cb.checked);
+			chart.update();
+		});
 	});
 })();
