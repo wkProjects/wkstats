@@ -55,6 +55,8 @@ final class RegistrationTest extends WebTestCase
         $row = TestDatabase::row("SELECT u_server, u_chat, u_mail, u_embed_key <> '' AS has_key FROM userData WHERE u_nick = 'neu'");
         $this->assertSame(['u_server' => 2, 'u_chat' => 'neuerchat', 'u_mail' => 'neu@example.org', 'has_key' => 1], $row);
 
+        $this->assertNotNull(TestDatabase::value("SELECT u_last_login FROM userData WHERE u_nick = 'neu'"));
+
         // Logged in right away; no logins yet, so the welcome notice shows the way to the counting script
         $start = $this->browser->get('/')->body;
         $this->assertStringContainsString('Willkommen neu', $start);

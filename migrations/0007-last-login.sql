@@ -1,0 +1,1 @@
+ALTER TABLE `userData` ADD COLUMN IF NOT EXISTS `u_last_login` TIMESTAMP NULL DEFAULT NULL AFTER `u_registered_at`;

@@ -28,6 +28,27 @@ final class LoginTest extends WebTestCase
         $this->assertStringNotContainsString('Willkommen', $this->browser->get('/')->body);
     }
 
+    public function testOnlySuccessfulLoginsUpdateLastLogin(): void
+    {
+        $params = [TestDatabase::USER_ID];
+        $select = 'SELECT u_last_login FROM userData WHERE u_id = ?';
+        TestDatabase::run('UPDATE userData SET u_last_login = NULL WHERE u_id = ?', $params);
+
+        $this->assertSame(422, $this->browser->login(TestDatabase::NICK, 'falsch')->status);
+        $this->assertNull(TestDatabase::value($select, $params));
+
+        $this->assertSame(302, $this->browser->login()->status);
+        $this->assertNotNull(TestDatabase::value($select, $params));
+
+        $previous = '2020-01-01 00:00:00';
+        TestDatabase::run('UPDATE userData SET u_last_login = ? WHERE u_id = ?', [$previous, TestDatabase::USER_ID]);
+        $this->browser->get('/');
+        $this->assertSame($previous, TestDatabase::value($select, $params));
+        $this->browser->logout();
+        $this->assertSame(302, $this->browser->login()->status);
+        $this->assertGreaterThan($previous, TestDatabase::value($select, $params));
+    }
+
     public function testSessionIsStoredInTheDatabase(): void
     {
         // So logins survive a deployment (a new container) instead of living in its /tmp
