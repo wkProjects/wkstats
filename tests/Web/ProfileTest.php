@@ -72,7 +72,16 @@ final class ProfileTest extends WebTestCase
 
     public function testChangePassword(): void
     {
+        $second = new Browser($this->server);
+        $this->assertSame(302, $second->login()->status);
+        $this->assertOk($second->get('ucp'));
+        $oldId = $this->browser->cookie('PHPSESSID');
+
         $this->assertSame(303, $this->save(['newpass1' => 'neuespasswort', 'newpass2' => 'neuespasswort'])->status);
+        $this->assertNotSame($oldId, $this->browser->cookie('PHPSESSID'));
+        $this->assertOk($this->browser->get('ucp'));
+        $this->assertSame(403, $second->get('ucp')->status);
+
         $this->browser->logout();
         $this->assertSame(302, $this->browser->login(TestDatabase::NICK, 'neuespasswort')->status);
     }
@@ -84,6 +93,21 @@ final class ProfileTest extends WebTestCase
         TestDatabase::pdo()->prepare("UPDATE userData SET u_reset_hash = ?, u_reset_expires = ? WHERE u_id = ?")
             ->execute([hash('sha256', $token), time() + 3600, TestDatabase::USER_ID]);
         return $token;
+    }
+
+    public function testPasswordResetEndsAllSessions(): void
+    {
+        $second = new Browser($this->server);
+        $this->assertSame(302, $second->login()->status);
+        $token = $this->resetLink();
+        $path = "passwort/{$token}";
+        $this->assertSame(422, $this->browser->post($path, ['passwort1' => 'kurz', 'passwort2' => 'kurz'])->status);
+        $this->assertOk($second->get('ucp'));
+
+        $response = $this->browser->post($path, ['passwort1' => 'neuespasswort', 'passwort2' => 'neuespasswort']);
+        $this->assertSame(303, $response->status);
+        $this->assertSame(403, $this->browser->get('ucp')->status);
+        $this->assertSame(403, $second->get('ucp')->status);
     }
 
     public function testChangingThePasswordEndsResetLinks(): void

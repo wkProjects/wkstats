@@ -70,7 +70,7 @@ final class App
 
     public function auth(): Auth
     {
-        return new Auth($this->db, table: 'userData', bannedColumn: 'u_banned', sessionColumns: ['u_lastnews']);
+        return new Auth($this->db, table: 'userData', bannedColumn: 'u_banned', sessionColumns: ['u_lastnews', 'u_password_version']);
     }
 
     public function migrations(): Migrations
@@ -138,8 +138,10 @@ final class App
             return $this->user;
         }
         $id = $this->session?->userId();
-        $row = $id === null ? null : $this->db->one('SELECT `u_nick`, `u_server`, `u_chat`, `u_time`, `u_style`, `u_banned` FROM `userData` WHERE `u_id` = ?', [$id]);
-        if ($id !== null && ($row === null || (int) $row['u_banned'] === 1)) {
+        $row = $id === null ? null : $this->db->one('SELECT `u_password_version`, `u_nick`, `u_server`, `u_chat`, `u_time`, `u_style`, `u_banned` FROM `userData` WHERE `u_id` = ?', [$id]);
+        // Sessions created before versioning and first logins after registration start at zero.
+        if ($id !== null && ($row === null || (int) $row['u_banned'] === 1
+            || (int) $row['u_password_version'] !== (int) $this->session->value('u_password_version'))) {
             $this->session->logout();
             $row = null;
         }

@@ -47,8 +47,21 @@ final class ProfileController extends Controller
         $db = $this->app->db;
         $passwordHash = $form->newPassword === null ? null : Password::hash($form->newPassword);
         $mailChanged = $form->email !== $account['u_mail'];
+        $session = $this->app->session();
+        $version = (int) $session->value('u_password_version');
         try {
-            $db->transaction(function () use ($db, $form, $id, $passwordHash, $mailChanged): void {
+            $saved = $db->transaction(function () use ($db, $form, $id, $passwordHash, $mailChanged, $version): bool {
+                // A concurrent reset or password change wins over this stale form.
+                if ($passwordHash !== null) {
+                    $changed = $db->query(
+                        'UPDATE `userData` SET `u_pass` = ?, `u_password_version` = `u_password_version` + 1,
+                            `u_reset_hash` = NULL, `u_reset_expires` = NULL WHERE `u_id` = ? AND `u_password_version` = ?',
+                        [$passwordHash, $id, $version],
+                    );
+                    if ($changed->rowCount() !== 1) {
+                        return false;
+                    }
+                }
                 $db->query(
                     "UPDATE `userData` SET `u_mail`=?,`u_invisible`=?,`u_style`=?,`u_page`=?,`u_title`=?,`u_name`=? WHERE `u_id`=?",
                     [$form->email, (int)$form->invisible, $form->style, $form->page, $form->title, $form->name, $id],
@@ -57,18 +70,11 @@ final class ProfileController extends Controller
                     $db->query("UPDATE `userData` SET `u_time`=? WHERE `u_id`=?", [now()->getTimestamp(), $id]);
                     $this->app->accounts->anonymizeLogins($id);
                 }
-                if ($mailChanged) {
+                if ($mailChanged && $passwordHash === null) {
                     // A reset link went to the old address, which may be why it is changed: it stops working
                     $db->query("UPDATE `userData` SET `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=?", [$id]);
                 }
-                // The password only if it changes, so saving can't write back the hash read before (a reset may have
-                // replaced it meanwhile). A reset link sent before is for the old password: it stops working.
-                if ($passwordHash !== null) {
-                    $db->query(
-                        "UPDATE `userData` SET `u_pass`=?, `u_reset_hash`=NULL, `u_reset_expires`=NULL WHERE `u_id`=?",
-                        [$passwordHash, $id],
-                    );
-                }
+                return true;
             });
         } catch (DuplicateKeyException $e) {
             if ($e->key !== 'mail') {
@@ -76,6 +82,13 @@ final class ProfileController extends Controller
             }
             // The address belongs to another account. Rolled back: nothing of the form is stored
             return $this->form($form, ['email' => Accounts::TAKEN['mail']], status: 422);
+        }
+        if (!$saved) {
+            $session->logout();
+            return $this->redirectToRoute('start', status: 303);
+        }
+        if ($passwordHash !== null) {
+            $session->login($id, ['u_password_version' => $version + 1, 'u_lastnews' => (int) $session->value('u_lastnews')]);
         }
         return $this->redirectToRoute('member_profile', status: 303, query: 'gespeichert');
     }

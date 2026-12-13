@@ -104,6 +104,7 @@ CREATE TABLE `userData` (
   `u_server` tinyint(1) NOT NULL,
   `u_chat` varchar(20) NOT NULL,
   `u_pass` varchar(255) NOT NULL,
+  `u_password_version` int(10) unsigned NOT NULL DEFAULT 0,
   `u_mail` varchar(100) NOT NULL,
   `u_time` int(11) NOT NULL,
   `u_registered_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -134,7 +135,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0002-index-logins-by-nickname.sql'),
 ('0003-tighten-chat-name-check.sql'),
 ('0004-create-sessions.sql'),
-('0005-drop-user-desc.sql');
+('0005-drop-user-desc.sql'),
+('0006-password-version.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
