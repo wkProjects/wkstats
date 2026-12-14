@@ -70,7 +70,13 @@ final class App
 
     public function auth(): Auth
     {
-        return new Auth($this->db, table: 'userData', bannedColumn: 'u_banned', sessionColumns: ['u_lastnews', 'u_password_version']);
+        return new Auth(
+            $this->db,
+            table: 'userData',
+            bannedColumn: 'u_banned',
+            lastLoginColumn: 'u_last_login',
+            sessionColumns: ['u_lastnews', 'u_password_version'],
+        );
     }
 
     public function migrations(): Migrations
