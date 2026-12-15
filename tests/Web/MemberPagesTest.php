@@ -52,7 +52,7 @@ final class MemberPagesTest extends WebTestCase
 
     public function testEmbedCodesUseTheStoredKey(): void
     {
-        $key = TestDatabase::value("SELECT u_embed_key FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]);
+        $key = TestDatabase::value("SELECT embed_key FROM chats WHERE id = ?", [TestDatabase::CHAT_ID]);
         $body = $this->browser->get('codes')->body;
         $this->assertStringContainsString($this->server->url . "textausgabe/$key/all", $body, 'absolute: the code goes into the chat');
         $this->assertStringContainsString("graphic/{$key}_aqua.png", $body);

@@ -26,31 +26,31 @@ final readonly class Toplist
      *
      * url: the chat's login page; title and name fall back to "serverX / chat". Not escaped (templates escape).
      *
-     * @return list<array{u_id: int, url: string, title: string, name: string, logins: int, avg_daily_logins: float, total_logins: int}>
+     * @return list<array{id: int, url: string, title: string, name: string, logins: int, avg_daily_logins: float, total_logins: int}>
      */
     public function top(int $limit = 10): array
     {
         return Cache::remember("toplist:$limit", self::TTL, function () use ($limit): array {
             $rows = $this->db->all(
-                "SELECT u.u_id, u.u_server, u.u_chat, u.u_page, u.u_title, u.u_name, t.logins
-                 FROM (SELECT l_u_id, COUNT(*) AS logins FROM logins
+                "SELECT c.id, c.server, c.chat, c.page, c.title, c.name, t.logins
+                 FROM (SELECT l_chat_id, COUNT(*) AS logins FROM logins
                        WHERE l_timestamp >= NOW() - INTERVAL " . self::DAYS . " DAY AND l_valid = 1
-                       GROUP BY l_u_id) t
-                 JOIN userData u ON u.u_id = t.l_u_id
-                 WHERE u.u_invisible = 0
+                       GROUP BY l_chat_id) t
+                 JOIN chats c ON c.id = t.l_chat_id
+                 WHERE c.invisible = 0
                  ORDER BY t.logins DESC
                  LIMIT " . (int)$limit
             );
             $entries = [];
             foreach ($rows as $row) {
-                $id = (int)$row['u_id'];
-                $server = (int)$row['u_server'];
-                $chat = (string)$row['u_chat'];
+                $id = (int)$row['id'];
+                $server = (int)$row['server'];
+                $chat = (string)$row['chat'];
                 $entries[$id] = [
-                    'u_id' => $id,
-                    'url' => self::chatLink($server, $chat, (string)$row['u_page']),
-                    'title' => self::label($server, $chat, (string)$row['u_title']),
-                    'name' => self::label($server, $chat, (string)$row['u_name']),
+                    'id' => $id,
+                    'url' => self::chatLink($server, $chat, (string)$row['page']),
+                    'title' => self::label($server, $chat, (string)$row['title']),
+                    'name' => self::label($server, $chat, (string)$row['name']),
                     'logins' => (int)$row['logins'],
                     'avg_daily_logins' => (float)((int)$row['logins'] / self::DAYS),
                     'total_logins' => 0,
@@ -59,12 +59,12 @@ final readonly class Toplist
             if ($entries !== []) {
                 $ids = array_keys($entries);
                 $totals = $this->db->all(
-                    "SELECT l_u_id, COUNT(*) AS total FROM logins WHERE l_valid = 1 AND l_u_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ") GROUP BY l_u_id",
+                    "SELECT l_chat_id, COUNT(*) AS total FROM logins WHERE l_valid = 1 AND l_chat_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ") GROUP BY l_chat_id",
                     $ids
                 );
                 foreach ($totals as $row) {
-                    if (isset($entries[(int)$row['l_u_id']])) {
-                        $entries[(int)$row['l_u_id']]['total_logins'] = (int)$row['total'];
+                    if (isset($entries[(int)$row['l_chat_id']])) {
+                        $entries[(int)$row['l_chat_id']]['total_logins'] = (int)$row['total'];
                     }
                 }
             }

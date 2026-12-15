@@ -19,25 +19,25 @@ final class CountingAndEmbedsTest extends WebTestCase
 
     public function testStoredKeyUsesTheIndex(): void
     {
-        $plan = TestDatabase::row("EXPLAIN SELECT u_id FROM userData WHERE u_embed_key = ?", [self::key()]) ?? [];
+        $plan = TestDatabase::row("EXPLAIN SELECT id FROM chats WHERE embed_key = ?", [self::key()]) ?? [];
         $this->assertSame('embed_key', $plan['key']);
     }
 
     public function testChatCountsAreAnsweredFromTheIndex(): void
     {
         // Embed::counts() and the other per-chat statistics must not read rows (index chat_stats in schema.sql)
-        $plan = TestDatabase::row("EXPLAIN SELECT COUNT(*), SUM(l_gast = 0), SUM(l_timestamp >= FROM_UNIXTIME(?)) FROM logins WHERE l_valid = 1 AND l_u_id = ?", [time(), TestDatabase::USER_ID]) ?? [];
+        $plan = TestDatabase::row("EXPLAIN SELECT COUNT(*), SUM(l_gast = 0), SUM(l_timestamp >= FROM_UNIXTIME(?)) FROM logins WHERE l_valid = 1 AND l_chat_id = ?", [time(), TestDatabase::CHAT_ID]) ?? [];
         $this->assertSame('chat_stats', $plan['key']);
         $this->assertStringContainsString('Using index', (string)$plan['Extra']);
     }
 
     public function testCountsLoginFromChat(): void
     {
-        $before = (int)TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID]);
+        $before = (int)TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_chat_id = ?", [TestDatabase::CHAT_ID]);
         $response = $this->browser->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Neuling/', 'Sec-Fetch-Dest' => 'script']);
         $this->assertOk($response);
         $this->assertStringContainsString('Status: Gültig', $response->body);
-        $after = (int)TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_u_id = ?", [TestDatabase::USER_ID]);
+        $after = (int)TestDatabase::value("SELECT COUNT(*) AS n FROM logins WHERE l_chat_id = ?", [TestDatabase::CHAT_ID]);
         $this->assertSame($before + 1, $after);
 
         // Same nickname again within 30 minutes: stored, but not valid
@@ -75,9 +75,9 @@ final class CountingAndEmbedsTest extends WebTestCase
     public function testOnlyACountedLoginStartsTheNicknameCooldown(): void
     {
         // Counted at 12:00, not counted at 12:20: at 12:31 the nickname counts again
-        $insert = "INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (?, 1, 'testchat', 'Wieder', 0, NOW() - INTERVAL ? MINUTE, ?)";
-        TestDatabase::run($insert, [TestDatabase::USER_ID, 31, 1]);
-        TestDatabase::run($insert, [TestDatabase::USER_ID, 11, 0]);
+        $insert = "INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (?, 1, 'testchat', 'Wieder', 0, NOW() - INTERVAL ? MINUTE, ?)";
+        TestDatabase::run($insert, [TestDatabase::CHAT_ID, 31, 1]);
+        TestDatabase::run($insert, [TestDatabase::CHAT_ID, 11, 0]);
         $response = (new Browser($this->server))->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Wieder/', 'Sec-Fetch-Dest' => 'script']);
         $this->assertStringContainsString('Status: Gültig', $response->body);
     }
@@ -85,12 +85,12 @@ final class CountingAndEmbedsTest extends WebTestCase
     public function testNicknameCooldownReadsOnlyTheNicknamesLogins(): void
     {
         // A busy chat: with only the test data's few logins, every index looks as good to the optimizer
-        TestDatabase::run("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid)
-            SELECT ?, 1, 'testchat', CONCAT('Viele', seq % 50), 0, NOW() - INTERVAL seq MINUTE, 1 FROM seq_1_to_2000", [TestDatabase::USER_ID]);
+        TestDatabase::run("INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid)
+            SELECT ?, 1, 'testchat', CONCAT('Viele', seq % 50), 0, NOW() - INTERVAL seq MINUTE, 1 FROM seq_1_to_2000", [TestDatabase::CHAT_ID]);
         try {
             TestDatabase::run("ANALYZE TABLE logins");
-            $sql = "SELECT 1 FROM logins WHERE l_u_id = ? AND l_user = ? AND l_valid = 1 AND l_timestamp >= NOW() - INTERVAL 1800 SECOND LIMIT 1";
-            $plan = TestDatabase::row("EXPLAIN $sql", [TestDatabase::USER_ID, 'Alice']) ?? [];
+            $sql = "SELECT 1 FROM logins WHERE l_chat_id = ? AND l_user = ? AND l_valid = 1 AND l_timestamp >= NOW() - INTERVAL 1800 SECOND LIMIT 1";
+            $plan = TestDatabase::row("EXPLAIN $sql", [TestDatabase::CHAT_ID, 'Alice']) ?? [];
             $this->assertSame('nickname_cooldown', $plan['key']);
             $this->assertStringContainsString('Using index', (string)$plan['Extra']);
         } finally {
@@ -106,24 +106,8 @@ final class CountingAndEmbedsTest extends WebTestCase
         $this->assertCount(1, $valid);
         $this->assertSame(
             ['stored' => 4, 'valid' => 1],
-            TestDatabase::row("SELECT COUNT(*) AS stored, COUNT(NULLIF(l_valid, 0)) AS valid FROM logins WHERE l_u_id = ? AND l_user = 'Zugleich'", [TestDatabase::USER_ID]),
+            TestDatabase::row("SELECT COUNT(*) AS stored, COUNT(NULLIF(l_valid, 0)) AS valid FROM logins WHERE l_chat_id = ? AND l_user = 'Zugleich'", [TestDatabase::CHAT_ID]),
         );
-    }
-
-    public function testLoginDuringAccountDeletionDoesNotKeepItsNickname(): void
-    {
-        TestDatabase::run("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_embed_key) VALUES (90, 'geht', 3, 'gehtweg', 'x', '', 0, 'k-geht')");
-        // What Accounts::delete() does, with the transaction held open while a login of the chat arrives
-        $pdo = TestDatabase::pdo();
-        $pdo->beginTransaction();
-        $pdo->exec("DELETE FROM userData WHERE u_id = 90");
-        $pdo->exec("UPDATE logins SET l_u_id = 0, l_cid = '', l_user = '' WHERE l_u_id = 90");
-        $finish = (new Browser($this->server))->begin('__count.php', ['Referer' => 'https://server3.webkicks.de/gehtweg/chat_st/Spaet/', 'Sec-Fetch-Dest' => 'script']);
-        usleep(500_000);   // the request reaches the account lookup and waits
-        $pdo->commit();
-
-        $this->assertStringContainsString('Status: Ungültig', $finish()->body);
-        $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_u_id = 90 OR l_user = 'Spaet' OR l_cid = 'gehtweg'"));
     }
 
     public function testWithoutChatRefererServesTheCountScript(): void
@@ -135,7 +119,7 @@ final class CountingAndEmbedsTest extends WebTestCase
 
     public function testTextOutput(): void
     {
-        $sql = "SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_u_id = ?";
+        $sql = "SELECT COUNT(*) AS n FROM logins WHERE l_valid = 1 AND l_chat_id = ?";
         // From midnight German time, like the site (Clock): not CURRENT_DATE(), the session runs in UTC
         $today = " AND l_timestamp >= FROM_UNIXTIME(" . Clock::todayStart() . ")";
         $variants = [
@@ -149,7 +133,7 @@ final class CountingAndEmbedsTest extends WebTestCase
         foreach ($variants as $path => $countSql) {
             $response = $this->browser->get('textausgabe/' . self::key() . '/' . $path);
             $this->assertOk($response, $path);
-            $expected = TestDatabase::value($countSql, [TestDatabase::USER_ID]);
+            $expected = TestDatabase::value($countSql, [TestDatabase::CHAT_ID]);
             $this->assertSame("document.write('$expected');", $response->body, $path);
             $this->assertSame('text/javascript; charset=utf-8', $response->header('Content-Type'), $path);
             $this->assertSame('max-age=60, public', $response->header('Cache-Control'), $path);

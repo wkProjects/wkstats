@@ -30,7 +30,7 @@ final readonly class MediaStats
     public const TOTALS_TTL = 3600;
 
     /**
-     * One column per server, the total first. "chats" are the accounts that exist now; the per-chat averages
+     * One column per server, the total first. "chats" are the chats that exist now; the per-chat averages
      * use only their logins (logins of deleted chats are anonymised and belong to no chat any more).
      * Shares in percent (one decimal), averages rounded.
      *
@@ -63,7 +63,7 @@ final readonly class MediaStats
     }
 
     /**
-     * Valid logins and accounts per server (Webkicks::SERVERS; other servers are ignored), index 0 is the sum.
+     * Valid logins and chats per server (Webkicks::SERVERS; other servers are ignored), index 0 is the sum.
      * The logins query reads only the index
      * idx_logins_server (schema.sql).
      *
@@ -75,7 +75,7 @@ final readonly class MediaStats
         foreach ([0, ...Webkicks::SERVERS] as $column) {
             $sums[$column] = ['chats' => 0, 'logins' => 0, 'regs' => 0, 'guests' => 0, 'chatRegs' => 0, 'chatGuests' => 0];
         }
-        $logins = $this->db->all("SELECT `l_server`, `l_gast`, COUNT(*) AS total, SUM(`l_u_id` <> 0) AS of_accounts
+        $logins = $this->db->all("SELECT `l_server`, `l_gast`, COUNT(*) AS total, SUM(`l_chat_id` <> 0) AS of_chats
             FROM `logins` WHERE `l_valid` = 1 GROUP BY `l_server`, `l_gast`");
         foreach ($logins as $row) {
             $server = (int)$row['l_server'];
@@ -83,21 +83,21 @@ final readonly class MediaStats
                 continue;
             }
             $total = (int)$row['total'];
-            $ofAccounts = (int)$row['of_accounts'];   // SUM() is a string
+            $ofChats = (int)$row['of_chats'];   // SUM() is a string
             $guest = (int)$row['l_gast'] === 1;   // l_gast is a VARCHAR
             foreach ([$server, 0] as $column) {
                 $sums[$column]['logins'] += $total;
                 if ($guest) {
                     $sums[$column]['guests'] += $total;
-                    $sums[$column]['chatGuests'] += $ofAccounts;
+                    $sums[$column]['chatGuests'] += $ofChats;
                 } else {
                     $sums[$column]['regs'] += $total;
-                    $sums[$column]['chatRegs'] += $ofAccounts;
+                    $sums[$column]['chatRegs'] += $ofChats;
                 }
             }
         }
-        foreach ($this->db->all("SELECT `u_server`, COUNT(*) AS chats FROM `userData` GROUP BY `u_server`") as $row) {
-            $server = (int)$row['u_server'];
+        foreach ($this->db->all("SELECT `server`, COUNT(*) AS chats FROM `chats` GROUP BY `server`") as $row) {
+            $server = (int)$row['server'];
             if ($server === 0 || !isset($sums[$server])) {
                 continue;
             }
@@ -178,12 +178,12 @@ final readonly class MediaStats
 
     /**
      * Roughly how many chats have registered since 2009, rounded down to tens (for "über N"). The highest
-     * account ID: IDs are never reused, so it counts deleted chats too. Not exact (an ID can be skipped,
-     * the newest accounts may be deleted), hence rounded and shown separately from the table.
+     * chat ID: IDs are never reused, so it counts deleted chats too. Not exact (an ID can be skipped,
+     * the newest chats may be deleted), hence rounded and shown separately from the table.
      */
     public function registeredEver(): int
     {
-        $max = (int)$this->db->value("SELECT MAX(`u_id`) FROM `userData`");
+        $max = (int)$this->db->value("SELECT MAX(`id`) FROM `chats`");
         return $max >= 10 ? intdiv($max, 10) * 10 : $max;
     }
 

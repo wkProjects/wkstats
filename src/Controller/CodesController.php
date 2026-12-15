@@ -13,7 +13,7 @@ final class CodesController extends Controller
     public function show(): Response
     {
         return $this->page('members/codes.html.twig', [
-            'key' => (string)$this->app->embed->keyOf($this->app->member()['id']),
+            'key' => (string)$this->app->embed->keyOf($this->app->memberChat()['id']),
             'colours' => array_map(fn (array $colour): string => $colour[2], EmbedImage::COLOURS),   // URL value => label
         ]);
     }

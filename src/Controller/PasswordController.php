@@ -10,7 +10,7 @@ use WkProjects\WebCore\Password;
 /**
  * Password reset in two steps:
  *  1. /passwort          – request a link by nickname or e-mail address. The request only goes into the
- *                          `resetRequests` queue; cron:password-resets looks up the account and sends
+ *                          `reset_requests` queue; cron:password-resets looks up the account and sends
  *                          the mail. So the page does the same work whether an account exists or not.
  *  2. /passwort/{token}  – set a new password via the link from the mail.
  * Only the SHA-256 hash of the token is stored; the link is valid for one hour and works once.
@@ -62,15 +62,7 @@ final class PasswordController extends Controller
         if ($problem !== null) {
             return $this->resetPage($token, $account, $problem);
         }
-        // Commit session revocation together with consumption of the single-use link.
-        $saved = $this->app->db->transaction(static function ($db) use ($reset, $token, $account, $pass1): bool {
-            if (!$reset->resetPassword($token, $account['id'], $pass1)) {
-                return false;
-            }
-            $db->query('UPDATE `userData` SET `u_password_version` = `u_password_version` + 1 WHERE `u_id` = ?', [$account['id']]);
-            return true;
-        });
-        if (!$saved) {
+        if (!$reset->resetPassword($token, $account['id'], $pass1)) {
             return $this->invalidLink();
         }
         return $this->redirectToRoute('password', status: 303, query: 'gespeichert');

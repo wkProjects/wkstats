@@ -25,16 +25,16 @@ final class StatsController extends Controller
 
     public function overview(): Response
     {
-        $user = $this->app->member();
+        $chat = $this->app->memberChat();
         $stats = $this->app->chatStats;
         $size = $this->toplistSize();
-        $since = $user['since'];
-        $counts = $stats->summary($user['id']);
+        $since = $chat['since'];
+        $counts = $stats->summary($chat['id']);
         $columns = [
             'total' => ['label' => 'Insgesamt', 'counts' => $counts['total'],
-                'top' => self::withPercent($stats->topUsers($user['id'], $size, $since), $counts['total']['all'])],
+                'top' => self::withPercent($stats->topUsers($chat['id'], $size, $since), $counts['total']['all'])],
             'today' => ['label' => 'Heute', 'counts' => $counts['today'],
-                'top' => self::withPercent($stats->topUsers($user['id'], $size, max($since, Clock::todayStart())), $counts['today']['all'])],
+                'top' => self::withPercent($stats->topUsers($chat['id'], $size, max($since, Clock::todayStart())), $counts['today']['all'])],
         ];
 
         return $this->page('members/stats.html.twig', [
@@ -46,7 +46,7 @@ final class StatsController extends Controller
 
     public function detail(): Response
     {
-        $user = $this->app->member();
+        $chat = $this->app->memberChat();
         $stats = $this->app->chatStats;
         $size = $this->toplistSize();
         $now = now();
@@ -72,12 +72,12 @@ final class StatsController extends Controller
         }
 
         // The end minute counts completely (bis=12:30 includes 12:30:59); logins from before a reset don't count
-        $start = max($from->getTimestamp(), $user['since']);
+        $start = max($from->getTimestamp(), $chat['since']);
         $end = $to->getTimestamp() + 60;
-        $counts = $stats->counts($user['id'], $start, $end);
+        $counts = $stats->counts($chat['id'], $start, $end);
         return $this->page('members/stats_detail.html.twig', [
             'counts' => $counts,
-            'top' => self::withPercent($stats->topUsers($user['id'], $size, $start, $end), $counts['all']),
+            'top' => self::withPercent($stats->topUsers($chat['id'], $size, $start, $end), $counts['all']),
         ] + $vars);
     }
 

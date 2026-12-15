@@ -5,13 +5,13 @@ Facts about Webkicks that the code relies on but can't show.
 ## Chat names and capitalisation
 
 A chat name has 3 to 20 characters: letters, digits, `-` and `_`, starting and ending with a letter or digit
-(`ChatName` of wkAPI, which wkqb-web uses too). The CHECK constraint `chat_name` on `userData.u_chat` enforces it
+(`ChatName` of wkAPI, which wkqb-web uses too). The CHECK constraint `chat_name` on `chats.chat` enforces it
 in lower case.
 
 A chat exists in one capitalisation only: there can't be a `Kaffee` and a `kaffee` on the same server. Webkicks
 creates chats in lower case, so the lower-case name is the canonical one. The unique key
-`chat` on `userData (u_server, u_chat)` compares names without case (collation `utf8mb4_general_ci`), so there is
-one account per chat whatever the case.
+`chat` on `chats (server, chat)` compares names without case (collation `utf8mb4_general_ci`), so there is
+one row per chat whatever the case.
 
 Whether an address in another case works depends on the trailing slash. For the chat `kaffee`:
 

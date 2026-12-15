@@ -6,6 +6,7 @@ namespace WkStats;
 
 use WkProjects\WebCore\Mail;
 use WkProjects\WebCore\Password;
+use WkProjects\WebCore\Users;
 
 /**
  * The registration form (/anmelden): empty (new self()) or the submitted input, checked without the database
@@ -14,9 +15,6 @@ use WkProjects\WebCore\Password;
  */
 final class RegistrationForm
 {
-    /** Maximum length, as in the database (u_nick) */
-    public const MAX_NICK = 20;
-
     /**
      * @param ?string $chat chat name (CID) from the name or the chat's address, or null if it isn't a valid one
      * @param string $chatInput as entered, to show it again
@@ -40,11 +38,12 @@ final class RegistrationForm
         $in = fn (string $key): string => is_string($post[$key] ?? null) ? $post[$key] : '';
         $errors = [];
 
-        $nick = $in('nickname');
-        if (trim($nick) === '') {
+        $nick = Users::normalizeNick($in('nickname'));
+        $problem = Users::nickProblem($nick);
+        if ($problem === 'empty') {
             $errors['nickname'] = 'Bitte gib einen Nicknamen ein.';
-        } elseif (mb_strlen($nick) > self::MAX_NICK) {
-            $errors['nickname'] = 'Der Nickname darf höchstens ' . self::MAX_NICK . ' Zeichen lang sein.';
+        } elseif ($problem === 'too_long') {
+            $errors['nickname'] = 'Der Nickname darf höchstens ' . Users::MAX_NICK . ' Zeichen lang sein.';
         }
 
         $server = $in('chatserver');

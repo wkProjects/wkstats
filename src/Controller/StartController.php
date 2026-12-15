@@ -22,8 +22,8 @@ final class StartController extends Controller
 
         $news = new News($this->app->db);
         $latest = $news->latest(self::NEWS_COUNT);
-        // u_lastnews as it was at login: the notice stays for the whole session
-        $hasNewNews = $latest !== [] && $latest[0]['id'] > (int)$this->app->session()->value('u_lastnews');
+        // last_news as it was at login: the notice stays for the whole session
+        $hasNewNews = $latest !== [] && $latest[0]['id'] > (int)$this->app->session()->value('last_news');
         if ($latest !== []) {
             $news->markRead($user['id'], $latest[0]['id']);
         }

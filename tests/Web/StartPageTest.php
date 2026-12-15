@@ -36,11 +36,11 @@ final class StartPageTest extends WebTestCase
 
     public function testNewNewsNoticeUntilNextLogin(): void
     {
-        TestDatabase::pdo()->prepare("UPDATE userData SET u_lastnews = 0 WHERE u_id = ?")->execute([TestDatabase::USER_ID]);
+        TestDatabase::pdo()->prepare("UPDATE users SET last_news = 0 WHERE id = ?")->execute([TestDatabase::USER_ID]);
         $this->browser->login();
         $this->assertStringContainsString('Neue News', $this->browser->get('/')->body);
         $newest = (int)TestDatabase::value("SELECT MAX(n_id) AS id FROM news");
-        $this->assertSame($newest, (int)TestDatabase::value("SELECT u_lastnews FROM userData WHERE u_id = ?", [TestDatabase::USER_ID]), 'marked as read');
+        $this->assertSame($newest, (int)TestDatabase::value("SELECT last_news FROM users WHERE id = ?", [TestDatabase::USER_ID]), 'marked as read');
         // Still shown during this session, gone after logging in again
         $this->assertStringContainsString('Neue News', $this->browser->get('/')->body);
         $this->browser->logout();

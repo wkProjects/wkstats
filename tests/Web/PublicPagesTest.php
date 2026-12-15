@@ -128,21 +128,21 @@ final class PublicPagesTest extends WebTestCase
 
     public function testMediadatenRegisteredEver(): void
     {
-        // The highest account ID, rounded down to tens; deleted accounts (gaps) still count
+        // The highest chat ID, rounded down to tens; deleted chats (gaps) still count
         $pdo = TestDatabase::pdo();
-        $pdo->exec("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_embed_key) VALUES (747, 'hoch', 3, 'hochchat', 'x', '', 0, 'k-hoch')");
-        $pdo->exec("DELETE FROM userData WHERE u_id = 747");
-        $pdo->exec("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_embed_key) VALUES (746, 'hoch2', 3, 'hochchat2', 'x', '', 0, 'k-hoch2')");
+        $pdo->exec("INSERT INTO chats (id, master_id, server, chat, counting_since, embed_key) VALUES (747, 1, 3, 'hochchat', 0, 'k-hoch')");
+        $pdo->exec("DELETE FROM chats WHERE id = 747");
+        $pdo->exec("INSERT INTO chats (id, master_id, server, chat, counting_since, embed_key) VALUES (746, 1, 3, 'hochchat2', 0, 'k-hoch2')");
         try {
             $this->assertStringContainsString('Seit 2009 haben sich insgesamt über <strong>740</strong> Chats', $this->browser->get('mediadaten')->body);
         } finally {
-            $pdo->exec("DELETE FROM userData WHERE u_id = 746");
+            $pdo->exec("DELETE FROM chats WHERE id = 746");
         }
     }
 
     public function testMediadatenTotalsAreCountedFromTheIndex(): void
     {
-        $plan = TestDatabase::row("EXPLAIN SELECT l_server, l_gast, COUNT(*), SUM(l_u_id <> 0) FROM logins WHERE l_valid = 1 GROUP BY l_server, l_gast") ?? [];
+        $plan = TestDatabase::row("EXPLAIN SELECT l_server, l_gast, COUNT(*), SUM(l_chat_id <> 0) FROM logins WHERE l_valid = 1 GROUP BY l_server, l_gast") ?? [];
         $this->assertSame('idx_logins_server', $plan['key']);
         $this->assertStringContainsString('Using index', (string)$plan['Extra']);
     }

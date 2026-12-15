@@ -24,8 +24,8 @@ final readonly class News
     public function latest(int $limit): array
     {
         $rows = $this->db->all(
-            "SELECT n.`n_id`, n.`n_title`, n.`n_content`, n.`n_time`, u.`u_nick`
-             FROM `news` n LEFT JOIN `userData` u ON u.`u_id` = n.`n_author`
+            "SELECT n.`n_id`, n.`n_title`, n.`n_content`, n.`n_time`, u.`nick`
+             FROM `news` n LEFT JOIN `users` u ON u.`id` = n.`n_author`
              ORDER BY n.`n_id` DESC LIMIT " . max(1, $limit)
         );
         return array_map(fn (array $row): array => [
@@ -33,14 +33,14 @@ final readonly class News
             'title' => $row['n_title'],
             'content' => self::format($row['n_content']),
             'time' => $row['n_time'],
-            'author' => $row['u_nick'],   // null if the author's account is gone
+            'author' => $row['nick'],   // null if the author's account is gone
         ], $rows);
     }
 
     /** Remember that the user has seen all news up to $newestId (for the "Neue News" notice at the next login). */
     public function markRead(int $userId, int $newestId): void
     {
-        $this->db->query("UPDATE `userData` SET `u_lastnews`=? WHERE `u_id`=?", [$newestId, $userId]);
+        $this->db->query("UPDATE `users` SET `last_news`=? WHERE `id`=?", [$newestId, $userId]);
     }
 
     /** Line breaks, smileys (as emojis) and [url=...]/[burl=...] links (new window) in trusted HTML. */

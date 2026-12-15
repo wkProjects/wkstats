@@ -21,7 +21,7 @@ function insertLogins(Database $db, array &$rows): void
     if ($rows === []) {
         return;
     }
-    $sql = "INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES "
+    $sql = "INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES "
         . implode(',', array_fill(0, count($rows), '(?,?,?,?,?,FROM_UNIXTIME(?),?)'));
     $db->query($sql, array_merge(...$rows));
     $rows = [];
@@ -31,7 +31,7 @@ function insertLogins(Database $db, array &$rows): void
 $app = require __DIR__ . '/../bootstrap.php';
 
 if (getenv('IS_DDEV_PROJECT') !== 'true') {
-    fwrite(STDERR, "Nur in DDEV: dieses Script löscht die Tabellen userData, logins, news und cotd.\n");
+    fwrite(STDERR, "Nur in DDEV: dieses Script löscht alle aktuellen Konten, Chats, Sitzungen, Logins, News und Reset-Anfragen.\n");
     exit(1);
 }
 
@@ -41,7 +41,7 @@ const DAYS = 120;   // logins reach back this far (more than Toplist::DAYS and t
 
 mt_srand(20261122);   // same data on every run
 $db = $app->db;
-foreach (['logins', 'userData', 'news', 'cotd', 'resetRequests'] as $table) {
+foreach (['logins', 'user_chats', 'chats', 'users', 'news', 'cotd', 'reset_requests', 'sessions'] as $table) {
     $db->query("TRUNCATE TABLE `$table`");
 }
 
@@ -58,13 +58,21 @@ for ($i = 1; $i <= 14; $i++) {
     $chats[] = ["chatter$i", 1 + $i % 4, "chat$i", $i % 3 ? "Chat Nummer $i" : '', '', '', 0, max(1, 25 - $i)];
 }
 
-$insertUser = "INSERT INTO userData (u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_title, u_name, u_page, u_invisible, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+// Use separate ID ranges so a chat lookup by user ID is visible during development.
+$db->query('ALTER TABLE chats AUTO_INCREMENT = 101');
+$insertUser = 'INSERT INTO users (nick, password, mail) VALUES (?, ?, ?)';
+$insertChat = 'INSERT INTO chats (master_id, server, chat, counting_since, title, name, page, invisible, embed_key) VALUES (?,?,?,?,?,?,?,?,?)';
 $hash = Password::hash(LOGIN_PASSWORD);
 $start = time() - DAYS * 86400;
 $ids = [];
 foreach ($chats as [$nick, $server, $chat, $title, $name, $page, $hidden, $perDay]) {
-    $db->query($insertUser, [$nick, $server, $chat, $hash, "$nick@example.org", $start, $title, $name, $page, $hidden, Embed::key()]);
-    $ids[] = [$db->insertId(), $server, $chat, $perDay];
+    $db->query($insertUser, [$nick, $hash, "$nick@example.org"]);
+    $userId = $db->insertId();
+    $author ??= $userId;
+    $db->query($insertChat, [$userId, $server, $chat, $start, $title, $name, $page, $hidden, Embed::key()]);
+    $chatId = $db->insertId();
+    $db->query('INSERT INTO user_chats (user_id, chat_id) VALUES (?, ?)', [$userId, $chatId]);
+    $ids[] = [$chatId, $server, $chat, $perDay];
 }
 
 // Logins: per chat and day around its activity, ~20 % guests, a few anonymous (Do Not Track) and invalid ones
@@ -90,11 +98,10 @@ foreach ($ids as [$id, $server, $chat, $perDay]) {
 }
 insertLogins($db, $rows);
 
-$author = $ids[0][0];
 $insertNews = "INSERT INTO news (n_author, n_time, n_title, n_content) VALUES (?,?,?,?)";
 $db->query($insertNews, [$author, $now - 20 * 86400, 'Willkommen', "Das hier sind Testdaten :-)\nMehr unter [url=https://example.org]example.org[/url]."]);
 $db->query($insertNews, [$author, $now - 2 * 86400, 'Neue Topliste', "Die Topliste ist jetzt schneller ;-)\nZweite Zeile."]);
-$db->query("INSERT INTO cotd (c_u_id, c_time) VALUES (?, ?)", [$ids[1][0], $now - 86400]);
+$db->query("INSERT INTO cotd (c_chat_id, c_time) VALUES (?, ?)", [$ids[1][0], $now - 86400]);
 
 $logins = (int)$db->value("SELECT COUNT(*) FROM logins");
 echo count($chats) . " Chats, $logins Logins.\n";

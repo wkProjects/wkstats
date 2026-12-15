@@ -18,8 +18,8 @@
             </ul>
             <p class="gap"><strong>Zweck:</strong> Statistiken für den Betreiber des Chats, z. B. wie viele Logins es gibt und welche registrierten Benutzer am häufigsten einloggen.</p>
             <p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist das Interesse der Chat-Betreiber, die Nutzung ihres Chats auszuwerten, und unser Interesse, ihnen diese Auswertung anzubieten. Wir verarbeiten dafür nur den Benutzernamen im Chat, keine IP-Adressen, und respektieren Do-Not-Track und Global Privacy Control.</p>
-            <p><strong>Wer die Daten sieht:</strong> Benutzernamen sieht nur das Konto, das für diesen Chat angemeldet ist. Öffentlich (Topliste, Mediadaten, eingebundene Grafiken und Texte) erscheinen nur Anzahlen, keine Namen.</p>
-            <p><strong>Speicherdauer:</strong> Solange das Konto für den Chat besteht. Wird das Konto gelöscht oder die Statistik zurückgesetzt, werden die Logins anonymisiert: Es bleiben nur Server, Status und Zeitpunkt für die Gesamtstatistik übrig.</p>
+            <p><strong>Wer die Daten sieht:</strong> Benutzernamen sehen nur die Verwalter des jeweiligen Chats. Öffentlich (Topliste, Mediadaten, eingebundene Grafiken und Texte) erscheinen nur Anzahlen, keine Namen.</p>
+            <p><strong>Speicherdauer:</strong> Die Logins werden anonymisiert, sobald die Statistik zurückgesetzt oder der Chat bei wkstats.de gelöscht wird. Für die Gesamtstatistik bleiben Server, Status und Zeitpunkt erhalten. Wenn ein Verwalter sein Konto löscht und andere den Chat weiter verwalten, bleibt die Statistik bestehen.</p>
     {% endblock %}{% endembed %}
 
     {% embed '_post.html.twig' %}{% block body %}
@@ -36,7 +36,7 @@
             </ul>
             <p class="gap"><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO, die Daten sind für die Nutzung von wkstats.de erforderlich. Die Angabe einer E-Mail-Adresse ist freiwillig; ohne sie könnt ihr ein vergessenes Passwort nicht selbst zurücksetzen.</p>
             <p><strong>Öffentlich sichtbar:</strong> Sofern ihr es im UCP nicht abschaltet, erscheint euer Chat mit Server, Chatname, Titel, Name, Link und Anzahl der Logins in der Topliste und kann als Chat der Woche (nur für eingeloggte Nutzer sichtbar) ausgewählt werden.</p>
-            <p><strong>Speicherdauer:</strong> Bis zur Löschung des Kontos. Konten, deren Chat bei Webkicks nicht mehr existiert oder gesperrt ist, werden automatisch gelöscht.</p>
+            <p><strong>Speicherdauer:</strong> Bis zur Löschung des Kontos. Entfernen wir einen gelöschten oder gesperrten Webkicks-Chat, löschen wir auch die zugehörigen Konten, die keinen weiteren Chat verwalten.</p>
     {% endblock %}{% endembed %}
 
     {% embed '_post.html.twig' %}{% block body %}

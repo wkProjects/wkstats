@@ -104,17 +104,18 @@ final class Browser
     }
 
     /**
-     * Sends a GET and returns at once, while the server works on it: the test can do something meanwhile
+     * Sends a request and returns at once, while the server works on it: the test can do something meanwhile
      * (e.g. hold a lock the request waits for). Call the returned function for the response.
      *
      * @param array<string, string> $headers
+     * @param array<string, mixed>|null $post null for GET
      * @return \Closure(): Response
      */
-    public function begin(string $path, array $headers = []): \Closure
+    public function begin(string $path, array $headers = [], ?array $post = null): \Closure
     {
         $multi = curl_multi_init();
         $responseHeaders = [];
-        $ch = $this->handle('GET', $path, null, $headers, $responseHeaders);
+        $ch = $this->handle($post === null ? 'GET' : 'POST', $path, $post === null ? null : http_build_query($post), $headers, $responseHeaders);
         curl_multi_add_handle($multi, $ch);
         // Until the request is sent: curl_multi_exec only does what can be done without waiting
         $deadline = microtime(true) + 5;

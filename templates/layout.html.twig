@@ -1,5 +1,6 @@
 {#- Page frame for all migrated pages; replaces _header/_sidebar/_footer.inc.php. Data: layout (see src/Layout.php). -#}
 {%- set user = layout.user -%}
+{%- set chat = layout.chat -%}
 {%- set nav = user
     ? [
         {href: '/news', label: 'Start', title: 'Zurück zur Startseite'},
@@ -60,7 +61,7 @@
 </div>
 {% endif %}
 
-{% if user and not layout.hasLogins %}
+{% if chat and not layout.hasLogins %}
 <div id="no_login_counted">
     <div class="warning">
         <div class="warning_content">
@@ -82,8 +83,9 @@
         {% set stats = layout.stats %}
         <h3>Willkommen {{ user.nick }}:</h3>
         <table>
-            <tr><td>Dein Chat:</td><td>server{{ user.server }} / {{ user.chat }}</td></tr>
-            <tr><td>Loginzählung seit:</td><td>{{ user.since|date('d.m.Y') }}</td></tr>
+            {% if chat %}
+            <tr><td>Dein Chat:</td><td>server{{ chat.server }} / {{ chat.chat }}</td></tr>
+            <tr><td>Loginzählung seit:</td><td>{{ chat.since|date('d.m.Y') }}</td></tr>
             <tr><td>Logins in diesem Chat:</td><td>{{ stats.total.all }}</td></tr>
             {% if stats.total.all > 0 %}
                 <tr><td class="indent">Davon registriert:</td><td>{{ stats.total.regs }} <small>({{ stats.total.regsPct }}%)</small></td></tr>
@@ -97,6 +99,9 @@
                 <tr><td>&nbsp;</td><td>&nbsp;</td></tr>
             {% endif %}
             <tr><td>&raquo; <a href="{{ path('member_profile') }}">Daten ändern</a></td><td>&nbsp;</td></tr>
+            {% else %}
+            <tr><td>Deinem Konto ist kein Chat zugeordnet.</td></tr>
+            {% endif %}
             <tr><td>&raquo; <form method="post" action="{{ path('logout') }}" class="inline-form"><button type="submit" class="link-button">Ausloggen</button></form></td><td>&nbsp;</td></tr>
         </table>
     {% else %}

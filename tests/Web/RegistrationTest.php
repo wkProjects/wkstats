@@ -35,7 +35,7 @@ final class RegistrationTest extends WebTestCase
         $this->assertClean($response);
         $this->assertSame(422, $response->status);
         $this->assertStringContainsString($message, $response->body);
-        $this->assertNull(TestDatabase::row("SELECT u_id FROM userData WHERE u_nick = 'neu'"), 'no account created');
+        $this->assertNull(TestDatabase::row("SELECT id FROM users WHERE nick = 'neu'"), 'no account created');
     }
 
     public function testForm(): void
@@ -47,19 +47,21 @@ final class RegistrationTest extends WebTestCase
 
     public function testRegisterLogsIn(): void
     {
-        $response = $this->register(['chatserver' => '2', 'chatname' => 'https://server2.webkicks.de/neuerchat/', 'email' => 'neu@example.org']);
+        $response = $this->register(['nickname' => " \tneu\n", 'chatserver' => '2', 'chatname' => 'https://server2.webkicks.de/neuerchat/', 'email' => 'neu@example.org']);
         $this->assertClean($response);
         $this->assertSame(303, $response->status);
         $this->assertSame('/', $response->header('Location'));
 
-        $row = TestDatabase::row("SELECT u_server, u_chat, u_mail, u_embed_key <> '' AS has_key FROM userData WHERE u_nick = 'neu'");
-        $this->assertSame(['u_server' => 2, 'u_chat' => 'neuerchat', 'u_mail' => 'neu@example.org', 'has_key' => 1], $row);
+        $row = TestDatabase::row("SELECT server, chat, mail, embed_key <> '' AS has_key FROM users u JOIN user_chats uc ON u.id = uc.user_id JOIN chats c ON c.id = uc.chat_id AND c.master_id = u.id WHERE nick = 'neu'");
+        $this->assertSame(['server' => 2, 'chat' => 'neuerchat', 'mail' => 'neu@example.org', 'has_key' => 1], $row);
 
-        $this->assertNotNull(TestDatabase::value("SELECT u_last_login FROM userData WHERE u_nick = 'neu'"));
+        $this->assertNotNull(TestDatabase::value("SELECT last_login FROM users WHERE nick = 'neu'"));
+        $this->assertSame(['user_id' => 3, 'chat_id' => 103], TestDatabase::row('SELECT user_id, chat_id FROM user_chats WHERE user_id = 3'));
 
         // Logged in right away; no logins yet, so the welcome notice shows the way to the counting script
         $start = $this->browser->get('/')->body;
         $this->assertStringContainsString('Willkommen neu', $start);
+        $this->assertStringContainsString('server2 / neuerchat', $start);
         $this->assertStringContainsString('Herzlich willkommen', $start);
         $this->assertStringContainsString('Du bist schon eingeloggt!', $this->browser->get('anmelden')->body);
     }
@@ -113,7 +115,9 @@ final class RegistrationTest extends WebTestCase
                 }
             }
         }
-        $this->assertSame(3, TestDatabase::value("SELECT COUNT(*) FROM userData WHERE u_nick IN ('erster', 'zweiter', 'gleich', 'mail1', 'mail2')"));
+        $this->assertSame(5, TestDatabase::value('SELECT COUNT(*) FROM chats'));
+        $this->assertSame(5, TestDatabase::value('SELECT COUNT(*) FROM user_chats'));
+        $this->assertSame(3, TestDatabase::value("SELECT COUNT(*) FROM users WHERE nick IN ('erster', 'zweiter', 'gleich', 'mail1', 'mail2')"));
     }
 
     public function testAnyNumberOfAccountsWithoutAddress(): void
@@ -122,20 +126,20 @@ final class RegistrationTest extends WebTestCase
         $this->assertSame(303, (new Browser($this->server))->post('anmelden', [
             'nickname' => 'nochwer', 'chatserver' => '1', 'chatname' => 'nochein', 'email' => '', 'passwort1' => 'geheim1234', 'passwort2' => 'geheim1234', 'agb' => 'ack',
         ])->status);
-        $this->assertSame(3, TestDatabase::value("SELECT COUNT(*) FROM userData WHERE u_mail = ''"));
+        $this->assertSame(3, TestDatabase::value("SELECT COUNT(*) FROM users WHERE mail = ''"));
     }
 
     public function testChatNameIsStoredInLowerCase(): void
     {
         // Webkicks answers https://server1.webkicks.de/NeuerChat (no slash) with 404: asked in lower case, it exists
         $this->assertSame(303, $this->register(['chatname' => 'https://server1.webkicks.de/NeuerChat/'])->status);
-        $row = TestDatabase::row("SELECT u_chat, u_embed_key FROM userData WHERE u_nick = 'neu'");
+        $row = TestDatabase::row("SELECT chat, embed_key FROM users u JOIN user_chats uc ON u.id = uc.user_id JOIN chats c ON c.id = uc.chat_id AND c.master_id = u.id WHERE nick = 'neu'");
         $this->assertNotNull($row);
-        $this->assertSame('neuerchat', $row['u_chat']);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $row['u_embed_key']);
-        $this->assertNotSame(md5('neu%1%neuerchat'), $row['u_embed_key']);
-        $this->assertStringContainsString('textausgabe/' . $row['u_embed_key'] . '/all', $this->browser->get('codes')->body);
-        $this->assertSame("document.write('0');", $this->browser->get('textausgabe/' . $row['u_embed_key'] . '/all')->body);
+        $this->assertSame('neuerchat', $row['chat']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $row['embed_key']);
+        $this->assertNotSame(md5('neu%1%neuerchat'), $row['embed_key']);
+        $this->assertStringContainsString('textausgabe/' . $row['embed_key'] . '/all', $this->browser->get('codes')->body);
+        $this->assertSame("document.write('0');", $this->browser->get('textausgabe/' . $row['embed_key'] . '/all')->body);
     }
 
     public function testChatMustExistAtWebkicks(): void
@@ -147,6 +151,6 @@ final class RegistrationTest extends WebTestCase
     public function testDatabaseRejectsInvalidChatNames(): void
     {
         $this->expectException(\PDOException::class);
-        TestDatabase::pdo()->exec("INSERT INTO userData (u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_embed_key) VALUES ('kaputt', 1, 'kaffee/', 'x', '', 0, 'k-kaputt')");
+        TestDatabase::pdo()->exec("INSERT INTO chats (master_id, server, chat, counting_since, embed_key) VALUES (1, 1, 'kaffee/', 0, 'k-kaputt')");
     }
 }

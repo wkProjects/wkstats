@@ -17,11 +17,14 @@ use WkProjects\WebCore\Migrations;
 use WkProjects\WebCore\PasswordReset;
 use WkProjects\WebCore\Session;
 use WkProjects\WebCore\Url;
+use WkProjects\WebCore\Users;
 use WkProjects\WebCore\View;
 
 /**
  * The services of a request, created once by bootstrap.php and handed to the controllers and commands.
  * Creating them is cheap: the database connects on the first query.
+ *
+ * @phpstan-type MemberChat array{id: int, server: int, chat: string, since: int, masterId: int}
  */
 final class App
 {
@@ -29,8 +32,10 @@ final class App
     private ?Session $session = null;
     private ?RouteCollection $routes = null;
     private ?UrlGenerator $urls = null;
-    /** @var array{id: int, nick: string, server: string, chat: string, since: int, style: int}|false|null false: not loaded yet */
+    /** @var array{id: int, nick: string, style: int}|false|null false: not loaded yet */
     private array|false|null $user = false;
+    /** @var MemberChat|false|null */
+    private array|false|null $chat = false;
 
     public function __construct(
         public readonly Database $db,
@@ -70,13 +75,12 @@ final class App
 
     public function auth(): Auth
     {
-        return new Auth(
-            $this->db,
-            table: 'userData',
-            bannedColumn: 'u_banned',
-            lastLoginColumn: 'u_last_login',
-            sessionColumns: ['u_lastnews', 'u_password_version'],
-        );
+        return new Auth($this->db, sessionColumns: ['last_news']);
+    }
+
+    public function users(): Users
+    {
+        return $this->accounts->users;
     }
 
     public function migrations(): Migrations
@@ -86,7 +90,7 @@ final class App
 
     public function passwordReset(): PasswordReset
     {
-        return new PasswordReset($this->db, usersTable: 'userData', requestsTable: 'resetRequests');
+        return new PasswordReset($this->db);
     }
 
     public function view(): View
@@ -132,43 +136,62 @@ final class App
         return $this->session ?? throw new \LogicException('No session outside web requests');
     }
 
-    /**
-     * The logged-in chat with its frame settings, or null for visitors. Read from the database once per
-     * request; a banned account, or a session whose account no longer exists, is logged out.
-     *
-     * @return array{id: int, nick: string, server: string, chat: string, since: int, style: int}|null
-     */
+    /** @return array{id: int, nick: string, style: int}|null */
     public function user(): ?array
     {
-        if ($this->user !== false) {
-            return $this->user;
+        if ($this->session === null) {
+            return null;
         }
-        $id = $this->session?->userId();
-        $row = $id === null ? null : $this->db->one('SELECT `u_password_version`, `u_nick`, `u_server`, `u_chat`, `u_time`, `u_style`, `u_banned` FROM `userData` WHERE `u_id` = ?', [$id]);
-        // Sessions created before versioning and first logins after registration start at zero.
-        if ($id !== null && ($row === null || (int) $row['u_banned'] === 1
-            || (int) $row['u_password_version'] !== (int) $this->session->value('u_password_version'))) {
-            $this->session->logout();
-            $row = null;
+        if ($this->user === false) {
+            $user = $this->auth()->currentUser($this->session, extraColumns: ['style']);
+            $this->user = $user === null ? null : [
+                'id' => $user['id'],
+                'nick' => $user['nick'],
+                'style' => (int)($user['style'] ?? 0),
+            ];
         }
-        return $this->user = $id === null || $row === null ? null : [
-            'id' => $id,
-            'nick' => (string) $row['u_nick'],
-            'server' => (string) $row['u_server'],
-            'chat' => (string) $row['u_chat'],
-            'since' => (int) $row['u_time'],
-            'style' => (int) $row['u_style'],
-        ];
+        return $this->user;
+    }
+
+    /** @return array{id: int, nick: string, style: int} */
+    public function member(): array
+    {
+        return $this->user() ?? throw new \LogicException('Missing login on a member route');
+    }
+
+    /** @return list<MemberChat> */
+    public function ownChats(int $userId): array
+    {
+        $rows = $this->db->all(
+            'SELECT c.id, c.server, c.chat, c.counting_since, c.master_id
+             FROM user_chats uc JOIN chats c ON c.id = uc.chat_id WHERE uc.user_id = ? ORDER BY c.id',
+            [$userId],
+        );
+        return array_map(static fn (array $row): array => [
+            'id' => (int)$row['id'],
+            'server' => (int)$row['server'],
+            'chat' => (string)$row['chat'],
+            'since' => (int)$row['counting_since'],
+            'masterId' => (int)$row['master_id'],
+        ], $rows);
     }
 
     /**
-     * The logged-in chat on a route with login: true, where the guard (web/index.php) has already turned
-     * visitors away.
-     *
-     * @return array{id: int, nick: string, server: string, chat: string, since: int, style: int}
+     * The current UI shows the first managed chat. Never infer ownership from matching IDs.
+     * @return MemberChat|null
      */
-    public function member(): array
+    public function chat(): ?array
     {
-        return $this->user() ?? throw new \LogicException('Page for logged-in users without login; is the route missing login: true?');
+        if ($this->chat === false) {
+            $user = $this->user();
+            $this->chat = $user === null ? null : ($this->ownChats($user['id'])[0] ?? null);
+        }
+        return $this->chat;
+    }
+
+    /** @return MemberChat */
+    public function memberChat(): array
+    {
+        return $this->chat() ?? throw new \LogicException('Missing chat on a member route');
     }
 }
