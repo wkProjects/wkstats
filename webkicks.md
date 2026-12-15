@@ -21,7 +21,7 @@ Whether an address in another case works depends on the trailing slash. For the 
 An unknown chat is a 404 without the slash too, and with it a redirect to `https://www.webkicks.de/`.
 
 The lower-case name is canonical, and everything that does anything with a chat uses it. wkstats.de stores the
-name in lower case whatever was entered (`Accounts::parseChat()`), counting takes it in lower case from the chat
+name in lower case whatever was entered (wkAPI's `ChatAddress::parse()`), counting takes it in lower case from the chat
 frame's address (`Counter::parse()`), and `Webkicks::fetchUrl()` asks for the address in lower case, without the
 slash.
 

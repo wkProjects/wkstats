@@ -7,6 +7,7 @@ namespace WkStats;
 use WkProjects\WebCore\Mail;
 use WkProjects\WebCore\Password;
 use WkProjects\WebCore\Users;
+use wkprojects\wkapi\ChatAddress;
 
 /**
  * The registration form (/anmelden): empty (new self()) or the submitted input, checked without the database
@@ -49,13 +50,13 @@ final class RegistrationForm
         $server = $in('chatserver');
         $server = ctype_digit($server) && in_array((int)$server, Webkicks::SERVERS, true) ? (int)$server : Webkicks::SERVERS[0];
         $chatInput = trim($in('chatname'));
-        $parsed = Accounts::parseChat($chatInput);
+        $address = ChatAddress::parse($chatInput);
         if ($chatInput === '') {
             $errors['chatname'] = 'Bitte gib den Namen deines Chats ein.';
-        } elseif ($parsed === null) {
+        } elseif ($address === null) {
             $errors['chatname'] = 'Das ist kein gültiger Chatname. Gib nur den Namen deines Chats ein, z. B. „meinchat“ für https://server1.webkicks.de/meinchat/.';
-        } elseif ($parsed['server'] !== null && $parsed['server'] !== $server) {
-            $errors['chatname'] = "Die Adresse gehört zu Server {$parsed['server']}, ausgewählt ist aber Server {$server}.";
+        } elseif ($address->server !== null && $address->server !== $server) {
+            $errors['chatname'] = "Die Adresse gehört zu Server {$address->server}, ausgewählt ist aber Server {$server}.";
         }
 
         $problem = Password::problem($in('passwort1'), $in('passwort2'));
@@ -74,6 +75,6 @@ final class RegistrationForm
             $errors['agb'] = 'Du musst die Nutzungsbedingungen akzeptieren.';
         }
 
-        return new self($nick, $server, $parsed['name'] ?? null, $chatInput, $email, $in('passwort1'), $termsAccepted, $errors);
+        return new self($nick, $server, $address?->name, $chatInput, $email, $in('passwort1'), $termsAccepted, $errors);
     }
 }

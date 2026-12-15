@@ -7,7 +7,6 @@ namespace WkStats;
 use WkProjects\WebCore\Database;
 use WkProjects\WebCore\StaleAccountException;
 use WkProjects\WebCore\Users;
-use wkprojects\wkapi\ChatName;
 
 /** Chat registration, profile changes and ownership. */
 final readonly class Accounts
@@ -23,26 +22,6 @@ final readonly class Accounts
         Users::KEY_MAIL => 'Diese E-Mail-Adresse wird bereits verwendet.',
         'chat' => 'Für diesen Chat gibt es schon einen Account.',
     ];
-
-    /**
-     * The chat from what someone entered at registration: the bare name, or the chat's address with or
-     * without "https://", the server, slashes around it and a trailing path ("server1.webkicks.de/kaffee/chat_st/").
-     * The name in lower case, as Webkicks creates chats (ChatName::normalize() of wkAPI, see webkicks.md).
-     *
-     * @return array{server: ?int, name: string}|null server: from the address, if it contains one;
-     *         null if no valid chat name can be found
-     */
-    public static function parseChat(string $input): ?array
-    {
-        $input = trim($input);
-        $server = null;
-        if (preg_match('~^(?:https?://)?(?:server([0-9])\.)?webkicks\.de/(.*)$~i', $input, $m)) {
-            $server = $m[1] !== '' ? (int)$m[1] : null;
-            $input = $m[2];
-        }
-        $name = ChatName::normalize(explode('/', trim($input, '/'))[0]);
-        return $name === null ? null : ['server' => $server, 'name' => $name];
-    }
 
     public Users $users;
 
