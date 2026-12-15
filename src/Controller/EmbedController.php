@@ -19,11 +19,11 @@ final class EmbedController extends Controller
     public function text(string $key, string $mode, string $today = ''): Response
     {
         $headers = ['Content-Type' => 'text/javascript; charset=utf-8'];
-        $account = $this->app->embed->account($key);
-        if ($account === null) {
+        $chat = $this->app->embed->chat($key);
+        if ($chat === null) {
             return new Response("document.write('Ungültiger Chat!');", 200, $headers);
         }
-        $counts = $this->app->embed->counts($account['u_id'])[$today === '' ? 'total' : 'today'];
+        $counts = $this->app->embed->counts($chat['id'])[$today === '' ? 'total' : 'today'];
         $logins = $counts[match (strtolower($mode)) {
             'reg' => 'regs',
             'guest' => 'guests',
@@ -34,13 +34,13 @@ final class EmbedController extends Controller
 
     public function graphic(string $key, string $colour = ''): Response
     {
-        $account = $this->app->embed->account($key);
-        $chat = $account === null ? null : [
-            'name' => $account['u_name'],
-            'since' => $account['u_time'],
-            'counts' => $this->app->embed->counts($account['u_id']),
+        $chat = $this->app->embed->chat($key);
+        $image = $chat === null ? null : [
+            'name' => $chat['name'],
+            'since' => $chat['counting_since'],
+            'counts' => $this->app->embed->counts($chat['id']),
         ];
-        $headers = ['Content-Type' => 'image/png'] + ($chat === null ? [] : Embed::CACHE_HEADERS);
-        return new Response(EmbedImage::render($chat, $colour), 200, $headers);
+        $headers = ['Content-Type' => 'image/png'] + ($image === null ? [] : Embed::CACHE_HEADERS);
+        return new Response(EmbedImage::render($image, $colour), 200, $headers);
     }
 }

@@ -10,12 +10,12 @@ use WkProjects\WebCore\Url;
 
 /**
  * The profile page's form (/ucp): the saved values of an account (fromAccount) or the submitted input,
- * checked without touching the database (fromPost); the controller verifies the current password and
- * whether a changed e-mail address is taken. Unticked checkboxes and empty fields are simply missing from $_POST.
+ * checked without touching the database (fromPost); the controller verifies the current password. The unique mail key catches
+ * an address already used by another account. Unticked checkboxes and empty fields are simply missing from $_POST.
  */
 final class ProfileForm
 {
-    /** Maximum lengths, as in the database (u_mail, u_page, u_title, u_name) */
+    /** Maximum lengths, as in the database (mail, page, title, name) */
     public const MAX_LENGTH = ['email' => Mail::MAX_LENGTH, 'custom' => 200, 'title' => 100, 'cname' => 12];
 
     /**
@@ -37,17 +37,17 @@ final class ProfileForm
     ) {
     }
 
-    /** @param array<string, mixed> $account userData row */
-    public static function fromAccount(array $account): self
+    /** @param array<string, mixed> $chat */
+    public static function fromAccount(string $mail, int $style, array $chat): self
     {
         return new self(
-            email: $account['u_mail'],
-            // Old rows have u_page entity-encoded (htmlentities); saving stores it decoded (Url::safe)
-            page: html_entity_decode($account['u_page'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-            title: $account['u_title'],
-            name: $account['u_name'],
-            style: $account['u_style'],
-            invisible: $account['u_invisible'] === 1,
+            email: $mail,
+            // Older login page URLs are entity-encoded. Saving stores them decoded.
+            page: html_entity_decode($chat['page'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            title: $chat['title'],
+            name: $chat['name'],
+            style: $style,
+            invisible: $chat['invisible'] === 1,
         );
     }
 

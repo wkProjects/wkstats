@@ -21,19 +21,19 @@ final readonly class FeaturedChat
      */
     public function current(): ?array
     {
-        $id = $this->db->value("SELECT `c_u_id` FROM `cotd` ORDER BY `c_time` DESC LIMIT 1");
-        $chat = $id === null ? null : $this->db->one("SELECT `u_server`,`u_chat`,`u_page`,`u_title` FROM `userData` WHERE `u_id`=?", [$id]);
+        $id = $this->db->value("SELECT `c_chat_id` FROM `cotd` ORDER BY `c_time` DESC LIMIT 1");
+        $chat = $id === null ? null : $this->db->one("SELECT `server`,`chat`,`page`,`title` FROM `chats` WHERE `id`=?", [$id]);
         if ($chat === null) {
             return null;
         }
         $counts = $this->embed->counts($id);
         return [
-            'url' => Toplist::chatLink($chat['u_server'], $chat['u_chat'], $chat['u_page']),
-            'chat' => "server" . $chat['u_server'] . "/" . $chat['u_chat'],
-            'title' => (string)$chat['u_title'],
+            'url' => Toplist::chatLink($chat['server'], $chat['chat'], $chat['page']),
+            'chat' => "server" . $chat['server'] . "/" . $chat['chat'],
+            'title' => (string)$chat['title'],
             'total' => $counts['total']['all'],
             'today' => $counts['today']['all'],
-            'online' => self::online($chat['u_server'], $chat['u_chat']),
+            'online' => self::online($chat['server'], $chat['chat']),
         ];
     }
 

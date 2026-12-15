@@ -18,7 +18,7 @@ final readonly class Embed
     /** Lets browsers and proxies keep a response as long as the counts are cached. */
     public const CACHE_HEADERS = ['Cache-Control' => 'public, max-age=' . self::TTL];
 
-    /** Generate a key for a new account. Existing keys remain stored with their accounts. */
+    /** Generate a key for a new chat. Existing keys remain stored with their chats. */
     public static function key(): string
     {
         return bin2hex(random_bytes(16));
@@ -28,19 +28,19 @@ final readonly class Embed
     {
     }
 
-    /** @return array{u_id: int, u_time: int, u_name: string}|null */
-    public function account(string $key): ?array
+    /** @return array{id: int, counting_since: int, name: string}|null */
+    public function chat(string $key): ?array
     {
         if (!preg_match('/^[0-9a-f]{32}$/i', $key)) {
             return null;
         }
-        $row = $this->db->one("SELECT `u_id`,`u_time`,`u_name` FROM `userData` WHERE `u_embed_key` = ?", [$key]);
-        return $row === null ? null : ['u_id' => (int)$row['u_id'], 'u_time' => (int)$row['u_time'], 'u_name' => (string)$row['u_name']];
+        $row = $this->db->one("SELECT `id`,`counting_since`,`name` FROM `chats` WHERE `embed_key` = ?", [$key]);
+        return $row === null ? null : ['id' => (int)$row['id'], 'counting_since' => (int)$row['counting_since'], 'name' => (string)$row['name']];
     }
 
-    public function keyOf(int $userId): ?string
+    public function keyOf(int $chatId): ?string
     {
-        return $this->db->value("SELECT `u_embed_key` FROM `userData` WHERE `u_id` = ?", [$userId]);
+        return $this->db->value("SELECT `embed_key` FROM `chats` WHERE `id` = ?", [$chatId]);
     }
 
     /**
@@ -48,8 +48,8 @@ final readonly class Embed
      *
      * @return array{total: array{all: int, regs: int, guests: int}, today: array{all: int, regs: int, guests: int}}
      */
-    public function counts(int $userId): array
+    public function counts(int $chatId): array
     {
-        return Cache::remember("chat-summary:$userId", self::TTL, fn (): array => $this->chatStats->summary($userId));
+        return Cache::remember("chat-summary:$chatId", self::TTL, fn (): array => $this->chatStats->summary($chatId));
     }
 }

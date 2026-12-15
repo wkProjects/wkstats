@@ -18,6 +18,7 @@
 
         <form method="post" action="{{ path('member_profile_save') }}" class="ucp-form">
             <input type="hidden" name="token" value="{{ layout.csrfToken }}">
+            <input type="hidden" name="chat_id" value="{{ layout.chat.id }}">
             <details{{ errors.email is defined or errors.newpass1 is defined ? ' open' }}>
                 <summary>Daten</summary>
                 <table class="ucp">
@@ -95,7 +96,7 @@
                         <td class="confirm-boxes">
                             {% for i in 1..3 %}<input type="checkbox" class="cb" name="del{{ i }}" value="1" id="del{{ i }}" aria-label="Löschen bestätigen ({{ i }} von 3)">{% endfor %}
                         </td>
-                        <td class="description">Um dein Konto zu löschen, aktiviere die drei Boxen. Auch dies können wir nicht rückgängig machen!</td>
+                        <td class="description">Aktiviere alle drei Boxen, um dein Konto und alle Chats, die du allein verwaltest, endgültig zu löschen.</td>
                     </tr>
                 </table>
             </details>

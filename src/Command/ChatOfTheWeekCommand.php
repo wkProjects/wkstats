@@ -19,10 +19,10 @@ final class ChatOfTheWeekCommand
 
     public function __invoke(OutputInterface $output): int
     {
-        $chosen = $this->app->db->query("INSERT INTO `cotd` (`c_u_id`, `c_time`)
-            SELECT l_u_id, UNIX_TIMESTAMP() FROM logins INNER JOIN userData ON logins.l_u_id = userData.u_id
-            WHERE logins.l_u_id != 0 AND userData.u_invisible != 1 AND l_timestamp > NOW() - INTERVAL 30 DAY
-            GROUP BY l_u_id ORDER BY RAND() LIMIT 1")->rowCount();
+        $chosen = $this->app->db->query("INSERT INTO `cotd` (`c_chat_id`, `c_time`)
+            SELECT l_chat_id, UNIX_TIMESTAMP() FROM logins INNER JOIN chats ON logins.l_chat_id = chats.id
+            WHERE logins.l_chat_id != 0 AND chats.invisible != 1 AND l_timestamp > NOW() - INTERVAL 30 DAY
+            GROUP BY l_chat_id ORDER BY RAND() LIMIT 1")->rowCount();
         // No such chat: nothing is inserted, the start page keeps the previous one
         $output->writeln($chosen === 1 ? 'Chat der Woche gewählt.' : 'Kein sichtbarer Chat mit Logins in den letzten 30 Tagen, nichts geändert.');
         return Command::SUCCESS;

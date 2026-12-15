@@ -57,21 +57,21 @@ final class CleanupChatsCommand
         }
 
         $gone = [];
-        $users = $this->app->db->all("SELECT `u_id`,`u_server`,`u_chat`,
-                EXISTS (SELECT 1 FROM `logins` WHERE `l_u_id` = `u_id` AND `l_timestamp` > NOW() - INTERVAL " . self::ACTIVE_DAYS . " DAY) AS `active`
-            FROM `userData` ORDER BY `u_id`");
-        foreach ($users as $data) {
-            $url = Webkicks::fetchUrl($data['u_server'], $data['u_chat']);
-            $state = Webkicks::chatState($data['u_server'], $data['u_chat'], self::TIMEOUT);
+        $chats = $this->app->db->all("SELECT `id`,`server`,`chat`,
+                EXISTS (SELECT 1 FROM `logins` WHERE `l_chat_id` = chats.id AND `l_timestamp` > NOW() - INTERVAL " . self::ACTIVE_DAYS . " DAY) AS `active`
+            FROM `chats` ORDER BY `id`");
+        foreach ($chats as $data) {
+            $url = Webkicks::fetchUrl($data['server'], $data['chat']);
+            $state = Webkicks::chatState($data['server'], $data['chat'], self::TIMEOUT);
             $reason = match ($state) {
                 'missing' => "404",
                 'locked' => "gesperrt",
                 default => null,
             };
             if ($reason !== null && $data['active']) {
-                $this->log("übersprungen, $reason, aber Logins in den letzten " . self::ACTIVE_DAYS . " Tagen: $url (u_id {$data['u_id']})");
+                $this->log("übersprungen, $reason, aber Logins in den letzten " . self::ACTIVE_DAYS . " Tagen: $url (chat_id {$data['id']})");
             } elseif ($reason !== null) {
-                $gone[$data['u_id']] = "$url ($reason)";
+                $gone[$data['id']] = "$url ($reason)";
             } elseif ($state === 'unknown') {
                 $this->log("übersprungen, Webkicks antwortet nicht wie erwartet: $url");
             }
@@ -86,16 +86,17 @@ final class CleanupChatsCommand
         if ($abort !== null) {
             $this->log("ABGEBROCHEN, nichts gelöscht: $abort");
             foreach ($gone as $id => $reason) {
-                $this->log("  $reason (u_id $id)");
+                $this->log("  $reason (chat_id $id)");
             }
             return Command::FAILURE;
         }
 
         foreach ($gone as $id => $reason) {
-            $this->log(($dryRun ? "würde löschen: " : "gelöscht: ") . "$reason (u_id $id)");
-            if (!$dryRun) {
-                $this->app->accounts->delete($id);
+            if (!$dryRun && !$this->app->accounts->deleteChat($id, self::ACTIVE_DAYS)) {
+                $this->log("übersprungen, inzwischen aktiv oder gelöscht: $reason (chat_id $id)");
+                continue;
             }
+            $this->log(($dryRun ? "würde löschen: " : "gelöscht: ") . "$reason (chat_id $id)");
         }
         if ($dryRun && $expect === null && $count > self::MAX_DELETIONS_PER_RUN) {
             $this->log("Mehr als " . self::MAX_DELETIONS_PER_RUN . " Chats: ein normaler Lauf bricht ab. Wenn die Liste stimmt: bin/console cron:cleanup-chats --expect=$count");

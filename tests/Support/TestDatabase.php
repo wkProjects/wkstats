@@ -17,6 +17,8 @@ final class TestDatabase
     public const OTHER_NICK = 'andere';
     public const USER_ID = 1;
     public const OTHER_USER_ID = 2;
+    public const CHAT_ID = 101;
+    public const OTHER_CHAT_ID = 102;
 
     private static ?PDO $pdo = null;
 
@@ -101,19 +103,24 @@ final class TestDatabase
     private static function seed(PDO $pdo): void
     {
         $now = time();
-        $insertUser = $pdo->prepare("INSERT INTO userData (u_id, u_nick, u_server, u_chat, u_pass, u_mail, u_time, u_title, u_name, u_page, u_embed_key) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
-        $insertUser->execute([self::USER_ID, self::NICK, 1, 'testchat', Password::hash(self::PASSWORD), 'tester@example.org', $now - 400 * 86400, 'Test & Co', 'Testchat', 'https://example.org/login?a=1&b=2', md5(self::NICK . '%1%testchat')]);
-        $insertUser->execute([self::OTHER_USER_ID, self::OTHER_NICK, 2, 'anderer', Password::hash('anderes123'), '', $now - 100 * 86400, '', '', '', Embed::key()]);
+        $insertUser = $pdo->prepare("INSERT INTO users (id, nick, password, mail) VALUES (?,?,?,?)");
+        $insertUser->execute([self::USER_ID, self::NICK, Password::hash(self::PASSWORD), 'tester@example.org']);
+        $insertUser->execute([self::OTHER_USER_ID, self::OTHER_NICK, Password::hash('anderes123'), '']);
 
-        $insertLogin = $pdo->prepare("INSERT INTO logins (l_u_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (?,?,?,?,?,FROM_UNIXTIME(?),1)");
-        // [account, server, chat, nickname, guest, days ago]
+        $insertChat = $pdo->prepare("INSERT INTO chats (id, master_id, server, chat, counting_since, title, name, page, embed_key) VALUES (?,?,?,?,?,?,?,?,?)");
+        $insertChat->execute([self::CHAT_ID, self::USER_ID, 1, 'testchat', $now - 400 * 86400, 'Test & Co', 'Testchat', 'https://example.org/login?a=1&b=2', md5(self::NICK . '%1%testchat')]);
+        $insertChat->execute([self::OTHER_CHAT_ID, self::OTHER_USER_ID, 2, 'anderer', $now - 100 * 86400, '', '', '', Embed::key()]);
+        $pdo->exec('INSERT INTO user_chats (user_id, chat_id) SELECT master_id, id FROM chats');
+
+        $insertLogin = $pdo->prepare("INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (?,?,?,?,?,FROM_UNIXTIME(?),1)");
+        // [chat ID, server, chat, nickname, guest, days ago]
         $logins = [
-            [self::USER_ID, 1, 'testchat', 'Alice', 0, 0],
-            [self::USER_ID, 1, 'testchat', 'Bob', 0, 0],
-            [self::USER_ID, 1, 'testchat', 'Gast1', 1, 0],
-            [self::USER_ID, 1, 'testchat', 'Alice', 0, 3],
-            [self::USER_ID, 1, 'testchat', '<script>x</script>', 0, 5],
-            [self::OTHER_USER_ID, 2, 'anderer', 'Carol', 0, 1],
+            [self::CHAT_ID, 1, 'testchat', 'Alice', 0, 0],
+            [self::CHAT_ID, 1, 'testchat', 'Bob', 0, 0],
+            [self::CHAT_ID, 1, 'testchat', 'Gast1', 1, 0],
+            [self::CHAT_ID, 1, 'testchat', 'Alice', 0, 3],
+            [self::CHAT_ID, 1, 'testchat', '<script>x</script>', 0, 5],
+            [self::OTHER_CHAT_ID, 2, 'anderer', 'Carol', 0, 1],
             // Anonymised login of a deleted chat: only in the overall numbers (Mediadaten)
             [0, 4, '', '', 1, 10],
         ];
@@ -122,11 +129,11 @@ final class TestDatabase
         // the seed runs before WebTestCase::setUp() sets it.
         $todayStart = (new \DateTimeImmutable("@$now"))->setTimezone(new \DateTimeZone('Europe/Berlin'))->setTime(0, 0)->getTimestamp();
         $latest = max($now - 60, $todayStart);
-        foreach ($logins as [$uid, $server, $chat, $user, $guest, $daysAgo]) {
+        foreach ($logins as [$chatId, $server, $chat, $user, $guest, $daysAgo]) {
             $t = $latest - $daysAgo * 86400;
-            $insertLogin->execute([$uid, $server, $chat, $user, (string)$guest, $t]);
+            $insertLogin->execute([$chatId, $server, $chat, $user, (string)$guest, $t]);
         }
-        $pdo->prepare("INSERT INTO cotd (c_u_id, c_time) VALUES (?, ?)")->execute([self::USER_ID, $now - 86400]);
+        $pdo->prepare("INSERT INTO cotd (c_chat_id, c_time) VALUES (?, ?)")->execute([self::CHAT_ID, $now - 86400]);
         $pdo->prepare("INSERT INTO news (n_author, n_time, n_title, n_content) VALUES (?,?,?,?)")
             ->execute([self::USER_ID, $now - 3600, 'Testnews', "Erste Zeile :-)\n[url=https://example.org]Link[/url]"]);
     }

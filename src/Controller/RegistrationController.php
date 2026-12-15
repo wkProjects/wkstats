@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use WkProjects\WebCore\DuplicateKeyException;
 use WkProjects\WebCore\Mail;
 use WkProjects\WebCore\Password;
+use WkProjects\WebCore\Users;
 use WkStats\Accounts;
 use WkStats\Embed;
 use WkStats\RegistrationForm;
@@ -37,15 +38,15 @@ final class RegistrationController extends Controller
         }
         $form = RegistrationForm::fromPost($this->request->request->all());
         $errors = $form->errors;
-        $accounts = $this->app->accounts;
+        $users = $this->app->users();
         // Database checks only for fields that are otherwise fine; Webkicks only when everything else is
-        if (!isset($errors['nickname']) && $accounts->nickExists($form->nick)) {
+        if (!isset($errors['nickname']) && $users->nickExists($form->nick)) {
             $errors['nickname'] = Accounts::TAKEN['nick'];
         }
-        if (!isset($errors['email']) && $accounts->mailInUse($form->email)) {
+        if (!isset($errors['email']) && $users->mailInUse($form->email)) {
             $errors['email'] = Accounts::TAKEN['mail'];
         }
-        if (!isset($errors['chatname']) && $form->chat !== null && $accounts->chatExists($form->server, $form->chat)) {
+        if (!isset($errors['chatname']) && $form->chat !== null && $this->app->accounts->chatExists($form->server, $form->chat)) {
             $errors['chatname'] = Accounts::TAKEN['chat'];
         }
         if ($errors === [] && $form->chat !== null) {
@@ -64,16 +65,23 @@ final class RegistrationController extends Controller
         }
 
         try {
-            $this->app->db->query(
-                "INSERT INTO `userData` (`u_server`,`u_chat`,`u_pass`,`u_mail`,`u_time`,`u_nick`,`u_embed_key`,`u_last_login`) VALUES (?,?,?,?,?,?,?,CURRENT_TIMESTAMP)",
-                [$form->server, $form->chat, Password::hash($form->password), $form->email, now()->getTimestamp(), $form->nick, Embed::key()],
-            );
+            $db = $this->app->db;
+            $userId = $db->transaction(static function () use ($db, $users, $form): int {
+                $userId = $users->create($form->nick, $form->password, $form->email);
+                $db->query(
+                    'INSERT INTO chats (server, chat, master_id, counting_since, embed_key) VALUES (?, ?, ?, ?, ?)',
+                    [$form->server, $form->chat, $userId, now()->getTimestamp(), Embed::key()],
+                );
+                $chatId = $db->insertId();
+                $db->query('INSERT INTO user_chats (user_id, chat_id) VALUES (?, ?)', [$userId, $chatId]);
+                return $userId;
+            });
         } catch (DuplicateKeyException $e) {
             // Taken by a registration that was faster, after the checks above
             $field = self::FIELDS[$e->key] ?? throw $e;
             return $this->form($form, [$field => Accounts::TAKEN[$e->key]], 422);
         }
-        $this->app->session()->login($this->app->db->insertId(), ['u_lastnews' => 0]);
+        $this->app->session()->login($userId, 0, ['last_news' => 0]);
         return $this->redirectToRoute('start', status: 303);
     }
 
@@ -92,7 +100,7 @@ final class RegistrationController extends Controller
             'form' => $form,
             'errors' => $errors,
             'servers' => Webkicks::SERVERS,
-            'maxNick' => RegistrationForm::MAX_NICK,
+            'maxNick' => Users::MAX_NICK,
             'maxMail' => Mail::MAX_LENGTH,
             'minPassword' => Password::MIN_LENGTH,
         ], $status);

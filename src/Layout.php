@@ -10,7 +10,7 @@ namespace WkStats;
  */
 final readonly class Layout
 {
-    /** Selectable designs; the index is what userData.u_style stores: [html data-theme value (style/site.css), name in the profile form] */
+    /** Selectable designs; the index is what users.style stores: [html data-theme value (style/site.css), name in the profile form] */
     public const DESIGNS = [['blue', 'Blau'], ['gray', 'Grau'], ['green', 'Grün'], ['orange', 'Orange'], ['pink', 'Pink'], ['red', 'Rot']];
 
     public function __construct(private App $app)
@@ -25,20 +25,22 @@ final readonly class Layout
     public function data(): array
     {
         $user = $this->app->user();
+        $chat = $this->app->chat();
         return [
             'user' => $user,
+            'chat' => $chat,
             'style' => (self::DESIGNS[$user['style'] ?? 0] ?? self::DESIGNS[0])[0],
             'counting' => $this->app->counting,
-            'hasLogins' => $user === null || $this->hasLogins($user['id']),
-            'stats' => $user === null ? null : $this->app->chatStats->summary($user['id']),
+            'hasLogins' => $chat === null || $this->hasLogins($chat['id']),
+            'stats' => $chat === null ? null : $this->app->chatStats->summary($chat['id']),
             // For the forms of routes with login: true (checked in web/index.php)
             'csrfToken' => $user !== null ? $this->app->session()->csrfToken() : null,
         ];
     }
 
     /** Has the chat's counting script reported at least one login? (Otherwise the welcome hint is shown.) */
-    private function hasLogins(int $userId): bool
+    private function hasLogins(int $chatId): bool
     {
-        return $this->app->db->exists('SELECT 1 FROM `logins` WHERE `l_u_id` = ? LIMIT 1', [$userId]);
+        return $this->app->db->exists('SELECT 1 FROM `logins` WHERE `l_chat_id` = ? LIMIT 1', [$chatId]);
     }
 }

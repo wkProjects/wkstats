@@ -27,6 +27,10 @@ $dispatcher = new Dispatcher(
             'message' => 'Die Anfrage konnte nicht überprüft werden, eventuell ist deine Sitzung abgelaufen. Bitte lade die Seite neu und versuche es erneut.',
         ], 403),
         $app->user() === null => $app->view()->page('not_logged_in.html.twig', [], 403),
+        $app->chat() === null => $app->view()->page('error.html.twig', [
+            'heading' => 'Kein Chat',
+            'message' => 'Deinem Konto ist kein Chat zugeordnet. Bitte wende dich an den Support.',
+        ], 403),
         default => null,
     },
 );

@@ -12,7 +12,7 @@ use function Symfony\Component\Clock\now;
  * Login numbers of one chat: valid logins split into registered users and guests, and the registered
  * users who logged in most. Used by the statistics pages, the sidebar, the embeds and the chat of the week.
  * Times are Unix timestamps; a range is [from, to). The queries use the index chat_stats
- * (l_u_id, l_valid, l_gast, l_timestamp, l_user), so they only read the index.
+ * (l_chat_id, l_valid, l_gast, l_timestamp, l_user), so they only read the index.
  *
  * @phpstan-type Counts array{all: int, regs: int, guests: int, regsPct: float, guestsPct: float}
  */
@@ -40,13 +40,13 @@ final class ChatStats
      *
      * @return array{total: Counts, today: Counts, perDay: float}
      */
-    public function summary(int $userId): array
+    public function summary(int $chatId): array
     {
-        return $this->summaries[$userId] ??= $this->loadSummary($userId);
+        return $this->summaries[$chatId] ??= $this->loadSummary($chatId);
     }
 
     /** @return array{total: Counts, today: Counts, perDay: float} */
-    private function loadSummary(int $userId): array
+    private function loadSummary(int $chatId): array
     {
         $today = Clock::todayStart();
         $row = $this->db->one(
@@ -54,8 +54,8 @@ final class ChatStats
                     SUM(l_timestamp >= FROM_UNIXTIME(?)) AS today,
                     SUM(l_gast = 0 AND l_timestamp >= FROM_UNIXTIME(?)) AS today_regs,
                     SUM(l_timestamp >= FROM_UNIXTIME(?)) AS recent
-             FROM `logins` WHERE l_valid = 1 AND l_u_id = ?",
-            [$today, $today, now()->getTimestamp() - Toplist::DAYS * 86400, $userId],
+             FROM `logins` WHERE l_valid = 1 AND l_chat_id = ?",
+            [$today, $today, now()->getTimestamp() - Toplist::DAYS * 86400, $chatId],
         ) ?? throw new \LogicException('An aggregate query always returns a row');
         return [
             'total' => self::split((int)$row['total'], (int)$row['total_regs']),
@@ -69,12 +69,12 @@ final class ChatStats
      *
      * @return Counts
      */
-    public function counts(int $userId, int $from, int $to = self::FOREVER): array
+    public function counts(int $chatId, int $from, int $to = self::FOREVER): array
     {
         $row = $this->db->one(
             "SELECT COUNT(*) AS total, SUM(l_gast = 0) AS regs FROM `logins`
-             WHERE l_valid = 1 AND l_u_id = ? AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)",
-            [$userId, max(self::EPOCH, $from), $to],
+             WHERE l_valid = 1 AND l_chat_id = ? AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)",
+            [$chatId, max(self::EPOCH, $from), $to],
         ) ?? throw new \LogicException('An aggregate query always returns a row');
         return self::split((int)$row['total'], (int)$row['regs']);
     }
@@ -84,14 +84,14 @@ final class ChatStats
      *
      * @return list<array{place: int, nick: string, logins: int}>
      */
-    public function topUsers(int $userId, int $limit, int $from, int $to = self::FOREVER): array
+    public function topUsers(int $chatId, int $limit, int $from, int $to = self::FOREVER): array
     {
         $rows = $this->db->all(
             "SELECT l_user, COUNT(*) AS total FROM `logins`
-             WHERE l_valid = 1 AND l_u_id = ? AND l_gast = 0 AND l_user <> ?
+             WHERE l_valid = 1 AND l_chat_id = ? AND l_gast = 0 AND l_user <> ?
                AND l_timestamp >= FROM_UNIXTIME(?) AND l_timestamp < FROM_UNIXTIME(?)
              GROUP BY l_user ORDER BY total DESC, l_user LIMIT " . max(1, $limit),
-            [$userId, self::ANONYMOUS, max(self::EPOCH, $from), $to],
+            [$chatId, self::ANONYMOUS, max(self::EPOCH, $from), $to],
         );
         $top = [];
         foreach ($rows as $i => $row) {

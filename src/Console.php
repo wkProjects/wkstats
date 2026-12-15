@@ -9,6 +9,7 @@ use WkProjects\WebCore\Command\CleanupSessionsCommand;
 use WkProjects\WebCore\Command\MigrateCommand;
 use WkProjects\WebCore\Command\PasswordResetsCommand;
 use WkProjects\WebCore\PasswordResetMailer;
+use WkStats\Command\AuditNicknamesCommand;
 use WkStats\Command\ChatOfTheWeekCommand;
 use WkStats\Command\CleanupChatsCommand;
 
@@ -27,10 +28,9 @@ final class Console
             $app->siteUrl,
             'wkstats.de',
             $app->path(...),
-            usersTable: 'userData',
-            requestsTable: 'resetRequests',
         );
         $application->addCommands([
+            new AuditNicknamesCommand($app->db),
             new ChatOfTheWeekCommand($app),
             new CleanupChatsCommand($app),
             new CleanupSessionsCommand($app->db),
