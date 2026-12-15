@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS `userData`;
+DROP TABLE IF EXISTS `resetRequests`;

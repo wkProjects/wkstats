@@ -85,16 +85,6 @@ CREATE TABLE `news` (
   PRIMARY KEY (`n_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=0 COMMENT='News';
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `resetRequests`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `resetRequests` (
-  `r_id` int(11) NOT NULL AUTO_INCREMENT,
-  `r_login` varchar(100) NOT NULL,
-  `r_time` int(11) NOT NULL,
-  PRIMARY KEY (`r_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `reset_requests`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -125,43 +115,6 @@ CREATE TABLE `sessions` (
   PRIMARY KEY (`sess_id`),
   KEY `sess_lifetime_idx` (`sess_lifetime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Login-Sitzungen (WkStats\\Session)';
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `userData`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `userData` (
-  `u_id` int(11) NOT NULL AUTO_INCREMENT,
-  `u_nick` varchar(20) NOT NULL,
-  `u_banned` tinyint(1) NOT NULL DEFAULT 0,
-  `u_server` tinyint(1) NOT NULL,
-  `u_chat` varchar(20) NOT NULL,
-  `u_pass` varchar(255) NOT NULL,
-  `u_password_version` int(10) unsigned NOT NULL DEFAULT 0,
-  `u_mail` varchar(100) NOT NULL,
-  `u_time` int(11) NOT NULL,
-  `u_registered_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `u_last_login` timestamp NULL DEFAULT NULL,
-  `u_lastnews` int(11) NOT NULL DEFAULT 0,
-  `u_invisible` tinyint(1) NOT NULL DEFAULT 0,
-  `u_style` tinyint(1) NOT NULL DEFAULT 0,
-  `u_page` varchar(200) NOT NULL DEFAULT '',
-  `u_title` varchar(100) NOT NULL DEFAULT '',
-  `u_name` varchar(12) NOT NULL DEFAULT '',
-  `u_reset_hash` char(64) DEFAULT NULL,
-  `u_reset_expires` int(11) DEFAULT NULL,
-  `u_login_failures` int(11) NOT NULL DEFAULT 0,
-  `u_login_locked_until` int(11) DEFAULT NULL,
-  `u_embed_key` char(32) NOT NULL,
-  `u_mail_key` varchar(100) GENERATED ALWAYS AS (nullif(`u_mail`,'')) VIRTUAL COMMENT 'u_mail, NULL without address: unique, but any number of accounts may have none',
-  PRIMARY KEY (`u_id`),
-  UNIQUE KEY `nick` (`u_nick`),
-  UNIQUE KEY `embed_key` (`u_embed_key`),
-  UNIQUE KEY `chat` (`u_server`,`u_chat`),
-  UNIQUE KEY `mail` (`u_mail_key`),
-  KEY `idx_users_invisible` (`u_invisible`,`u_id`),
-  KEY `idx_reset_hash` (`u_reset_hash`),
-  CONSTRAINT `chat_name` CHECK (`u_chat` collate utf8mb4_bin regexp '^[a-z0-9][a-z0-9_-]{1,18}[a-z0-9]$')
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci PACK_KEYS=1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `user_chats`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -208,7 +161,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0007-last-login.sql'),
 ('0008-split-users-and-chats.sql'),
 ('0009-rename-cotd-chat-id.sql'),
-('0010-rename-logins-chat-id.sql');
+('0010-rename-logins-chat-id.sql'),
+('0011-drop-legacy-account-tables.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

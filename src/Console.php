@@ -9,7 +9,6 @@ use WkProjects\WebCore\Command\CleanupSessionsCommand;
 use WkProjects\WebCore\Command\MigrateCommand;
 use WkProjects\WebCore\Command\PasswordResetsCommand;
 use WkProjects\WebCore\PasswordResetMailer;
-use WkStats\Command\AuditNicknamesCommand;
 use WkStats\Command\ChatOfTheWeekCommand;
 use WkStats\Command\CleanupChatsCommand;
 
@@ -30,7 +29,6 @@ final class Console
             $app->path(...),
         );
         $application->addCommands([
-            new AuditNicknamesCommand($app->db),
             new ChatOfTheWeekCommand($app),
             new CleanupChatsCommand($app),
             new CleanupSessionsCommand($app->db),
