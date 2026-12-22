@@ -93,12 +93,10 @@ final class LoginTest extends WebTestCase
         }
     }
 
-    public function testOldLogoutLinkDoesNotLogOut(): void
+    public function testGetLogoutDoesNotLogOut(): void
     {
         $this->browser->login();
-        $response = $this->browser->get('logout');
-        $this->assertSame(301, $response->status);
-        $this->assertSame('/', $response->header('Location'));
+        $this->assertSame(405, $this->browser->get('logout')->status);
         $this->assertStringContainsString('Willkommen ' . TestDatabase::NICK, $this->browser->get('/')->body, 'still logged in');
     }
 
@@ -195,9 +193,9 @@ final class LoginTest extends WebTestCase
         }
     }
 
-    public function testLoginPageAndOldUrls(): void
+    public function testNoLoginPageAndOldUrls(): void
     {
-        $this->assertSame('/', $this->browser->get('login')->header('Location'), 'the login form is in the sidebar');
+        $this->assertSame(405, $this->browser->get('login')->status, 'the login form is in the sidebar');
         $this->assertSame(404, $this->browser->get('_logout.php')->status);
     }
 }

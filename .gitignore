@@ -1,7 +1,5 @@
 .env*
 !.env.example
-db-backups/
-ssl/
 vendor/
 
 .phpunit.cache/

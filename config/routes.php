@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use WkStats\Controller\AuthController;
 use WkStats\Controller\CodesController;
@@ -27,8 +25,6 @@ use WkStats\Controller\ToplistController;
  * password reset, registration) run without a session, so they have no token.
  */
 return static function (RoutingConfigurator $routes): void {
-    $redirect = static fn (string $to): Closure => static fn (string ...$params): Response => new RedirectResponse($to, 301);
-
     $routes->add('start', '/')->methods(['GET'])->controller([StartController::class, 'show']);
     $routes->add('news', '/news')->methods(['GET'])->controller([StartController::class, 'show']);
     $routes->add('impressum', '/impressum')->methods(['GET'])->controller([LegalController::class, 'impressum']);
@@ -45,10 +41,6 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('register', '/anmelden')->methods(['POST'])->controller([RegistrationController::class, 'register']);
     $routes->add('login', '/login')->methods(['POST'])->controller([AuthController::class, 'login']);
     $routes->add('logout', '/logout')->methods(['POST'])->controller([AuthController::class, 'logout']);
-    // the login form is in the sidebar of every page
-    $routes->add('login_page', '/login')->methods(['GET'])->controller($redirect('/'));
-    // Logout is a form (POST), so links and images on other sites can't log anyone out; old links just go home
-    $routes->add('logout_link', '/logout')->methods(['GET'])->controller($redirect('/'));
 
     $member = $routes->collection('member_')->defaults(['_login' => true]);
     $member->add('codes', '/codes')->methods(['GET'])->controller([CodesController::class, 'show']);
