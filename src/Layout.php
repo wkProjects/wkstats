@@ -33,7 +33,7 @@ final readonly class Layout
             'counting' => $this->app->counting,
             'hasLogins' => $chat === null || $this->hasLogins($chat['id']),
             'stats' => $chat === null ? null : $this->app->chatStats->summary($chat['id']),
-            // For the forms of routes with login: true (checked in web/index.php)
+            // For the forms of routes with _login (checked in web/index.php)
             'csrfToken' => $user !== null ? $this->app->session()->csrfToken() : null,
         ];
     }

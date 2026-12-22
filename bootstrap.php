@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Loaded first by web/index.php, bin/console and the cron scripts: autoloader, configuration, error handling,
+// Loaded first by web/index.php, and bin/console: autoloader, configuration, error handling,
 // security headers, time zone. Returns the services (App). Lives outside the web root on purpose; classes are
 // in src/ (namespace WkStats, PSR-4 via Composer).
 

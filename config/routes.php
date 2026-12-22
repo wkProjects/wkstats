@@ -19,7 +19,7 @@ use WkStats\Controller\StatsController;
 use WkStats\Controller\ToplistController;
 
 /*
- * All URLs of the site as Symfony routes, run by WkStats\Http\Dispatcher: controller methods
+ * All URLs of the site as Symfony routes, run by WkProjects\WebCore\Http\Dispatcher: controller methods
  * ([Controller::class, 'method'], see src/Controller) or closures. Path variables ({token}) are passed to the
  * method as named arguments, except those starting with "_". One trailing slash is ignored.
  * Routes in the "member" collection are for logged-in chats (_login): visitors get the "not logged in" page,

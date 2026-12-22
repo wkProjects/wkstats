@@ -19,7 +19,7 @@ use function Symfony\Component\Clock\now;
  * Network errors, timeouts and any other status are skipped, never treated as "chat gone".
  * Chats with logins in the last ACTIVE_DAYS days are never deleted: the logins come from the chat itself,
  * so it exists, whatever Webkicks answered.
- * Every line goes to the output and (except with --dry-run) to the table cron_logs (WkStats\CronLog); a run first
+ * Every line goes to the output and (except with --dry-run) to the table cron_logs (WkProjects\WebCore\CronLog); a run first
  * deletes the entries older than CronLog::KEEP_DAYS.
  */
 #[AsCommand(self::NAME, 'Löscht Chats, die es bei Webkicks nicht mehr gibt oder die gesperrt sind')]
