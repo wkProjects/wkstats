@@ -61,7 +61,6 @@ CREATE TABLE `logins` (
   `l_id` int(11) NOT NULL AUTO_INCREMENT,
   `l_chat_id` int(11) NOT NULL,
   `l_server` tinyint(1) NOT NULL,
-  `l_cid` varchar(20) NOT NULL,
   `l_user` varchar(20) NOT NULL,
   `l_gast` varchar(20) NOT NULL,
   `l_timestamp` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -163,7 +162,8 @@ INSERT INTO `schema_migrations` (`name`) VALUES
 ('0009-rename-cotd-chat-id.sql'),
 ('0010-rename-logins-chat-id.sql'),
 ('0011-drop-legacy-account-tables.sql'),
-('0012-sessions-table-comment.sql');
+('0012-sessions-table-comment.sql'),
+('0013-drop-logins-cid.sql');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

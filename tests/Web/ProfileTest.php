@@ -239,7 +239,7 @@ final class ProfileTest extends WebTestCase
         $this->assertSame('/konto-geloescht', $response->header('Location'));
         $this->assertNull(TestDatabase::row("SELECT id FROM users WHERE id = ?", [TestDatabase::USER_ID]));
         $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_chat_id = ?", [TestDatabase::CHAT_ID]));
-        $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_user = 'Alice' OR l_cid = 'testchat'"), 'logins anonymised');
+        $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_user = 'Alice'"), 'logins anonymised');
         $this->assertNotNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_chat_id = 0 AND l_server = 1"), 'kept for overall statistics');
 
         $this->assertStringContainsString('Konto gelöscht', $this->browser->get('konto-geloescht')->body);

@@ -193,6 +193,6 @@ final readonly class Accounts
     /** Keep server, guest status and time for /mediadaten, as promised on the Datenschutz page. */
     private function anonymizeLogins(int $chatId): void
     {
-        $this->db->query("UPDATE logins SET l_chat_id = 0, l_cid = '', l_user = '' WHERE l_chat_id = ?", [$chatId]);
+        $this->db->query("UPDATE logins SET l_chat_id = 0, l_user = '' WHERE l_chat_id = ?", [$chatId]);
     }
 }

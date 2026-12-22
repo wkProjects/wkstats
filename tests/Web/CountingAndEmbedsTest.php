@@ -75,7 +75,7 @@ final class CountingAndEmbedsTest extends WebTestCase
     public function testOnlyACountedLoginStartsTheNicknameCooldown(): void
     {
         // Counted at 12:00, not counted at 12:20: at 12:31 the nickname counts again
-        $insert = "INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (?, 1, 'testchat', 'Wieder', 0, NOW() - INTERVAL ? MINUTE, ?)";
+        $insert = "INSERT INTO logins (l_chat_id, l_server, l_user, l_gast, l_timestamp, l_valid) VALUES (?, 1, 'Wieder', 0, NOW() - INTERVAL ? MINUTE, ?)";
         TestDatabase::run($insert, [TestDatabase::CHAT_ID, 31, 1]);
         TestDatabase::run($insert, [TestDatabase::CHAT_ID, 11, 0]);
         $response = (new Browser($this->server))->get('__count.php', ['Referer' => 'https://server1.webkicks.de/testchat/chat_st/Wieder/', 'Sec-Fetch-Dest' => 'script']);
@@ -85,8 +85,8 @@ final class CountingAndEmbedsTest extends WebTestCase
     public function testNicknameCooldownReadsOnlyTheNicknamesLogins(): void
     {
         // A busy chat: with only the test data's few logins, every index looks as good to the optimizer
-        TestDatabase::run("INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid)
-            SELECT ?, 1, 'testchat', CONCAT('Viele', seq % 50), 0, NOW() - INTERVAL seq MINUTE, 1 FROM seq_1_to_2000", [TestDatabase::CHAT_ID]);
+        TestDatabase::run("INSERT INTO logins (l_chat_id, l_server, l_user, l_gast, l_timestamp, l_valid)
+            SELECT ?, 1, CONCAT('Viele', seq % 50), 0, NOW() - INTERVAL seq MINUTE, 1 FROM seq_1_to_2000", [TestDatabase::CHAT_ID]);
         try {
             TestDatabase::run("ANALYZE TABLE logins");
             $sql = "SELECT 1 FROM logins WHERE l_chat_id = ? AND l_user = ? AND l_valid = 1 AND l_timestamp >= NOW() - INTERVAL 1800 SECOND LIMIT 1";

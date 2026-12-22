@@ -94,7 +94,7 @@ final class CronTest extends WebTestCase
         // An existing manager also has a live chat. An additional manager has only the missing chat.
         TestDatabase::run("INSERT INTO users (id, nick, password, mail) VALUES (94, 'zweiter', '', '')");
         TestDatabase::run('INSERT INTO user_chats (user_id, chat_id) VALUES (1,901), (94,901)');
-        TestDatabase::run("INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp) VALUES (901, 3, 'gibtsnichtmehr', 'Alt', 0, NOW() - INTERVAL 100 DAY)");
+        TestDatabase::run("INSERT INTO logins (l_chat_id, l_server, l_user, l_gast, l_timestamp) VALUES (901, 3, 'Alt', 0, NOW() - INTERVAL 100 DAY)");
         TestDatabase::pdo()->exec("DELETE FROM cron_logs");
         TestDatabase::pdo()->exec("INSERT INTO cron_logs (timestamp, command, message) VALUES (NOW() - INTERVAL 91 DAY, 'cron:cleanup-chats', 'alt')");
         TestDatabase::pdo()->exec("INSERT INTO cron_logs (timestamp, command, message) VALUES (NOW() - INTERVAL 89 DAY, 'cron:cleanup-chats', 'neu')");
@@ -108,7 +108,7 @@ final class CronTest extends WebTestCase
             $this->assertNull(TestDatabase::row("SELECT id FROM chats WHERE id IN (901, 902)"));
             $this->assertSame('1,2,93', TestDatabase::value('SELECT GROUP_CONCAT(id ORDER BY id) FROM users'));
             $this->assertSame(0, TestDatabase::value('SELECT COUNT(*) FROM user_chats WHERE chat_id IN (901, 902)'));
-            $this->assertSame(1, TestDatabase::value("SELECT COUNT(*) FROM logins WHERE l_server = 3 AND l_chat_id = 0 AND l_cid = '' AND l_user = ''"));
+            $this->assertSame(1, TestDatabase::value("SELECT COUNT(*) FROM logins WHERE l_server = 3 AND l_chat_id = 0 AND l_user = ''"));
             $this->assertSame(5, TestDatabase::value('SELECT COUNT(*) FROM logins WHERE l_chat_id = 101'));
 
             $statement = TestDatabase::pdo()->prepare("SELECT command, message FROM cron_logs ORDER BY id");
@@ -133,6 +133,6 @@ final class CronTest extends WebTestCase
         $insert->execute([902, 92, 4, 'gesperrtchat', str_repeat('b', 32)]);
         $insert->execute([903, 93, 3, 'gibtsnichtaktiv', str_repeat('c', 32)]);
         TestDatabase::run("INSERT INTO user_chats (user_id, chat_id) VALUES (91,901), (92,902), (93,903)");
-        TestDatabase::pdo()->exec("INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (903, 3, 'gibtsnichtaktiv', 'Dora', 0, NOW() - INTERVAL 60 DAY, 1)");
+        TestDatabase::pdo()->exec("INSERT INTO logins (l_chat_id, l_server, l_user, l_gast, l_timestamp, l_valid) VALUES (903, 3, 'Dora', 0, NOW() - INTERVAL 60 DAY, 1)");
     }
 }

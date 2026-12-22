@@ -112,26 +112,26 @@ final class TestDatabase
         $insertChat->execute([self::OTHER_CHAT_ID, self::OTHER_USER_ID, 2, 'anderer', $now - 100 * 86400, '', '', '', Embed::key()]);
         $pdo->exec('INSERT INTO user_chats (user_id, chat_id) SELECT master_id, id FROM chats');
 
-        $insertLogin = $pdo->prepare("INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES (?,?,?,?,?,FROM_UNIXTIME(?),1)");
-        // [chat ID, server, chat, nickname, guest, days ago]
+        $insertLogin = $pdo->prepare("INSERT INTO logins (l_chat_id, l_server, l_user, l_gast, l_timestamp, l_valid) VALUES (?,?,?,?,FROM_UNIXTIME(?),1)");
+        // [chat ID, server, nickname, guest, days ago]
         $logins = [
-            [self::CHAT_ID, 1, 'testchat', 'Alice', 0, 0],
-            [self::CHAT_ID, 1, 'testchat', 'Bob', 0, 0],
-            [self::CHAT_ID, 1, 'testchat', 'Gast1', 1, 0],
-            [self::CHAT_ID, 1, 'testchat', 'Alice', 0, 3],
-            [self::CHAT_ID, 1, 'testchat', '<script>x</script>', 0, 5],
-            [self::OTHER_CHAT_ID, 2, 'anderer', 'Carol', 0, 1],
+            [self::CHAT_ID, 1, 'Alice', 0, 0],
+            [self::CHAT_ID, 1, 'Bob', 0, 0],
+            [self::CHAT_ID, 1, 'Gast1', 1, 0],
+            [self::CHAT_ID, 1, 'Alice', 0, 3],
+            [self::CHAT_ID, 1, '<script>x</script>', 0, 5],
+            [self::OTHER_CHAT_ID, 2, 'Carol', 0, 1],
             // Anonymised login of a deleted chat: only in the overall numbers (Mediadaten)
-            [0, 4, '', '', 1, 10],
+            [0, 4, '', 1, 10],
         ];
         // A minute ago (the detail statistics' tests end their range at the current minute), but not before
         // midnight German time, or "today" would be yesterday in the first minute of the day. Explicit time zone:
         // the seed runs before WebTestCase::setUp() sets it.
         $todayStart = (new \DateTimeImmutable("@$now"))->setTimezone(new \DateTimeZone('Europe/Berlin'))->setTime(0, 0)->getTimestamp();
         $latest = max($now - 60, $todayStart);
-        foreach ($logins as [$chatId, $server, $chat, $user, $guest, $daysAgo]) {
+        foreach ($logins as [$chatId, $server, $user, $guest, $daysAgo]) {
             $t = $latest - $daysAgo * 86400;
-            $insertLogin->execute([$chatId, $server, $chat, $user, (string)$guest, $t]);
+            $insertLogin->execute([$chatId, $server, $user, (string)$guest, $t]);
         }
         $pdo->prepare("INSERT INTO cotd (c_chat_id, c_time) VALUES (?, ?)")->execute([self::CHAT_ID, $now - 86400]);
         $pdo->prepare("INSERT INTO news (n_author, n_time, n_title, n_content) VALUES (?,?,?,?)")

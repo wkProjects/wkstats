@@ -21,8 +21,8 @@ function insertLogins(Database $db, array &$rows): void
     if ($rows === []) {
         return;
     }
-    $sql = "INSERT INTO logins (l_chat_id, l_server, l_cid, l_user, l_gast, l_timestamp, l_valid) VALUES "
-        . implode(',', array_fill(0, count($rows), '(?,?,?,?,?,FROM_UNIXTIME(?),?)'));
+    $sql = "INSERT INTO logins (l_chat_id, l_server, l_user, l_gast, l_timestamp, l_valid) VALUES "
+        . implode(',', array_fill(0, count($rows), '(?,?,?,?,FROM_UNIXTIME(?),?)'));
     $db->query($sql, array_merge(...$rows));
     $rows = [];
 }
@@ -89,7 +89,7 @@ foreach ($ids as [$id, $server, $chat, $perDay]) {
             }
             $guest = mt_rand(1, 100) <= 20;
             $user = $guest ? 'Gast' . mt_rand(1, 999) : (mt_rand(1, 100) <= 3 ? '- anonym -' : $nicks[mt_rand(0, count($nicks) - 1)]);
-            $rows[] = [$id, $server, $chat, $user, $guest ? '1' : '0', $time, mt_rand(1, 100) <= 5 ? 0 : 1];
+            $rows[] = [$id, $server, $user, $guest ? '1' : '0', $time, mt_rand(1, 100) <= 5 ? 0 : 1];
             if (count($rows) >= 500) {
                 insertLogins($db, $rows);
             }

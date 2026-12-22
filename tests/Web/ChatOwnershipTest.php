@@ -200,7 +200,7 @@ final class ChatOwnershipTest extends WebTestCase
         $this->assertSame(303, $saved->status);
         $this->assertStringContainsString(!$countFirst && $delete ? 'Ungültig' : 'Gültig', $counted->body);
         $this->assertSame(!$countFirst && !$delete ? 1 : 0, TestDatabase::value('SELECT COUNT(*) FROM logins WHERE l_chat_id = 101'));
-        $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_chat_id = 0 AND (l_user <> '' OR l_cid <> '')"));
+        $this->assertNull(TestDatabase::row("SELECT l_id FROM logins WHERE l_chat_id = 0 AND l_user <> ''"));
         $this->assertSame('Carol', TestDatabase::value('SELECT l_user FROM logins WHERE l_chat_id = 102'));
     }
 

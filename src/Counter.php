@@ -65,8 +65,8 @@ final readonly class Counter
             );
             $valid = !$recent && ($lastCounted === null || now()->getTimestamp() >= $lastCounted + self::DELAY);
             $this->db->query(
-                "INSERT INTO `logins` (`l_user`,`l_gast`,`l_server`,`l_cid`,`l_chat_id`,`l_valid`) VALUES (?,?,?,?,?,?)",
-                [$user, (int)$guest, $server, $chat, $chatId, (int)$valid],
+                "INSERT INTO `logins` (`l_user`,`l_gast`,`l_server`,`l_chat_id`,`l_valid`) VALUES (?,?,?,?,?)",
+                [$user, (int)$guest, $server, $chatId, (int)$valid],
             );
             return $valid;
         });
