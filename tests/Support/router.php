@@ -14,7 +14,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if (preg_match('#^/__webkicks/\d(/.*)$#', $path, $m) === 1) {
     require dirname(__DIR__, 2) . '/vendor/autoload.php';
-    [$status, $type, $body] = FakeWebkicks::handle($method, $m[1], $_POST);
+    [$status, $type, $body] = FakeWebkicks::handle($m[1]);
     http_response_code($status);
     header("Content-Type: {$type}");
     echo $method === 'HEAD' ? '' : $body;

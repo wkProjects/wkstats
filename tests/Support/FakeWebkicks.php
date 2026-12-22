@@ -14,11 +14,8 @@ namespace WkStats\Tests\Support;
  */
 final class FakeWebkicks
 {
-    /**
-     * @param array<string, string> $post
-     * @return array{int, string, string} status, content type, body
-     */
-    public static function handle(string $method, string $path, array $post): array
+    /** @return array{int, string, string} status, content type, body */
+    public static function handle(string $path): array
     {
         if (preg_match('#^/([^/]+)(/active/text)?/?$#', $path, $m) !== 1) {
             return [404, 'text/plain', 'Not Found'];

@@ -47,7 +47,6 @@ if (PHP_SAPI !== 'cli') {
 // German time for date(), mktime() and day boundaries (Clock). Set here because PHP ignores the TZ
 // environment variable, and the runtime image's php.ini sets date.timezone = UTC.
 date_default_timezone_set('Europe/Berlin');
-setlocale(LC_TIME, 'de_DE.utf8');
 
 // The PHP CLI often has no $_ENV (variables_order without "E"); the real environment comes first there
 return App::fromEnvironment($_ENV + getenv(), $_SERVER);

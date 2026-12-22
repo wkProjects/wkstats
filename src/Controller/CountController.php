@@ -73,7 +73,7 @@ final class CountController extends Controller
         }
 
         $user = ($this->request->headers->get('DNT') === '1' || $this->request->headers->get('Sec-GPC') === '1') ? ChatStats::ANONYMOUS : $login['user'];
-        $sessionKey = 'c_' . $login['server'] . '_' . strtolower($login['chat']);
+        $sessionKey = 'c_' . $login['server'] . '_' . $login['chat'];
         $valid = (new Counter($this->app->db))->record($login['server'], $login['chat'], $login['guest'], $user, self::lastCounted($session->get($sessionKey)));
         if ($valid === true) {
             $session->set($sessionKey, now()->getTimestamp());

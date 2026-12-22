@@ -42,9 +42,6 @@ body {
     font-family: Verdana, Arial, Georgia;
     font-size: 12px;
     color: #000;
-    /* background-image: url(images/background.png); #1a314b, #38556C*/
-    background-repeat: repeat-x;
-	background-attachment: fixed;
 	padding-top: 20px;
 }
 
@@ -226,10 +223,6 @@ li.navi {
     list-style-type: none;
 }
 
-.online{
-	color: #060;
-	font-weight: bold;
-}
 /* LOGIN */
 .login {
     width: 100%
@@ -263,13 +256,6 @@ label {
 }
 .sites {
     text-align: center;
-}
-a.sites {
-    color: #000;
-}
-a.sites:hover {
-    color: #898989;
-    text-decoration: underline;
 }
 .error_text {
     font-weight: bold;
@@ -373,14 +359,6 @@ a.sites:hover {
     font-size: 20px;
     font-weight: bold;
     color: #999999;
-}
-img a {
-    border: 0px solid #fff;
-    text-decoration: none;
-}
-img a:hover {
-    border: 0px solid #fff;
-    text-decoration: none;
 }
 
 .footer {

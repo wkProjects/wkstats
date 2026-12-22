@@ -37,14 +37,14 @@
 
 <header id="header">
     <h1>wkstats.de - Was ist los in deinem WK-Chat?</h1>
-    <p class="h1_text">Kostenloses Tool zum Analysieren der Besucher in deinem Webkicks-Chat inklusive Topliste.</p>
+    <p>Kostenloses Tool zum Analysieren der Besucher in deinem Webkicks-Chat inklusive Topliste.</p>
 </header>
 
 <nav id="navi-wrapper">
     <div id="navi">
         <ul>
         {% for item in nav %}
-            <li class="navi"><a title="{{ item.title }}" class="navigation" href="{{ item.href }}">{{ item.label }}</a></li>
+            <li class="navi"><a title="{{ item.title }}" href="{{ item.href }}">{{ item.label }}</a></li>
         {% endfor %}
         </ul>
     </div>
