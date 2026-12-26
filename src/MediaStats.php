@@ -141,6 +141,29 @@ final readonly class MediaStats
     }
 
     /**
+     * The chart's numbers for the monitoring (Grafana): one entry per day of the last CHART_MONTHS months, today
+     * last and incomplete, days without logins as 0. "last24Hours" is what the alert checks: 0 as soon as no
+     * login was counted for a full day, without waiting for midnight.
+     *
+     * @return array{last24Hours: int, days: list<array{day: string, logins: int}>} day: its start, ISO 8601
+     */
+    public function monitoring(): array
+    {
+        $now = now();
+        $first = $now->modify('first day of this month')->setTime(0, 0)->modify('-' . (self::CHART_MONTHS - 1) . ' months');
+        $perDay = $this->loginsPerDay($first->getTimestamp(), $now->getTimestamp());
+        $days = [];
+        for ($day = $first; $day <= $now; $day = $day->modify('+1 day')) {
+            $days[] = ['day' => $day->format(DATE_ATOM), 'logins' => $perDay[$day->format('Y-m-d')] ?? 0];
+        }
+        $last24Hours = (int)$this->db->value(
+            "SELECT COUNT(*) FROM `logins` WHERE `l_timestamp` > FROM_UNIXTIME(?) AND `l_valid` = 1",
+            [$now->getTimestamp() - 86400],
+        );
+        return ['last24Hours' => $last24Hours, 'days' => $days];
+    }
+
+    /**
      * Valid logins per day (German time, "Y-m-d") between two times. Counted per hour in the database and
      * added up per day here: German time differs from UTC by whole hours, so every hour belongs to exactly one
      * German day, also on the days daylight saving time starts or ends. Reads only the index

@@ -31,6 +31,7 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('datenschutz', '/datenschutz')->methods(['GET'])->controller([LegalController::class, 'datenschutz']);
     $routes->add('nutzungsbedingungen', '/nutzungsbedingungen')->methods(['GET'])->controller([LegalController::class, 'nutzungsbedingungen']);
     $routes->add('mediadaten', '/mediadaten')->methods(['GET'])->controller([MediaController::class, 'show']);
+    $routes->add('mediadaten_logins', '/mediadaten/logins.json')->methods(['GET'])->controller([MediaController::class, 'logins']);
     $routes->add('topliste', '/topliste')->methods(['GET'])->controller([ToplistController::class, 'show']);
     $routes->add('password', '/passwort')->methods(['GET'])->controller([PasswordController::class, 'request']);
     $routes->add('password_send', '/passwort')->methods(['POST'])->controller([PasswordController::class, 'sendLink']);
