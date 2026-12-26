@@ -140,14 +140,23 @@ final readonly class MediaStats
         return ['labels' => range(1, 31), 'months' => $months];
     }
 
+    /** Seconds the monitoring numbers are cached: the URL is public and counts six months of logins */
+    public const MONITORING_TTL = 60;
+
     /**
      * The chart's numbers for the monitoring (Grafana): one entry per day of the last CHART_MONTHS months, today
      * last and incomplete, days without logins as 0. "last24Hours" is what the alert checks: 0 as soon as no
-     * login was counted for a full day, without waiting for midnight.
+     * login was counted for a full day, without waiting for midnight. Cached for MONITORING_TTL seconds.
      *
      * @return array{last24Hours: int, days: list<array{day: string, logins: int}>} day: its start, ISO 8601
      */
     public function monitoring(): array
+    {
+        return Cache::remember('media-monitoring', self::MONITORING_TTL, $this->countForMonitoring(...));
+    }
+
+    /** @return array{last24Hours: int, days: list<array{day: string, logins: int}>} */
+    private function countForMonitoring(): array
     {
         $now = now();
         $first = $now->modify('first day of this month')->setTime(0, 0)->modify('-' . (self::CHART_MONTHS - 1) . ' months');
