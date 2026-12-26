@@ -140,6 +140,38 @@ final readonly class MediaStats
         return ['labels' => range(1, 31), 'months' => $months];
     }
 
+    /** Seconds the monitoring numbers are cached: the URL is public and counts six months of logins */
+    public const MONITORING_TTL = 60;
+
+    /**
+     * The chart's numbers for the monitoring (Grafana): one entry per day of the last CHART_MONTHS months, today
+     * last and incomplete, days without logins as 0. "last24Hours" is what the alert checks: 0 as soon as no
+     * login was counted for a full day, without waiting for midnight. Cached for MONITORING_TTL seconds.
+     *
+     * @return array{last24Hours: int, days: list<array{day: string, logins: int}>} day: its start, ISO 8601
+     */
+    public function monitoring(): array
+    {
+        return Cache::remember('media-monitoring', self::MONITORING_TTL, $this->countForMonitoring(...));
+    }
+
+    /** @return array{last24Hours: int, days: list<array{day: string, logins: int}>} */
+    private function countForMonitoring(): array
+    {
+        $now = now();
+        $first = $now->modify('first day of this month')->setTime(0, 0)->modify('-' . (self::CHART_MONTHS - 1) . ' months');
+        $perDay = $this->loginsPerDay($first->getTimestamp(), $now->getTimestamp());
+        $days = [];
+        for ($day = $first; $day <= $now; $day = $day->modify('+1 day')) {
+            $days[] = ['day' => $day->format(DATE_ATOM), 'logins' => $perDay[$day->format('Y-m-d')] ?? 0];
+        }
+        $last24Hours = (int)$this->db->value(
+            "SELECT COUNT(*) FROM `logins` WHERE `l_timestamp` > FROM_UNIXTIME(?) AND `l_valid` = 1",
+            [$now->getTimestamp() - 86400],
+        );
+        return ['last24Hours' => $last24Hours, 'days' => $days];
+    }
+
     /**
      * Valid logins per day (German time, "Y-m-d") between two times. Counted per hour in the database and
      * added up per day here: German time differs from UTC by whole hours, so every hour belongs to exactly one

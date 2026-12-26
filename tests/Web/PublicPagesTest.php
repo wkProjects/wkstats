@@ -112,6 +112,45 @@ final class PublicPagesTest extends WebTestCase
         }
     }
 
+    public function testMediadatenLoginsForMonitoring(): void
+    {
+        $response = $this->browser->get('mediadaten/logins.json');
+        $this->assertOk($response);
+        $this->assertStringStartsWith('application/json', (string)$response->header('Content-Type'));
+        $data = json_decode($response->body, true, flags: JSON_THROW_ON_ERROR);
+        // One entry per day, from the start of the chart's first month to today, also across the change of
+        // daylight saving time
+        $first = new \DateTimeImmutable('first day of this month midnight -5 months');
+        $today = new \DateTimeImmutable('today');
+        $this->assertCount((int)$first->diff($today)->days + 1, $data['days']);
+        $this->assertSame($first->format(DATE_ATOM), $data['days'][0]['day']);
+        // TestDatabase: 3 valid logins today, 1 yesterday, none the day before, 1 three days ago
+        $this->assertSame([
+            ['day' => $today->modify('-3 days')->format(DATE_ATOM), 'logins' => 1],
+            ['day' => $today->modify('-2 days')->format(DATE_ATOM), 'logins' => 0],
+            ['day' => $today->modify('-1 day')->format(DATE_ATOM), 'logins' => 1],
+            ['day' => $today->format(DATE_ATOM), 'logins' => 3],
+        ], array_slice($data['days'], -4));
+    }
+
+    public function testMediadatenLast24Hours(): void
+    {
+        $last24Hours = fn (): int => json_decode($this->browser->get('mediadaten/logins.json')->body, true, flags: JSON_THROW_ON_ERROR)['last24Hours'];
+        $pdo = TestDatabase::pdo();
+        $pdo->beginTransaction();
+        $pdo->exec('UPDATE logins SET l_timestamp = l_timestamp - INTERVAL 2 DAY');
+        $pdo->exec("INSERT INTO logins (l_chat_id, l_server, l_user, l_gast, l_timestamp, l_valid) VALUES
+            (0, 1, '', '1', NOW() - INTERVAL 25 HOUR, 1), (0, 1, '', '1', NOW() - INTERVAL 1 HOUR, 0)");
+        $pdo->commit();
+        try {
+            $this->assertSame(0, $last24Hours(), 'neither older nor invalid logins count');
+            $pdo->exec("INSERT INTO logins (l_chat_id, l_server, l_user, l_gast, l_timestamp, l_valid) VALUES (0, 1, '', '1', NOW() - INTERVAL 23 HOUR, 1)");
+            $this->assertSame(1, $last24Hours());
+        } finally {
+            TestDatabase::reset();
+        }
+    }
+
     public function testMediadatenTables(): void
     {
         // Test data (TestDatabase), valid logins: server 1: one chat, 5 logins (4 registered, 1 guest);
