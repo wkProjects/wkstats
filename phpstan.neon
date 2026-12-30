@@ -1,6 +1,6 @@
 parameters:
     level: 8
-    phpVersion: 80500
+    phpVersion: 80600
     paths:
         - bootstrap.php
         - bin/console
